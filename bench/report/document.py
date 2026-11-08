@@ -1,0 +1,305 @@
+import ast
+import functools
+import json
+import re
+import subprocess
+from pathlib import Path
+
+from matplotlib import font_manager
+from PIL import ImageFont
+
+from bench.report import cite, closing, crud, dataset, indexes
+
+CHAPTERS = Path("report/chapters")
+METADATA = Path("report/metadata.yaml")
+REFERENCE = Path("report/reference.docx")
+OFFICE = Path(__file__).with_name("office.py")
+MISSING = "brak danych"
+EMPTY_TABLE = f"| {MISSING} |\n|---|"
+MARKER = re.compile(r"\{\{\s*(\w+)\((.*?)\)\s*\}\}")
+LEFTOVER = re.compile(r"\{\{.*?\}\}", re.DOTALL)
+UNDERSCORES = re.compile(r"_+(?=[^_\s])")
+CAPTION_ID = re.compile(r"\{#((?:fig|tab):[^\s{}]+)\}")
+CAPTIONS = {"Figure": ("fig", "Rys."), "Table": ("tab", "Tab.")}
+REFERENCES = {"fig": "rys.", "tab": "tab."}
+TEXT_WIDTH, CELL_PADDING = 453, 11
+FONTS = {"head": ("Carlito", "bold", 10), "body": ("Carlito", "normal", 10), "code": ("DejaVu Sans Mono", "normal", 9)}
+BLOCKS = ("Table", "BulletList", "OrderedList")
+AFTER_BLOCK = ["", [], [["custom-style", "After Block"]]]
+TABLES = dataset.TABLES | crud.TABLES | indexes.TABLES | closing.TABLES
+
+
+class ReportError(Exception):
+    pass
+
+
+def figure(results, name, caption):
+    chart = Path(results) / "charts" / f"{name}.png"
+    body = f"![](<{chart}>)" if chart.is_file() else MISSING
+    return f"::: {{#fig:{name} .figure}}\n{body}\n\n{caption}\n:::"
+
+
+def captioned(body, name, caption):
+    return f"{body or EMPTY_TABLE}\n\n: {caption} {{#tab:{name}}}"
+
+
+def table(results, name, caption):
+    fragment = Path(results) / "tables" / f"{name}.md"
+    body = fragment.read_text(encoding="utf-8").strip() if fragment.is_file() else None
+    return captioned(body or (crud.operation(results, name) if name in crud.OPS else None), name, caption)
+
+
+def data(results, name, caption):
+    return captioned(TABLES[name](results), name, caption)
+
+
+def sample(results, name, caption):
+    return f"::: {{#fig:{name} .figure .listing}}\n```\n{dataset.sample(name)}\n```\n\n{caption}\n:::"
+
+
+def insert(results, name):
+    return closing.TEXTS[name]()
+
+
+def inline(function):
+    return lambda results, *arguments: function(results, *arguments) or MISSING
+
+
+MARKERS = {"fig": figure, "table": table, "dataset": data, "sample": sample, "insert": insert, "plan": cite.plan,
+           **{name: inline(function) for name, function in (indexes.VALUES | cite.VALUES).items()}}
+
+
+def resolve(text, results, source, markers=MARKERS):
+    def replace(match):
+        name, arguments = match.groups()
+        line = text.count("\n", 0, match.start()) + 1
+        try:
+            return markers[name](results, *ast.literal_eval(f"({arguments},)"))
+        except (KeyError, SyntaxError, TypeError, ValueError) as error:
+            raise ReportError(f"{source}:{line}: nierozwiązany znacznik {match.group()}") from error
+
+    resolved = MARKER.sub(replace, text)
+    leftover = LEFTOVER.search(resolved)
+    if leftover:
+        raise ReportError(f"{source}: nierozwiązany znacznik {leftover.group()}")
+    return resolved
+
+
+def nodes(value):
+    if isinstance(value, dict):
+        if "t" in value:
+            yield value
+        for item in value.values():
+            yield from nodes(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from nodes(item)
+
+
+def text(value):
+    return {"t": "Str", "c": value}
+
+
+def as_figure(node):
+    (identifier, classes, attributes), content = node["c"]
+    node["t"] = "Figure"
+    node["c"] = [[identifier, [name for name in classes if name != "figure"], attributes],
+                 [None, [{"t": "Plain", "c": content[-1]["c"]}]], content[:-1]]
+
+
+def as_listing(node):
+    attributes, (_, caption), content = node["c"]
+    style = ["", [], [["custom-style", "Image Caption"]]]
+    node["t"] = "Div"
+    node["c"] = [attributes, [*content, {"t": "Div", "c": [style, [{"t": "Para", "c": caption[0]["c"]}]]}]]
+
+
+def number_header(node, label, sections, source):
+    level, attributes, inlines = node["c"]
+    if level > 3 or "unnumbered" in attributes[1]:
+        return
+    if level == 1:
+        if sections[0] is not None:
+            raise ReportError(f"{source}: rozdział ma więcej niż jeden nagłówek pierwszego poziomu")
+        sections[:] = [0, 0, 0]
+    elif sections[0] is None:
+        raise ReportError(f"{source}: rozdział musi zaczynać się nagłówkiem pierwszego poziomu")
+    else:
+        sections[level - 1] += 1
+        sections[level:] = [0] * (3 - level)
+    inlines[:0] = [text(".".join([label, *map(str, sections[1:level])]) + "."), {"t": "Space"}]
+    if attributes[0]:
+        attributes[0] = f"{label}-{attributes[0]}"
+
+
+def number_caption(node, label, counts, targets, source):
+    kind, word = CAPTIONS[node["t"]]
+    attributes, (_, blocks) = node["c"][:2]
+    if not blocks:
+        return
+    inlines = blocks[0]["c"]
+    found = inlines and inlines[-1]["t"] == "Str" and CAPTION_ID.fullmatch(inlines[-1]["c"])
+    if found:
+        attributes[0] = found.group(1)
+        del inlines[-1]
+        while inlines and inlines[-1]["t"] == "Space":
+            del inlines[-1]
+    counts[kind] += 1
+    number = f"{label}.{counts[kind]}"
+    inlines[:0] = [text(f"{word}\u00a0{number}."), {"t": "Space"}]
+    if attributes[0]:
+        if attributes[0] in targets:
+            raise ReportError(f"{source}: powtórzony identyfikator {attributes[0]}")
+        targets[attributes[0]] = number
+
+
+def number(blocks, label, targets, source):
+    sections = [None, 0, 0]
+    counts = {"fig": 0, "tab": 0}
+    for node in nodes(blocks):
+        if node["t"] == "Div" and "figure" in node["c"][0][1]:
+            as_figure(node)
+        if node["t"] == "Header":
+            number_header(node, label, sections, source)
+        elif node["t"] in CAPTIONS:
+            number_caption(node, label, counts, targets, source)
+            if "listing" in node["c"][0][1]:
+                as_listing(node)
+
+
+def link(blocks, targets):
+    for node in nodes(blocks):
+        if node["t"] != "Cite":
+            continue
+        keys = [citation["citationId"] for citation in node["c"][0]]
+        if keys[0].partition(":")[0].lower() not in REFERENCES:
+            continue
+        labels = []
+        for key in keys:
+            kind, _, name = key.partition(":")
+            target = targets.get(f"{kind.lower()}:{name}")
+            if kind.lower() not in REFERENCES or target is None:
+                raise ReportError(f"nieznane odwołanie @{key}")
+            word = REFERENCES[kind.lower()]
+            labels.append(f"{word.capitalize() if kind[0].isupper() else word}\u00a0{target}")
+        node["t"], node["c"] = "Str", ", ".join(labels)
+
+
+@functools.cache
+def typeface(kind):
+    family, weight, size = FONTS[kind]
+    found = font_manager.findfont(font_manager.FontProperties(family=family, weight=weight), fallback_to_default=False)
+    return ImageFont.truetype(found, size * 10)
+
+
+def span(value, kind):
+    return typeface(kind).getlength(value) / 10
+
+
+def words(cell, kind):
+    found, current = [], 0.0
+    for node in nodes(cell):
+        if node["t"] in ("Space", "SoftBreak", "LineBreak"):
+            found.append(current)
+            current = 0.0
+        elif node["t"] in ("Str", "Code"):
+            first, *rest = (node["c"] if node["t"] == "Str" else node["c"][1]).split(" ")
+            current += span(first, "code" if node["t"] == "Code" else kind)
+            for piece in rest:
+                found.append(current)
+                current = span(piece, "code")
+    return found + [current]
+
+
+def share(header, needs, most):
+    if sum(most) <= TEXT_WIDTH:
+        return most
+    chosen = list(header) if sum(header) <= TEXT_WIDTH else [TEXT_WIDTH * value / sum(header) for value in header]
+    while True:
+        steps = [(sum(chosen[position] < need <= target for need in column) / (target - chosen[position]),
+                  position, target)
+                 for position, column in enumerate(needs) for target in set(column)
+                 if target > chosen[position] and sum(chosen) - chosen[position] + target <= TEXT_WIDTH]
+        if not steps:
+            break
+        _, position, target = max(steps)
+        chosen[position] = target
+    spare = [high - low for low, high in zip(chosen, most)]
+    return [low + (TEXT_WIDTH - sum(chosen)) * extra / sum(spare) for low, extra in zip(chosen, spare)]
+
+
+def breakable(cell, room):
+    for node in nodes(cell):
+        if node["t"] == "Code" and max(span(piece, "code") for piece in node["c"][1].split(" ")) > room:
+            node["c"][1] = UNDERSCORES.sub("\\g<0>\u200b", node["c"][1])
+
+
+def widths(blocks):
+    for node in nodes(blocks):
+        if node["t"] != "Table":
+            continue
+        _, _, columns, head, bodies, foot = node["c"]
+        body = [row for part in bodies for row in part[2] + part[3]] + foot[1]
+        cells = [[words(row[1][position][4], "head" if line < len(head[1]) else "body")
+                  for line, row in enumerate(head[1] + body)] for position in range(len(columns))]
+        needs = [[max(found) + CELL_PADDING for found in column] for column in cells]
+        header = [max(column[:len(head[1])], default=0) for column in needs]
+        most = [max(sum(found) + span(" ", "body") * (len(found) - 1) for found in column) + CELL_PADDING
+                for column in cells]
+        shares = share(header, [column[len(head[1]):] for column in needs], most)
+        node["c"][2] = [[align, {"t": "ColWidth", "c": part / sum(shares)}] for (align, _), part in zip(columns, shares)]
+        for position, part in enumerate(shares):
+            for row in body:
+                breakable(row[1][position][4], TEXT_WIDTH * part / sum(shares) - CELL_PADDING)
+
+
+def separate(value):
+    if isinstance(value, dict):
+        for item in value.values():
+            separate(item)
+    elif isinstance(value, list):
+        for position, item in enumerate(value):
+            separate(item)
+            previous = value[position - 1] if position else None
+            if isinstance(item, dict) and item.get("t") == "Para" and isinstance(previous, dict) and previous.get(
+                    "t") in BLOCKS:
+                value[position] = {"t": "Div", "c": [AFTER_BLOCK, [item]]}
+
+
+def pandoc(arguments, source):
+    result = subprocess.run(["pandoc", "--fail-if-warnings", *arguments], input=source, capture_output=True,
+                            text=True, encoding="utf-8")
+    if result.returncode:
+        raise ReportError(f"pandoc: {result.stderr.strip()}")
+    return result.stdout
+
+
+def chapter_label(path):
+    return path.name.split("-", 1)[0].lstrip("0")
+
+
+def build(results, out):
+    work = out / "report-build"
+    work.mkdir(parents=True, exist_ok=True)
+    targets = {}
+    document = None
+    for path in sorted(CHAPTERS.glob("*.md")):
+        resolved = resolve(path.read_text(encoding="utf-8"), results, path)
+        (work / path.name).write_text(resolved, encoding="utf-8")
+        parsed = json.loads(pandoc(["-f", "markdown", "-t", "json"], resolved))
+        number(parsed["blocks"], chapter_label(path), targets, path)
+        if document is None:
+            document = parsed
+        else:
+            document["blocks"] += parsed["blocks"]
+    link(document["blocks"], targets)
+    widths(document["blocks"])
+    separate(document["blocks"])
+    draft = work / "sprawozdanie.docx"
+    pandoc(["-f", "json", "-t", "docx", "--toc", "--toc-depth=2", f"--reference-doc={REFERENCE}",
+            f"--metadata-file={METADATA}", f"--output={draft}"], json.dumps(document))
+    office = subprocess.run(["/usr/bin/python3", str(OFFICE), str(draft.resolve()),
+                             str((out / "sprawozdanie.docx").resolve()), str((out / "sprawozdanie.pdf").resolve())],
+                            capture_output=True, text=True)
+    if office.returncode:
+        raise ReportError(f"LibreOffice: {office.stderr.strip()}")
