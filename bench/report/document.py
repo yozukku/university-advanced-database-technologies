@@ -8,10 +8,15 @@ from pathlib import Path
 from matplotlib import font_manager
 from PIL import ImageFont
 
-from bench.report import cite, closing, crud, dataset, indexes
+from bench.report import cite, closing, compact, crud, dataset, indexes
 
 CHAPTERS = Path("report/chapters")
 METADATA = Path("report/metadata.yaml")
+DOCUMENTS = {"sprawozdanie": (CHAPTERS, METADATA, True),
+             "materialy-dodatkowe": (Path("report/materialy"), Path("report/metadata-materialy.yaml"), False)}
+NOTE = re.compile(r"^\[\^([^\]]+)\]:\s*(.+?)\s*$\n?", re.MULTILINE)
+NOTE_MARK = re.compile(r"\[\^([^\]]+)\](?!:)")
+NOTE_JOIN = "\\]^,^\\["
 REFERENCE = Path("report/reference.docx")
 OFFICE = Path(__file__).with_name("office.py")
 MISSING = "brak danych"
@@ -23,19 +28,21 @@ CAPTION_ID = re.compile(r"\{#((?:fig|tab):[^\s{}]+)\}")
 CAPTIONS = {"Figure": ("fig", "Rys."), "Table": ("tab", "Tab.")}
 REFERENCES = {"fig": "rys.", "tab": "tab."}
 TEXT_WIDTH, CELL_PADDING = 453, 11
+TABLE_SIZE, WIDE_SIZE, WIDE = 9, 8, 8
 FONTS = {"head": ("Carlito", "bold", 10), "body": ("Carlito", "normal", 10), "code": ("DejaVu Sans Mono", "normal", 9)}
 BLOCKS = ("Table", "BulletList", "OrderedList")
 AFTER_BLOCK = ["", [], [["custom-style", "After Block"]]]
-TABLES = dataset.TABLES | crud.TABLES | indexes.TABLES | closing.TABLES
+TABLES = dataset.TABLES | crud.TABLES | indexes.TABLES | closing.TABLES | compact.TABLES
 
 
 class ReportError(Exception):
     pass
 
 
-def figure(results, name, caption):
+def figure(results, name, caption, width=None):
     chart = Path(results) / "charts" / f"{name}.png"
-    body = f"![](<{chart}>)" if chart.is_file() else MISSING
+    size = f"{{width={width}}}" if width else ""
+    body = f"![](<{chart}>){size}" if chart.is_file() else MISSING
     return f"::: {{#fig:{name} .figure}}\n{body}\n\n{caption}\n:::"
 
 
@@ -66,7 +73,7 @@ def inline(function):
 
 
 MARKERS = {"fig": figure, "table": table, "dataset": data, "sample": sample, "insert": insert, "plan": cite.plan,
-           **{name: inline(function) for name, function in (indexes.VALUES | cite.VALUES).items()}}
+           **{name: inline(function) for name, function in (indexes.VALUES | cite.VALUES | compact.VALUES).items()}}
 
 
 def resolve(text, results, source, markers=MARKERS):
@@ -211,21 +218,21 @@ def words(cell, kind):
     return found + [current]
 
 
-def share(header, needs, most):
-    if sum(most) <= TEXT_WIDTH:
+def share(header, needs, most, limit=TEXT_WIDTH):
+    if sum(most) <= limit:
         return most
-    chosen = list(header) if sum(header) <= TEXT_WIDTH else [TEXT_WIDTH * value / sum(header) for value in header]
+    chosen = list(header) if sum(header) <= limit else [limit * value / sum(header) for value in header]
     while True:
         steps = [(sum(chosen[position] < need <= target for need in column) / (target - chosen[position]),
                   position, target)
                  for position, column in enumerate(needs) for target in set(column)
-                 if target > chosen[position] and sum(chosen) - chosen[position] + target <= TEXT_WIDTH]
+                 if target > chosen[position] and sum(chosen) - chosen[position] + target <= limit]
         if not steps:
             break
         _, position, target = max(steps)
         chosen[position] = target
     spare = [high - low for low, high in zip(chosen, most)]
-    return [low + (TEXT_WIDTH - sum(chosen)) * extra / sum(spare) for low, extra in zip(chosen, spare)]
+    return [low + (limit - sum(chosen)) * extra / sum(spare) for low, extra in zip(chosen, spare)]
 
 
 def breakable(cell, room):
@@ -246,11 +253,12 @@ def widths(blocks):
         header = [max(column[:len(head[1])], default=0) for column in needs]
         most = [max(sum(found) + span(" ", "body") * (len(found) - 1) for found in column) + CELL_PADDING
                 for column in cells]
-        shares = share(header, [column[len(head[1]):] for column in needs], most)
+        limit = TEXT_WIDTH * FONTS["body"][2] / (WIDE_SIZE if len(columns) >= WIDE else TABLE_SIZE)
+        shares = share(header, [column[len(head[1]):] for column in needs], most, limit)
         node["c"][2] = [[align, {"t": "ColWidth", "c": part / sum(shares)}] for (align, _), part in zip(columns, shares)]
         for position, part in enumerate(shares):
             for row in body:
-                breakable(row[1][position][4], TEXT_WIDTH * part / sum(shares) - CELL_PADDING)
+                breakable(row[1][position][4], limit * part / sum(shares) - CELL_PADDING)
 
 
 def separate(value):
@@ -275,16 +283,29 @@ def pandoc(arguments, source):
 
 
 def chapter_label(path):
-    return path.name.split("-", 1)[0].lstrip("0")
+    return re.sub(r"^([A-Z]?)0*", r"\1", path.name.split("-", 1)[0])
+
+
+def numbered(text):
+    numbers = {entry: index for index, entry in enumerate(closing.entries(), 1)}
+    keys = {key: numbers[entry] for key, entry in NOTE.findall(text)}
+    text = NOTE_MARK.sub(lambda match: f"\u00a0\\[{keys[match.group(1)]}\\]", NOTE.sub("", text))
+    return text.replace(NOTE_JOIN + "\u00a0\\[", ", ").replace(NOTE_JOIN, ", ")
 
 
 def build(results, out):
-    work = out / "report-build"
+    for name, (chapters, metadata, citations) in DOCUMENTS.items():
+        compose(results, out, name, chapters, metadata, citations)
+
+
+def compose(results, out, name, chapters, metadata, citations):
+    work = out / "report-build" / name
     work.mkdir(parents=True, exist_ok=True)
     targets = {}
     document = None
-    for path in sorted(CHAPTERS.glob("*.md")):
-        resolved = resolve(path.read_text(encoding="utf-8"), results, path)
+    for path in sorted(chapters.glob("*.md")):
+        source = path.read_text(encoding="utf-8")
+        resolved = resolve(numbered(source) if citations else source, results, path)
         (work / path.name).write_text(resolved, encoding="utf-8")
         parsed = json.loads(pandoc(["-f", "markdown", "-t", "json"], resolved))
         number(parsed["blocks"], chapter_label(path), targets, path)
@@ -295,11 +316,12 @@ def build(results, out):
     link(document["blocks"], targets)
     widths(document["blocks"])
     separate(document["blocks"])
-    draft = work / "sprawozdanie.docx"
+    draft = work / f"{name}.docx"
     pandoc(["-f", "json", "-t", "docx", "--toc", "--toc-depth=2", f"--reference-doc={REFERENCE}",
-            f"--metadata-file={METADATA}", f"--output={draft}"], json.dumps(document))
+            f"--metadata-file={metadata}", f"--output={draft}"], json.dumps(document))
     office = subprocess.run(["/usr/bin/python3", str(OFFICE), str(draft.resolve()),
-                             str((out / "sprawozdanie.docx").resolve()), str((out / "sprawozdanie.pdf").resolve())],
+                             str((out / f"{name}.docx").resolve()), str((out / f"{name}.pdf").resolve()),
+                             *map(str, (TABLE_SIZE, WIDE_SIZE, WIDE)), "flow" if citations else "pages"],
                             capture_output=True, text=True)
     if office.returncode:
         raise ReportError(f"LibreOffice: {office.stderr.strip()}")

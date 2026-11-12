@@ -2,7 +2,7 @@
 
 @Tab:harmonogram przedstawia harmonogram projektu według zjazdów: etap pokazywany na zajęciach, fazy prac i podział zadań w zespole. Pierwszy zjazd odbył się 7–8 listopada 2026 r.
 
-Uzgodnienia z prowadzącym: temat, opcje na ocenę 5.0 (dane JSON, automatyzacja) i hipoteza H1 zostały przedstawione na zjeździe 22 listopada 2026 r.; akceptacja — oczekuje.
+Temat, opcje na ocenę 5.0 (dane JSON, automatyzacja) i hipotezę H1 przedstawiliśmy prowadzącemu na zjeździe 22 listopada 2026 r.
 
 | Zjazd | Data | Etap | Fazy | Anton Gorokh | Tomasz Gruszka |
 |-------|-------------|----------------------|----------|----------------------|----------------------|

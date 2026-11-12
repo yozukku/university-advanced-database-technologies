@@ -2,18 +2,18 @@
 
 ## Model `audit_event_` w trzech SZBD
 
-Dziennik zdarzeń `audit_event_` (rozdz. 3) ma dwie kolumny półstrukturalne. `actor_` to migawka wykonawcy: obiekt z polem `kind` i tymi danymi, które były znane w chwili zdarzenia, np. e-mail klienta albo telefon odbiorcy przesyłki. `changes_` to tablica zmienionych pól w postaci `{f, old, new}`. Zestaw pól obu kolumn zależy od rodzaju zdarzenia i wykonawcy, więc nie pasuje do stałego zestawu kolumn.
+Dziennik zdarzeń `audit_event_` (rozdz. M2) ma dwie kolumny półstrukturalne. `actor_` to migawka wykonawcy: obiekt z polem `kind` i tymi danymi, które były znane w chwili zdarzenia, np. e-mail klienta albo telefon odbiorcy przesyłki. `changes_` to tablica zmienionych pól w postaci `{f, old, new}`. Zestaw pól obu kolumn zależy od rodzaju zdarzenia i wykonawcy, więc nie pasuje do stałego zestawu kolumn.
 
 Każdy SZBD przechowuje je inaczej:
 
 - PostgreSQL używa typu `jsonb`, czyli postaci binarnej z rozłożonymi kluczami. Operatory `->>`, `?` i `@>` czytają klucze i zawartość tablic.
-- MySQL używa binarnego typu `JSON`. Pola czytają operatory i funkcje ścieżek, np. `->>` i `JSON_CONTAINS`. Indeks wielowartościowy JX2 korzysta z dodatkowej kolumny `changes_new_` z wartościami `new` tablicy zmian (rozdz. 3).
+- MySQL używa binarnego typu `JSON`. Pola czytają operatory i funkcje ścieżek, np. `->>` i `JSON_CONTAINS`. Indeks wielowartościowy JX2 korzysta z dodatkowej kolumny `changes_new_` z wartościami `new` tablicy zmian (rozdz. M2).
 - MongoDB zapisuje zdarzenie jako dokument BSON w kolekcji `auditEvents`. Aktor to dokument osadzony, a zmiany to tablica dokumentów, więc zapytania i indeksy odwołują się do ścieżek, np. `actor.email` czy `changes.f`.
 - Neo4j przechowuje `actor` i `changes` jako tekst JSON we właściwościach węzła `AuditEvent` (podrozdział „Ograniczenie Neo4j”).
 
 ## Scenariusze JSON
 
-Scenariusze J1–J6 działają na dzienniku zdarzeń `audit_event_` (rozdz. 3) w PostgreSQL, MySQL i MongoDB. Neo4j przechowuje pola `actor_` i `changes_` jako tekst JSON i nie indeksuje ich ścieżek, więc nie wykonuje serii J. Katalog scenariuszy zawiera rozdz. 6. Wykresy od @fig:J1 do @fig:J6 pokazują średnie czasy w konfiguracji IDX dla rozmiarów S, M i L.
+Scenariusze J1–J6 działają na dzienniku zdarzeń `audit_event_` (rozdz. M2) w PostgreSQL, MySQL i MongoDB. Neo4j przechowuje pola `actor_` i `changes_` jako tekst JSON i nie indeksuje ich ścieżek, więc nie wykonuje serii J. Katalog scenariuszy zawiera rozdz. 6. Wykresy od @fig:J1 do @fig:J6 pokazują średnie czasy w konfiguracji IDX dla rozmiarów S, M i L.
 
 {{ fig("J1", "Czas zapisu J1 (dopisanie zdarzeń audytu) w trzech SZBD") }}
 
@@ -39,7 +39,7 @@ Budowa tych indeksów się różni:
 - W MySQL indeks funkcyjny działa tylko wtedy, gdy zapytanie powtarza jego wyrażenie dokładnie, z tym samym `CAST` i `COLLATE`. Dlatego J2 i J5 porównują `cast(actor_ ->> '$.email' as char(320) character set utf8mb4) collate utf8mb4_0900_bin`, a nie samo `actor_ ->> '$.email'`. Indeks wielowartościowy JX2 ma wpis dla każdej wartości tablicy `changes_new_` i obsługuje `MEMBER OF`. Parę `{f, new}` sprawdza potem `JSON_CONTAINS`.
 - W MongoDB JX1 to dwa indeksy częściowe, tylko dla zdarzeń, które mają e-mail albo telefon. JX2 to indeks złożony `{changes.f, changes.new}`, w którym każdy element tablicy daje osobny wpis.
 
-@Tab:ba-json-L zestawia średnie czasy scenariuszy JSON z flagą BA w obu konfiguracjach dla rozmiaru L. J2 i J4 należą do zbioru H1-S, a J1 do zbioru H1-I (rozdz. 11). J5 nie wchodzi do weryfikacji H1: wyszukuje zdarzenia osoby po e-mailu lub telefonie, czyli przez JX1, więc indeks może przyspieszyć wyszukanie wierszy do aktualizacji. Wykresy od @fig:J1-ba do @fig:J5-ba pokazują pary dla rozmiarów S, M i L.
+@Tab:ba-json-L zestawia średnie czasy scenariuszy JSON z flagą BA w obu konfiguracjach dla rozmiaru L. J2 i J4 należą do zbioru H1-S, a J1 do zbioru H1-I (rozdz. M10). J5 nie wchodzi do weryfikacji H1: wyszukuje zdarzenia osoby po e-mailu lub telefonie, czyli przez JX1, więc indeks może przyspieszyć wyszukanie wierszy do aktualizacji. Wykresy od @fig:J1-ba do @fig:J5-ba pokazują pary dla rozmiarów S, M i L.
 
 {{ dataset("ba-json-L", "Średnie czasy scenariuszy JSON w konfiguracjach BASE i IDX dla rozmiaru L") }}
 
@@ -77,8 +77,8 @@ GIN `jsonb_path_ops` w PostgreSQL to najmniejszy indeks JX2, bo przechowuje skr�
 
 ## Ograniczenie Neo4j
 
-Właściwość węzła w Neo4j może być wartością prostą albo listą wartości prostych, ale nie mapą. Migawka aktora i lista zmian są zagnieżdżone, więc model grafowy zapisuje je jako tekst JSON (rozdz. 3). Cypher bez rozszerzeń nie czyta klucza z takiego tekstu, a indeks Neo4j obejmuje całą wartość właściwości, nie ścieżkę w jej treści. Scenariusze J2–J5 wymagałyby więc parsowania tekstu każdego zdarzenia, np. procedurami biblioteki APOC, której nie instalujemy, albo innego modelu: pól aktora jako osobnych właściwości i zmian jako osobnych węzłów. Drugi wariant nie jest już modelem danych półstrukturalnych. Dlatego Neo4j nie wykonuje serii J, a w zbiorach H1 ma 10 scenariuszy zamiast 13 (rozdz. 11).
+Właściwość węzła w Neo4j może być wartością prostą albo listą wartości prostych, ale nie mapą. Migawka aktora i lista zmian są zagnieżdżone, więc model grafowy zapisuje je jako tekst JSON (rozdz. M2). Cypher bez rozszerzeń nie czyta klucza z takiego tekstu, a indeks Neo4j obejmuje całą wartość właściwości, nie ścieżkę w jej treści. Scenariusze J2–J5 wymagałyby więc parsowania tekstu każdego zdarzenia, np. procedurami biblioteki APOC, której nie instalujemy, albo innego modelu: pól aktora jako osobnych właściwości i zmian jako osobnych węzłów. Drugi wariant nie jest już modelem danych półstrukturalnych. Dlatego Neo4j nie wykonuje serii J, a w zbiorach H1 ma 10 scenariuszy zamiast 13 (rozdz. M10).
 
 ## Zastosowanie w aplikacji Bagażomat
 
-Aplikacja Bagażomat (rozdz. 4) zapisuje zdarzenie `audit_event_` przy każdej zmianie biznesowej, w tej samej transakcji co zmiana: utworzeniu, opłaceniu, anulowaniu i wygaszeniu zamówienia, zwrocie, pozostawieniu i odbiorze bagażu oraz przy zmianach przesyłki z symulatora. Komponent `AuditWriter` buduje `actor_` z danych zalogowanego użytkownika (klient: id Keycloak i e-mail, odbiorca: także telefon) albo z nazwy zadania systemowego. Hibernate zapisuje obie kolumny jako `jsonb`. „Historia zamówienia” czyta zdarzenia zamówienia, jego rezerwacji i płatności przez indeks schematu `(entity_, entity_id_, at_)`, a z JSON wyciąga tylko rodzaj wykonawcy (`actor_ ->> 'kind'`). Aplikacja nie ma funkcji RODO. Scenariusze J2 i J5 pokazują, jak eksport danych osoby i jej pseudonimizacja działają na tych samych danych i że bez JX1 oba przeglądają cały dziennik.
+Aplikacja Bagażomat (rozdz. M3) zapisuje zdarzenie `audit_event_` przy każdej zmianie biznesowej, w tej samej transakcji co zmiana: utworzeniu, opłaceniu, anulowaniu i wygaszeniu zamówienia, zwrocie, pozostawieniu i odbiorze bagażu oraz przy zmianach przesyłki z symulatora. Komponent `AuditWriter` buduje `actor_` z danych zalogowanego użytkownika (klient: id Keycloak i e-mail, odbiorca: także telefon) albo z nazwy zadania systemowego. Hibernate zapisuje obie kolumny jako `jsonb`. „Historia zamówienia” czyta zdarzenia zamówienia, jego rezerwacji i płatności przez indeks schematu `(entity_, entity_id_, at_)`, a z JSON wyciąga tylko rodzaj wykonawcy (`actor_ ->> 'kind'`). Aplikacja nie ma funkcji RODO. Scenariusze J2 i J5 pokazują, jak eksport danych osoby i jej pseudonimizacja działają na tych samych danych i że bez JX1 oba przeglądają cały dziennik.

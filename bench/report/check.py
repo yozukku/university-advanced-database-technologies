@@ -146,7 +146,9 @@ def render(out):
         profile, converted = Path(work) / "profile", Path(work) / "pdf"
         subprocess.run(["soffice", "--headless", f"-env:UserInstallation={profile.as_uri()}", "--convert-to", "pdf",
                         "--outdir", str(converted), str(out / "prezentacja.pptx")], check=True, capture_output=True)
-        for pdf, name in ((out / "sprawozdanie.pdf", "sprawozdanie"), (converted / "prezentacja.pdf", "prezentacja")):
+        for pdf, name in ((out / "sprawozdanie.pdf", "sprawozdanie"),
+                          (out / "materialy-dodatkowe.pdf", "materialy-dodatkowe"),
+                          (converted / "prezentacja.pdf", "prezentacja")):
             subprocess.run(["pdftoppm", "-r", DPI, "-png", str(pdf), str(pages / name)], check=True)
     return pages
 
@@ -156,11 +158,13 @@ def main():
     parser.add_argument("--results", type=Path, default=Path(os.environ.get("RESULTS_DIR", "results")))
     parser.add_argument("--out", type=Path, default=Path("out"))
     arguments = parser.parse_args()
-    files = {name: arguments.out / name for name in ("sprawozdanie.docx", "sprawozdanie.pdf", "prezentacja.pptx")}
+    files = {name: arguments.out / name for name in ("sprawozdanie.docx", "sprawozdanie.pdf", "materialy-dodatkowe.docx",
+                                                     "materialy-dodatkowe.pdf", "prezentacja.pptx")}
     missing = [path for path in files.values() if not path.is_file()]
     problems = clean_clone(arguments.results) + [f"{path}: brak pliku, uruchom make report" for path in missing]
     if not missing:
-        problems +=document_problems(files["sprawozdanie.docx"]) + deck_problems(files["prezentacja.pptx"])
+        problems += (document_problems(files["sprawozdanie.docx"]) + document_problems(files["materialy-dodatkowe.docx"])
+                     + deck_problems(files["prezentacja.pptx"]))
         for found in placeholders(files["sprawozdanie.docx"]):
             print(f"do uzupełnienia przez autorów: {found}")
         print(render(arguments.out))

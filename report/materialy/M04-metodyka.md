@@ -1,6 +1,6 @@
 # Stanowisko i metodyka pomiarów
 
-Rozdział opisuje stanowisko pomiarowe, ustawienia czterech SZBD, sposób mierzenia czasu, kolejność przebiegów, kontrolę zgodności wyników i zasady rysowania wykresów. Wszystkie kroki wykonuje aplikacja testowa (rozdz. 4) w kontenerze `runner`. Parametry stanowiska zapisuje ona na początku każdej sesji pomiarowej w pliku `results/env.json`, a @tab:env powstaje z tego pliku automatycznie.
+Rozdział opisuje stanowisko pomiarowe, ustawienia czterech SZBD, sposób mierzenia czasu, kolejność przebiegów, kontrolę zgodności wyników i zasady rysowania wykresów. Wszystkie kroki wykonuje aplikacja testowa (rozdz. M3) w kontenerze `runner`. Parametry stanowiska zapisuje ona na początku każdej sesji pomiarowej w pliku `results/env.json`, a @tab:env powstaje z tego pliku automatycznie.
 
 ## Stanowisko pomiarowe
 
@@ -32,15 +32,15 @@ Jedynym strojeniem SZBD są ustawienia z katalogu `docker/conf/`, zebrane w @tab
 
 : Ustawienia SZBD z katalogu docker/conf/ {#tab:konfiguracja}
 
-Statystyki ustalamy raz, przed zapisem migawki BASE. PostgreSQL wykonuje `VACUUM (FREEZE, ANALYZE)`, MySQL `ANALYZE TABLE` na 13 tabelach, a Neo4j `db.resampleOutdatedIndexes()` i czeka na indeksy. Migawka IDX zachowuje statystyki BASE i analizuje tylko to, czego potrzebują nowe indeksy. PostgreSQL analizuje `audit_event_` (statystyki wyrażeń JX1). MySQL również analizuje `audit_event_`: w MySQL 8.4 utworzenie indeksu funkcyjnego JX1 lub JX2 usuwa trwałe statystyki tej tabeli, a przy wyłączonym automatycznym przeliczaniu nikt by ich nie odtworzył. Utworzenie zwykłego indeksu B-drzewa IX1–IX4 w MySQL przelicza na nowo trwałe statystyki całej tabeli. W MySQL tabele `shipment_`, `order_`, `payment_` i `cell_opening_` mają więc w IDX nową próbkę statystyk, a nie statystyki BASE. Jest to własność MySQL, którą uwzględniamy przy analizie planów (rozdz. 8).
+Statystyki ustalamy raz, przed zapisem migawki BASE. PostgreSQL wykonuje `VACUUM (FREEZE, ANALYZE)`, MySQL `ANALYZE TABLE` na 13 tabelach, a Neo4j `db.resampleOutdatedIndexes()` i czeka na indeksy. Migawka IDX zachowuje statystyki BASE i analizuje tylko to, czego potrzebują nowe indeksy. PostgreSQL analizuje `audit_event_` (statystyki wyrażeń JX1). MySQL również analizuje `audit_event_`: w MySQL 8.4 utworzenie indeksu funkcyjnego JX1 lub JX2 usuwa trwałe statystyki tej tabeli, a przy wyłączonym automatycznym przeliczaniu nikt by ich nie odtworzył. Utworzenie zwykłego indeksu B-drzewa IX1–IX4 w MySQL przelicza na nowo trwałe statystyki całej tabeli. W MySQL tabele `shipment_`, `order_`, `payment_` i `cell_opening_` mają więc w IDX nową próbkę statystyk, a nie statystyki BASE. Jest to własność MySQL, którą uwzględniamy przy analizie planów (rozdz. M7).
 
-Dane każdego rozmiaru ładujemy raz i zapisujemy jako migawki BASE i IDX (rozdz. 3). Czyste zatrzymanie bazy stosujemy tylko przed zapisem migawki. Po przebiegu zapisu dane są odrzucane, więc runner zatrzymuje bazę poleceniem `docker kill` i odtwarza migawkę na jej woluminie. Każdy przebieg zapisu zaczyna się więc od tych samych danych, bez narosłych martwych wierszy.
+Dane każdego rozmiaru ładujemy raz i zapisujemy jako migawki BASE i IDX (rozdz. M2). Czyste zatrzymanie bazy stosujemy tylko przed zapisem migawki. Po przebiegu zapisu dane są odrzucane, więc runner zatrzymuje bazę poleceniem `docker kill` i odtwarza migawkę na jej woluminie. Każdy przebieg zapisu zaczyna się więc od tych samych danych, bez narosłych martwych wierszy.
 
 ## Pomiar czasu
 
 Czas mierzy klient funkcją `time.perf_counter_ns()`, od pierwszego polecenia partii do pobrania ostatniego wiersza i potwierdzenia zatwierdzenia. Połączenia z bazą runner otwiera przed pomiarem, a polecenia mają parametry.
 
-Jeden przebieg mierzony obejmuje całą pracę scenariusza: wszystkie zestawy parametrów odczytu (np. 1000 zamówień w R1) albo wszystkie partie zapisu. Czas przebiegu jest więc dużo większy od dokładności zegara. Liczby operacji i rozmiary partii są stałe dla rozmiarów S, M i L i pochodzą z `bench/scenarios/ops.yaml` (rozdz. 6):
+Jeden przebieg mierzony obejmuje całą pracę scenariusza: wszystkie zestawy parametrów odczytu (np. 1000 zamówień w R1) albo wszystkie partie zapisu. Czas przebiegu jest więc dużo większy od dokładności zegara. Liczby operacji i rozmiary partii są stałe dla rozmiarów S, M i L i pochodzą z `bench/scenarios/ops.yaml` (rozdz. M5):
 
 - zapisy punktowe w partiach (C1, C2, C5, D1, J1, U1, U5) wykonują jedną transakcję na partię we wszystkich SZBD, w MongoDB jako transakcję wielodokumentową;
 - zapisy zbiorowe (C6, U3, U4, U6, D3, D4, D5, D6, J5, J6) mają jedną jednostkę atomową we wszystkich SZBD: deterministyczne partie do 5000 kluczy głównych celu, jedno zatwierdzenie na partię;
@@ -83,9 +83,9 @@ W MySQL indeksów SPATIAL (`lockermat_location_geog__idx`) i FULLTEXT (`lockerma
 
 ## Wartość raportowana i limit czasu
 
-Wynikiem komórki (SZBD, rozmiar, konfiguracja, scenariusz) jest średnia z trzech przebiegów mierzonych. Minimum, maksimum, medianę i współczynnik zmienności CV podaje dodatek A. CV powyżej 15% to ostrzeżenie w `results/qa.json`. Runner nie powtarza automatycznie takiej komórki. Ponowny pomiar komórki wymaga polecenia `make forget`, które usuwa jej przebiegi z `results/runs.jsonl` i zapisuje powód w `results/notes.md`. Pełna komórka ma więc zawsze dokładnie trzy przebiegi `ok`.
+Wynikiem komórki (SZBD, rozmiar, konfiguracja, scenariusz) jest średnia z trzech przebiegów mierzonych. Minimum, maksimum, medianę i współczynnik zmienności CV podaje rozdz. M12. CV powyżej 15% to ostrzeżenie w `results/qa.json`. Runner nie powtarza automatycznie takiej komórki. Ponowny pomiar komórki wymaga polecenia `make forget`, które usuwa jej przebiegi z `results/runs.jsonl` i zapisuje powód w `results/notes.md`. Pełna komórka ma więc zawsze dokładnie trzy przebiegi `ok`.
 
-Limit przebiegu wynosi 600 s. Runner ustawia go tylko w swoich sesjach: `statement_timeout` w PostgreSQL, `max_execution_time` w MySQL, `maxTimeMS` w MongoDB i limit transakcji sterownika w Neo4j. Serwer MongoDB ma też własny limit transakcji `transactionLifetimeLimitSeconds`, równy 600 s (@tab:konfiguracja). Niezależnie od tego zegar runnera po 600 s przerywa polecenia przebiegu w bazie i sprawdza, że żadne nie działa dalej. Po pierwszym przekroczeniu limitu pozostałe przebiegi komórki dostają status `skipped`, a komórka pokazuje „> 600 s” zamiast liczby. Przekroczenie limitu w IDX przerywa pomiary: liczbę operacji lub próg daty scenariusza zmniejszamy wtedy we wszystkich SZBD i rozmiarach. Przekroczenie limitu w BASE daje komórkę ocenzurowaną bez średniej (rozdz. 11).
+Limit przebiegu wynosi 600 s. Runner ustawia go tylko w swoich sesjach: `statement_timeout` w PostgreSQL, `max_execution_time` w MySQL, `maxTimeMS` w MongoDB i limit transakcji sterownika w Neo4j. Serwer MongoDB ma też własny limit transakcji `transactionLifetimeLimitSeconds`, równy 600 s (@tab:konfiguracja). Niezależnie od tego zegar runnera po 600 s przerywa polecenia przebiegu w bazie i sprawdza, że żadne nie działa dalej. Po pierwszym przekroczeniu limitu pozostałe przebiegi komórki dostają status `skipped`, a komórka pokazuje „> 600 s” zamiast liczby. Przekroczenie limitu w IDX przerywa pomiary: liczbę operacji lub próg daty scenariusza zmniejszamy wtedy we wszystkich SZBD i rozmiarach. Przekroczenie limitu w BASE daje komórkę ocenzurowaną bez średniej (rozdz. M10).
 
 Wyniki trafiają do `results/runs.jsonl`, jedna linia na przebieg. Kluczem przebiegu jest SZBD, rozmiar, konfiguracja, scenariusz, numer przebiegu, `qhash` i `state_id`. `qhash` to skrót scenariusza: tekstów zapytań, parametrów, ziarna, polityki pomiaru i wersji sterowników. `state_id` to skrót danych, skryptów DDL, transformacji, ładowania, ustawień i obrazu SZBD. Każda zmiana zapytania, danych lub ustawień zmienia jeden z tych skrótów, więc dotknięte komórki są mierzone ponownie, a stare linie są pomijane. Przerwany pomiar po ponownym uruchomieniu mierzy tylko brakujące przebiegi.
 
@@ -108,7 +108,7 @@ Plany zapisujemy w osobnym kroku po pomiarach, bez pomiaru czasu, na świeżo od
 
 : Sposób zapisu planu zapytania w każdym SZBD {#tab:plany}
 
-Plik `results/explain_summary.csv` zbiera z planów ścieżkę dostępu (skan tabeli albo indeks), użyty indeks oraz liczbę wierszy przejrzanych i zwróconych. Na nim opiera się kontrola planów hipotezy H1 (rozdz. 11) i analiza planów w rozdz. 8.
+Plik `results/explain_summary.csv` zbiera z planów ścieżkę dostępu (skan tabeli albo indeks), użyty indeks oraz liczbę wierszy przejrzanych i zwróconych. Na nim opiera się kontrola planów hipotezy H1 (rozdz. M10) i analiza planów w rozdz. 8.
 
 ## Wykresy
 
@@ -118,7 +118,7 @@ Wykresy rysuje aplikacja testowa (biblioteka matplotlib, PNG 300 dpi) z `results
 - oś wartości ma jednostkę: [ms], a [s], gdy najdłuższy przebieg na wykresie trwa co najmniej 1000 ms;
 - liczby mają przecinek dziesiętny i spację tysięcy;
 - wykres scenariusza pokazuje konfigurację IDX: grupy słupków według rozmiaru, słupek na SZBD i wąsy min–max;
-- wykres pary BASE / IDX ma panel na SZBD z parą słupków dla każdego rozmiaru i ilorazem IDX / BASE nad parą. Takie wykresy są tylko w rozdz. 8, 9 i 11, a pozostałe wykresy i tabele porównawcze pokazują IDX.
-- mapa cieplna (rozdz. 7) ma wiersz na scenariusz podstawowy i kolumnę na SZBD; komórka to średni czas w IDX podzielony przez czas najszybszego SZBD w scenariuszu, a kolor jednego odcienia ciemnieje na skali logarytmicznej.
+- wykres pary BASE / IDX ma panel na SZBD z parą słupków dla każdego rozmiaru i ilorazem IDX / BASE nad parą. Takie wykresy są tylko w rozdz. M7, 9 i 11, a pozostałe wykresy i tabele porównawcze pokazują IDX.
+- mapa cieplna (rozdz. M6) ma wiersz na scenariusz podstawowy i kolumnę na SZBD; komórka to średni czas w IDX podzielony przez czas najszybszego SZBD w scenariuszu, a kolor jednego odcienia ciemnieje na skali logarytmicznej.
 
 Zasada osi logarytmicznej: wykres scenariusza ma oś logarytmiczną, gdy największa średnia jest co najmniej 50 razy większa od najmniejszej. Wykres pary BASE / IDX ma zawsze oś logarytmiczną. Oś logarytmiczna ma dopisek „skala logarytmiczna”, a podpis takiego wykresu w sprawozdaniu zawiera te same słowa.

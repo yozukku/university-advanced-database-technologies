@@ -12,12 +12,13 @@ def main():
     parser.add_argument("--out", type=Path, default=Path("out"))
     arguments = parser.parse_args()
     arguments.out.mkdir(parents=True, exist_ok=True)
-    outputs = [arguments.out / name for name in ("sprawozdanie.docx", "sprawozdanie.pdf", "prezentacja.pptx")]
+    outputs = [arguments.out / name for name in ("sprawozdanie.docx", "sprawozdanie.pdf", "materialy-dodatkowe.docx",
+                                                  "materialy-dodatkowe.pdf", "prezentacja.pptx")]
     for path in outputs:
         path.unlink(missing_ok=True)
     try:
         document.build(arguments.results, arguments.out)
-        slides.build(arguments.results, outputs[2])
+        slides.build(arguments.results, outputs[-1])
     except document.ReportError as error:
         sys.exit(str(error))
     for path in outputs:

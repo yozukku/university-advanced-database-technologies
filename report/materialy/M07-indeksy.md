@@ -2,9 +2,9 @@
 
 ## Konfiguracje BASE i IDX
 
-Każdy scenariusz z flagą BA mierzymy w dwóch konfiguracjach indeksów na tych samych danych. BASE to schemat w zaprojektowanej postaci: klucze główne i obce, ograniczenia unikalności i wykluczające, indeksy, które je obsługują, oraz własne indeksy schematu. IDX to BASE i cztery indeksy pomocnicze IX1–IX4 oraz dwa indeksy JSON, JX1 i JX2. Każdy indeks pomocniczy obsługuje jeden złożony odczyt: IX1 odczyt R4, IX2 odczyt R5, IX3 odczyt R6, a IX4 odczyt R7. Pełną listę indeksów razem z zapisami, które je utrzymują, zawiera rozdz. 11, a polecenia DDL dodatek C.
+Każdy scenariusz z flagą BA mierzymy w dwóch konfiguracjach indeksów na tych samych danych. BASE to schemat w zaprojektowanej postaci: klucze główne i obce, ograniczenia unikalności i wykluczające, indeksy, które je obsługują, oraz własne indeksy schematu. IDX to BASE i cztery indeksy pomocnicze IX1–IX4 oraz dwa indeksy JSON, JX1 i JX2. Każdy indeks pomocniczy obsługuje jeden złożony odczyt: IX1 odczyt R4, IX2 odczyt R5, IX3 odczyt R6, a IX4 odczyt R7. Pełną listę indeksów razem z zapisami, które je utrzymują, zawiera rozdz. M10, a polecenia DDL rozdz. M14.
 
-W BASE mierzymy 15 scenariuszy z flagą BA, a w IDX wszystkie 32. Każda para BASE i IDX startuje z migawki tych samych danych (rozdz. 5). Ten rozdział pokazuje scenariusze podstawowe. Scenariusze JSON J1, J2, J4 i J5 pokazuje rozdz. 9.
+W BASE mierzymy 15 scenariuszy z flagą BA, a w IDX wszystkie 32. Każda para BASE i IDX startuje z migawki tych samych danych (rozdz. M4). Ten rozdział pokazuje scenariusze podstawowe. Scenariusze JSON J1, J2, J4 i J5 pokazuje rozdz. 9.
 
 ## Czasy BASE i IDX
 
@@ -12,7 +12,7 @@ W BASE mierzymy 15 scenariuszy z flagą BA, a w IDX wszystkie 32. Każda para BA
 
 {{ dataset("ba-core-L", "Średnie czasy scenariuszy podstawowych w konfiguracjach BASE i IDX dla rozmiaru L") }}
 
-Odczyty R4–R7 należą do zbioru H1-S, zapisy C2, C3, C4 i C6 do zbioru H1-I, a U1 i U5 do zbioru H1-U (rozdz. 11). U3 nie wchodzi do weryfikacji H1. Wyszukuje nieopłacone zamówienia po terminie płatności przez warunek na kolumnie `status_`, od której zaczyna się IX2, więc indeks może przyspieszyć wyszukanie wierszy do aktualizacji. Przy rozmiarze L U3 działa jednak w IDX wolniej we wszystkich SZBD, np. w PostgreSQL z ilorazem {{ ratio("U3", "pg") }}. PostgreSQL, MySQL i Neo4j nadal wyszukują jego wiersze przez indeks częściowy z BASE (podrozdz. „Ścieżki dostępu”), a każda zmiana statusu zamówienia aktualizuje wpis w IX2.
+Odczyty R4–R7 należą do zbioru H1-S, zapisy C2, C3, C4 i C6 do zbioru H1-I, a U1 i U5 do zbioru H1-U (rozdz. M10). U3 nie wchodzi do weryfikacji H1. Wyszukuje nieopłacone zamówienia po terminie płatności przez warunek na kolumnie `status_`, od której zaczyna się IX2, więc indeks może przyspieszyć wyszukanie wierszy do aktualizacji. Przy rozmiarze L U3 działa jednak w IDX wolniej we wszystkich SZBD, np. w PostgreSQL z ilorazem {{ ratio("U3", "pg") }}. PostgreSQL, MySQL i Neo4j nadal wyszukują jego wiersze przez indeks częściowy z BASE (podrozdz. „Ścieżki dostępu”), a każda zmiana statusu zamówienia aktualizuje wpis w IX2.
 
 ### Odczyty
 
@@ -41,7 +41,7 @@ Każdy zapis z H1-I i H1-U dopisuje lub zmienia wpisy co najmniej jednego dodane
 
 Iloraz C3 w MongoDB przy M ({{ ratio("C3", "mongo", "M") }}, @fig:C3-ba) nie pokazuje kosztu indeksów. Przebiegi BASE trwają {{ span("C3", "mongo", "base", "M") }} ms, a IDX {{ span("C3", "mongo", "idx", "M") }} ms. Trzeci przebieg BASE i wszystkie przebiegi IDX są o około 2 s dłuższe od dwóch pierwszych przebiegów BASE. Czas wzrósł więc skokowo w trakcie sesji, jeszcze w BASE, i ten skok wchodzi do ilorazu.
 
-W PostgreSQL ilorazy U5 są wyższe niż ilorazy U1 we wszystkich rozmiarach, np. przy S {{ ratio("U5", "pg", "S") }} wobec {{ ratio("U1", "pg", "S") }}. Zmiana kolumny objętej indeksem wyklucza aktualizację HOT, czyli nową wersję wiersza bez nowych wpisów w indeksach. Kolumna `status_`, którą zmienia U1, już w BASE występuje w predykacie indeksu częściowego `order_awaiting_payment__idx`, więc U1 nie korzysta z HOT w żadnej konfiguracji. Telefon odbiorcy, który zmienia U5, w BASE nie występuje w żadnym indeksie `shipment_`, a w IDX jest kluczem IX1. Wyniki są z tym zgodne, ale planów zapisów nie zapisujemy (rozdz. 5), więc HOT nie jest potwierdzony planem.
+W PostgreSQL ilorazy U5 są wyższe niż ilorazy U1 we wszystkich rozmiarach, np. przy S {{ ratio("U5", "pg", "S") }} wobec {{ ratio("U1", "pg", "S") }}. Zmiana kolumny objętej indeksem wyklucza aktualizację HOT, czyli nową wersję wiersza bez nowych wpisów w indeksach. Kolumna `status_`, którą zmienia U1, już w BASE występuje w predykacie indeksu częściowego `order_awaiting_payment__idx`, więc U1 nie korzysta z HOT w żadnej konfiguracji. Telefon odbiorcy, który zmienia U5, w BASE nie występuje w żadnym indeksie `shipment_`, a w IDX jest kluczem IX1. Wyniki są z tym zgodne, ale planów zapisów nie zapisujemy (rozdz. M4), więc HOT nie jest potwierdzony planem.
 
 {{ fig("C2-ba", "C2 (dopisanie wpisów dziennika drzwi) w konfiguracjach BASE i IDX; skala logarytmiczna") }}
 
@@ -59,7 +59,7 @@ W PostgreSQL ilorazy U5 są wyższe niż ilorazy U1 we wszystkich rozmiarach, np
 
 ## Ścieżki dostępu
 
-Plany wykonania zapisujemy dla rozmiarów S i L, dla pierwszego zestawu parametrów scenariusza (rozdz. 5). @Tab:access-core-L pokazuje plany BASE i IDX dla rozmiaru L. Dla odczytów R4–R7 to plan całego zapytania. Dla zapisów C6 i U3 to plan zapytania, które wyszukuje wiersze do zmiany.
+Plany wykonania zapisujemy dla rozmiarów S i L, dla pierwszego zestawu parametrów scenariusza (rozdz. M4). @Tab:access-core-L pokazuje plany BASE i IDX dla rozmiaru L. Dla odczytów R4–R7 to plan całego zapytania. Dla zapisów C6 i U3 to plan zapytania, które wyszukuje wiersze do zmiany.
 
 Kolumna „Ścieżka dostępu” podaje sposoby czytania danych z planu: węzły skanu w PostgreSQL, typ dostępu w MySQL, etap `COLLSCAN` albo `IXSCAN` w MongoDB i operator skanu albo wyszukania w Neo4j. Kolumna „Indeksy” wymienia indeksy użyte w planie. Wiersze przejrzane i zwrócone liczymy według reguł z rozdz. 5. Pełne plany obu rozmiarów są w katalogu `results/explain/`.
 
@@ -69,7 +69,7 @@ W BASE odczyty R4–R7 przeglądają całą tabelę, kolekcję albo etykietę: `
 
 Wyszukanie wierszy do zapisu C6 ma w obu konfiguracjach ten sam plan, z tym samym indeksem i tą samą liczbą przejrzanych wierszy. Różnica czasu C6 między BASE i IDX wynika więc z samego wstawiania płatności i z rozrzutu przebiegów. U3 w PostgreSQL, MySQL i Neo4j wyszukuje wiersze w obu konfiguracjach przez indeks częściowy `order_awaiting_payment__idx` z BASE. Tylko MongoDB wybiera w IDX dodany indeks IX2.
 
-W MySQL utworzenie indeksu IX1–IX4 przelicza statystyki całej tabeli (rozdz. 5), więc tabele z nowymi indeksami mają w IDX inną próbkę statystyk niż w BASE. W planach R4–R7 nie zmieniło to kolejności złączeń: poza dostępem do tabeli z nowym indeksem plany BASE i IDX mają w MySQL te same kroki.
+W MySQL utworzenie indeksu IX1–IX4 przelicza statystyki całej tabeli (rozdz. M4), więc tabele z nowymi indeksami mają w IDX inną próbkę statystyk niż w BASE. W planach R4–R7 nie zmieniło to kolejności złączeń: poza dostępem do tabeli z nowym indeksem plany BASE i IDX mają w MySQL te same kroki.
 
 ## Plany BASE i IDX
 
@@ -104,7 +104,7 @@ PostgreSQL ma w BASE i IDX ten sam plan: równoległy `Seq Scan` tabel `order_` 
 
 ## Komórki, które nie potwierdzają H1
 
-Werdykt H1, regułę rozstrzygnięcia i analizę według SZBD podaje rozdz. 11. Przy rozmiarze L hipotezy nie potwierdza siedem komórek scenariuszy podstawowych: jeden odczyt (R5 w PostgreSQL) i sześć zapisów INSERT (C3, C4 i C6). Wszystkie komórki JSON potwierdzają hipotezę (rozdz. 9). Ten podrozdział zestawia dla tych komórek dowody z planów i z przebiegów. Komórka zapisu potwierdza H1, gdy średnia IDX jest wyższa od średniej BASE. Reguła nie ma progu, więc przy ilorazie bliskim 1 o wyniku decyduje także rozrzut przebiegów. Dlatego podajemy zakres min–max trzech przebiegów BASE i IDX.
+Werdykt H1, regułę rozstrzygnięcia i analizę według SZBD podaje rozdz. 11. Przy rozmiarze L hipotezy nie potwierdza siedem komórek scenariuszy podstawowych: jeden odczyt (R5 w PostgreSQL) i sześć zapisów INSERT (C3, C4 i C6). Wszystkie komórki JSON potwierdzają hipotezę (rozdz. M8). Ten podrozdział zestawia dla tych komórek dowody z planów i z przebiegów. Komórka zapisu potwierdza H1, gdy średnia IDX jest wyższa od średniej BASE. Reguła nie ma progu, więc przy ilorazie bliskim 1 o wyniku decyduje także rozrzut przebiegów. Dlatego podajemy zakres min–max trzech przebiegów BASE i IDX.
 
 - PostgreSQL, R5: plan IDX nie używa IX2 i jest taki sam jak plan BASE (@fig:plan-R5-pg), więc oba czasy są prawie równe (iloraz {{ ratio("R5", "pg") }}).
 - PostgreSQL, C4: przebiegi BASE trwają {{ span("C4", "pg", "base") }} ms, a IDX {{ span("C4", "pg", "idx") }} ms. Zakresy się nakładają, a jeden przebieg IDX jest wyraźnie krótszy od pozostałych. Przy M C4 w IDX działa wolniej (iloraz {{ ratio("C4", "pg", "M") }}), a przy S szybciej ({{ ratio("C4", "pg", "S") }}).
@@ -114,15 +114,15 @@ Werdykt H1, regułę rozstrzygnięcia i analizę według SZBD podaje rozdz. 11. 
 - Neo4j, C3: przebiegi BASE trwają {{ span("C3", "neo4j", "base") }} ms, a IDX {{ span("C3", "neo4j", "idx") }} ms. Zakresy się nakładają.
 - Neo4j, C6: przebiegi BASE trwają {{ span("C6", "neo4j", "base") }} ms, a IDX {{ span("C6", "neo4j", "idx") }} ms. Zakresy się nakładają, a wyszukanie zaległych rezerwacji ma w obu konfiguracjach ten sam plan (@tab:access-core-L).
 
-W PostgreSQL C4, MongoDB C4 i obu komórkach Neo4j różnica średnich jest mniejsza od rozrzutu przebiegów. Dwa albo trzy dodatkowe wpisy indeksów na transakcję (C3, C4) i wpisy IX3 dla nowych płatności (C6) są tu małą częścią pracy obok wyszukania wierszy, wstawień z kontrolą ograniczeń i trwałego zatwierdzenia. W Neo4j stałą część czasu zwiększa dodatkowo świeża JVM i kompilacja zapytań w każdym przebiegu zapisu (rozdz. 5).
+W PostgreSQL C4, MongoDB C4 i obu komórkach Neo4j różnica średnich jest mniejsza od rozrzutu przebiegów. Dwa albo trzy dodatkowe wpisy indeksów na transakcję (C3, C4) i wpisy IX3 dla nowych płatności (C6) są tu małą częścią pracy obok wyszukania wierszy, wstawień z kontrolą ograniczeń i trwałego zatwierdzenia. W Neo4j stałą część czasu zwiększa dodatkowo świeża JVM i kompilacja zapytań w każdym przebiegu zapisu (rozdz. M4).
 
-MySQL jest wyjątkiem: w C3 i C4 przy L IDX jest szybsze, a zakresy przebiegów się nie nakładają. Liczniki odczytów z dysku są w obu konfiguracjach prawie równe. IDX wykonuje więcej pracy niż BASE, więc szybszy przebieg IDX wymaga innej przyczyny niż indeksy. Sprawdziliśmy ją po pomiarach w sesji diagnostycznej (rozdz. 7, dane w `results/diag-g3/`):
+MySQL jest wyjątkiem: w C3 i C4 przy L IDX jest szybsze, a zakresy przebiegów się nie nakładają. Liczniki odczytów z dysku są w obu konfiguracjach prawie równe. IDX wykonuje więcej pracy niż BASE, więc szybszy przebieg IDX wymaga innej przyczyny niż indeksy. Sprawdziliśmy ją po pomiarach w sesji diagnostycznej (rozdz. M6, dane w `results/diag-g3/`):
 
 - Plany. `EXPLAIN ANALYZE` wyszukania wolnej skrytki i zapytania wyzwalacza o nakładające się rezerwacje ma w BASE i IDX te same kroki, te same indeksy i te same szacunki. Nowa próbka statystyk tabel z IX1–IX4 nie zmienia więc tych planów.
-- Kolejność przebiegów. W pilotażu przy S przebiegi IDX szły przed przebiegami BASE i MySQL miał w IDX czasy dłuższe: ilorazy C2, C3 i C4 wynosiły 1,21, 1,19 i 1,10. Po zmianie kolejności na BASE, a zaraz potem IDX (rozdz. 5) te same scenariusze przy S dały 0,99, 0,97 i 1,04.
+- Kolejność przebiegów. W pilotażu przy S przebiegi IDX szły przed przebiegami BASE i MySQL miał w IDX czasy dłuższe: ilorazy C2, C3 i C4 wynosiły 1,21, 1,19 i 1,10. Po zmianie kolejności na BASE, a zaraz potem IDX (rozdz. M4) te same scenariusze przy S dały 0,99, 0,97 i 1,04.
 - Powtórzenie. W sesji diagnostycznej zmierzyliśmy C3 i C4 w MySQL przy S i L w obu kolejnościach. IDX było wolniejsze od BASE w sześciu z ośmiu par, z ilorazami od 1,02 do 1,27. Szybsze było tylko C4 przy S, z ilorazami 0,98 i 0,99, w obu kolejnościach.
 
-Przewaga IDX w C3 i C4 przy L nie powtórzyła się więc w innej sesji. Odczytujemy ją jako zmienność kolejnych przebiegów, a nie skutek indeksów. W sesji diagnostycznej zatwierdzenie z zapisem na dysk zajmowało w C3 i C4 ponad połowę czasu przebiegu (rozdz. 7), a dwa albo trzy wpisy indeksów to mała część pracy.
+Przewaga IDX w C3 i C4 przy L nie powtórzyła się więc w innej sesji. Odczytujemy ją jako zmienność kolejnych przebiegów, a nie skutek indeksów. W sesji diagnostycznej zatwierdzenie z zapisem na dysk zajmowało w C3 i C4 ponad połowę czasu przebiegu (rozdz. M6), a dwa albo trzy wpisy indeksów to mała część pracy.
 
 ## Koszt budowy indeksów
 
