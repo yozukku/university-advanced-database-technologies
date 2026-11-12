@@ -12,7 +12,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
-import pl.edu.pk.ztb.bagazomat.lockermat.Lockermat;
+import pl.edu.pk.ztb.bagazomat.postgres.Lockermat;
 
 import java.io.IOException;
 import java.nio.file.Files;

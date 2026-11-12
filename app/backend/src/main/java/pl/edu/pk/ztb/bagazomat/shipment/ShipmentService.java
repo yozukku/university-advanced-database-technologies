@@ -11,18 +11,18 @@ import java.util.UUID;
 @Service
 public class ShipmentService {
 
-	private final ShipmentRepository shipmentRepository;
+	private final ShipmentStore shipmentStore;
 
-	public ShipmentService(ShipmentRepository shipmentRepository) {
-		this.shipmentRepository = shipmentRepository;
+	public ShipmentService(ShipmentStore shipmentStore) {
+		this.shipmentStore = shipmentStore;
 	}
 
 	List<IncomingShipment> findIncoming(Jwt jwt) {
-		return shipmentRepository.findIncoming(subjectOf(jwt));
+		return shipmentStore.findIncoming(subjectOf(jwt));
 	}
 
 	public IncomingShipment findIncoming(Jwt jwt, long orderId) {
-		return shipmentRepository.findIncoming(subjectOf(jwt), orderId)
+		return shipmentStore.findIncoming(subjectOf(jwt), orderId)
 				.orElseThrow(NotFoundException::new);
 	}
 

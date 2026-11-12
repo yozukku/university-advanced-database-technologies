@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 @Component
 class SimulatedDoorGateway {
 
-	CellOpening.Result open(long openingId) {
-		return CellOpening.Result.OPENED;
+	OpeningResult open(long openingId) {
+		return OpeningResult.OPENED;
 	}
 }

@@ -21,7 +21,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import pl.edu.pk.ztb.bagazomat.PostgresContainerConfiguration;
 import pl.edu.pk.ztb.bagazomat.TestRows;
 import pl.edu.pk.ztb.bagazomat.lockermat.CellSize;
-import pl.edu.pk.ztb.bagazomat.lockermat.LockermatCellRepository;
+import pl.edu.pk.ztb.bagazomat.lockermat.LockerDirectory;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -75,7 +75,7 @@ class OrderApiTests {
 	private final Instant to = from.plus(Duration.ofHours(4));
 
 	@MockitoSpyBean
-	private LockermatCellRepository lockermatCellRepository;
+	private LockerDirectory lockerDirectory;
 
 	@Autowired
 	private MockMvc mockMvc;
@@ -104,10 +104,10 @@ class OrderApiTests {
 	@Test
 	void retriesForcedConflictWithNextCell() throws Exception {
 		long janOrder = book(JAN, CellSize.S, from, to).path("id").asLong();
-		Answer<?> realPicker = Mockito.mockingDetails(lockermatCellRepository).getMockCreationSettings().getDefaultAnswer();
+		Answer<?> realPicker = Mockito.mockingDetails(lockerDirectory).getMockCreationSettings().getDefaultAnswer();
 		Mockito.doReturn(Optional.of(cellId(1)))
 				.doAnswer(realPicker)
-				.when(lockermatCellRepository)
+				.when(lockerDirectory)
 				.findFreeCell(Mockito.anyLong(), Mockito.anyString(), Mockito.any(), Mockito.any());
 
 		JsonNode order = book(ANNA, CellSize.S, from, to);
@@ -116,21 +116,21 @@ class OrderApiTests {
 		Assertions.assertEquals(janOrder + 2, order.path("id").asLong());
 		Assertions.assertEquals(List.of(janOrder, janOrder + 2), jdbc.queryForList("select id_ from order_ order by id_", Long.class));
 		Assertions.assertEquals(List.of(janOrder, janOrder + 2), jdbc.queryForList("select entity_id_ from audit_event_ order by entity_id_", Long.class));
-		Mockito.verify(lockermatCellRepository, Mockito.times(3)).findFreeCell(Mockito.anyLong(), Mockito.anyString(), Mockito.any(), Mockito.any());
+		Mockito.verify(lockerDirectory, Mockito.times(3)).findFreeCell(Mockito.anyLong(), Mockito.anyString(), Mockito.any(), Mockito.any());
 	}
 
 	@Test
 	void givesUpAfterThreeConflicts() throws Exception {
 		book(JAN, CellSize.S, from, to);
 		Mockito.doReturn(Optional.of(cellId(1)))
-				.when(lockermatCellRepository)
+				.when(lockerDirectory)
 				.findFreeCell(Mockito.anyLong(), Mockito.anyString(), Mockito.any(), Mockito.any());
 
 		assertError(post(ANNA, CellSize.S, from, to), HttpStatus.CONFLICT, "CONFLICT");
 
 		Assertions.assertEquals(1, countRows("order_"));
 		Assertions.assertEquals(1, countRows("audit_event_"));
-		Mockito.verify(lockermatCellRepository, Mockito.times(4)).findFreeCell(Mockito.anyLong(), Mockito.anyString(), Mockito.any(), Mockito.any());
+		Mockito.verify(lockerDirectory, Mockito.times(4)).findFreeCell(Mockito.anyLong(), Mockito.anyString(), Mockito.any(), Mockito.any());
 	}
 
 	@Test

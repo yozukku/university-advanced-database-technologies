@@ -1,6 +1,6 @@
 package pl.edu.pk.ztb.bagazomat.shipment;
 
-import pl.edu.pk.ztb.bagazomat.order.Reservation;
+import pl.edu.pk.ztb.bagazomat.order.LegStatus;
 
 import java.time.Instant;
 
@@ -11,7 +11,7 @@ public interface IncomingShipment {
 
 	Long getReservationId();
 
-	Reservation.Status getStatus();
+	LegStatus getStatus();
 
 	String getLockermatName();
 
