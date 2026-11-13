@@ -4,7 +4,7 @@
 
 @Tab:crud-means podaje średni czas 26 scenariuszy podstawowych w konfiguracji IDX dla trzech rozmiarów. @Fig:heatmap-L pokazuje te same wyniki przy rozmiarze L jako krotność czasu najszybszego SZBD w scenariuszu, a @tab:summary-L je podsumowuje.
 
-{{ dataset("crud-means", "Średni czas z 3 przebiegów [ms], konfiguracja IDX, rozmiary S, M i L; pogrubienie: najszybszy SZBD przy L") }}
+{{ dataset("crud-means", "Średni czas z 3 przebiegów [ms], IDX, rozmiary S, M i L; pogrubienie: najszybszy SZBD przy L") }}
 
 {{ fig("heatmap-L", "Czas scenariuszy CRUD przy rozmiarze L jako krotność czasu najszybszego SZBD (×1), konfiguracja IDX; skala logarytmiczna", "10.5cm") }}
 
