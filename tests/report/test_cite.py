@@ -6,7 +6,7 @@ from bench.report import cite, document
 from bench.report.dataset import ENGINES
 
 RESULTS = Path("results")
-CHAPTERS = Path("report/chapters")
+MATERIALS = Path("report/materialy")
 
 
 def test_span_equals_qa_json():
@@ -18,7 +18,7 @@ def test_span_equals_qa_json():
 
 
 def test_plan_pairs_cover_every_engine_with_short_excerpts():
-    text = "".join(path.read_text(encoding="utf-8") for path in sorted(CHAPTERS.glob("08-*.md")))
+    text = "".join(path.read_text(encoding="utf-8") for path in sorted(MATERIALS.glob("M07-*.md")))
     pairs = re.findall(r'\{\{ plan\("(\w+)", "(\w+)", "L"', text)
     assert all(sum(engine == found for _, found in pairs) >= 2 for engine in ENGINES)
     for scenario, engine in pairs:

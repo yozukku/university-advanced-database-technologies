@@ -13,9 +13,8 @@ from bench.report import document, slides
 from bench.report.document import MISSING, ReportError
 
 FIXTURE = Path(__file__).with_name("results-S")
-INDEX_MARKERS = 33
-CLOSING_MARKERS = 8
-PROSE_MARKERS = 14
+MAIN_MISSING = 18
+EXTRA_MISSING = 83
 
 
 def parse(markdown, label="3"):
@@ -93,26 +92,35 @@ def test_report_builds_from_s_only_results(tmp_path):
     texts = [text for _, text in paragraphs]
     toc = [text for style, text in paragraphs if style.startswith("TOC") or style.startswith("Contents")]
     assert any(text.startswith("Spis treści") for text in texts)
-    assert any(text.startswith("3. Zbiór danych i modele danych") for text in toc)
-    assert any(text.startswith("7. Wyniki CRUD") for text in toc)
-    assert any(text.startswith("13. Harmonogram i podział prac") for text in toc)
-    assert any(text.startswith("Rys.\u00a07.1. Czas odczytu R1") for text in texts)
-    assert any(text.startswith("Tab.\u00a07.2. Średnie czasy scenariuszy odczytu") for text in texts)
-    assert any(text.startswith("Rys.\u00a03.1. Diagram ERD: przegląd 13 tabel") for text in texts)
-    assert any(text.startswith("Rys.\u00a03.10. Model grafowy w Neo4j") for text in texts)
+    assert any(text.startswith("3. Zbiór danych i modele: relacyjny, dokumentowy, grafowy") for text in toc)
+    assert any(text.startswith("6. Wyniki CRUD") for text in toc)
+    assert any(text.startswith("12. Harmonogram i podział prac") for text in toc)
+    assert any(text.startswith("Rys.\u00a03.1. Diagram ER: 13 tabel") for text in texts)
+    assert any(text.startswith("Rys.\u00a03.2. Model grafowy w Neo4j") for text in texts)
     assert any(text.startswith("Tab.\u00a03.1. Liczba rekordów") for text in texts)
-    assert "500\u00a0000" in texts and "`" not in "".join(texts)
-    assert "R2" in texts and len(media) == 16
-    assert texts.count(MISSING) == 7 + INDEX_MARKERS + CLOSING_MARKERS + PROSE_MARKERS
-    assert not [text for text in texts if "{{" in text or "@fig:" in text or "@tab:" in text]
+    assert any(text.startswith("Tab.\u00a06.1. Średni czas z 3 przebiegów") for text in texts)
+    assert any(text.startswith("Politechnika Krakowska, „Zaawansowane") for text in texts)
+    assert "500\u00a0000" in texts and "`" not in "".join(texts) and len(media) == 5
+    assert texts.count(MISSING) == MAIN_MISSING
+    assert not [text for text in texts if "{{" in text or "@fig:" in text or "@tab:" in text or "[^" in text]
     assert (tmp_path / "sprawozdanie.pdf").read_bytes().startswith(b"%PDF")
     assert opens(tmp_path / "sprawozdanie.docx", tmp_path)
+    paragraphs, media = docx_text(tmp_path / "materialy-dodatkowe.docx")
+    texts = [text for _, text in paragraphs]
+    toc = [text for style, text in paragraphs if style.startswith("TOC") or style.startswith("Contents")]
+    assert any(text.startswith("M6. Wyniki CRUD") for text in toc)
+    assert any(text.startswith("M14. Materiały dodatkowe") for text in toc)
+    assert any(text.startswith("Rys.\u00a0M2.1. Diagram ERD: przegląd 13 tabel") for text in texts)
+    assert any(text.startswith("Tab.\u00a0M6.2. Średnie czasy scenariuszy odczytu") for text in texts)
+    assert "R2" in texts and len(media) == 10 and texts.count(MISSING) == EXTRA_MISSING
+    assert (tmp_path / "materialy-dodatkowe.pdf").read_bytes().startswith(b"%PDF")
 
 
 def test_report_without_results_renders_brak_danych(tmp_path):
     document.build(tmp_path / "missing", tmp_path)
-    paragraphs, _ = docx_text(tmp_path / "sprawozdanie.docx")
-    assert [text for _, text in paragraphs].count(MISSING) == 13 + INDEX_MARKERS + CLOSING_MARKERS + PROSE_MARKERS
+    counts = [[text for _, text in docx_text(tmp_path / f"{name}.docx")[0]].count(MISSING)
+              for name in ("sprawozdanie", "materialy-dodatkowe")]
+    assert counts == [MAIN_MISSING + 2, EXTRA_MISSING + 6]
 
 
 def test_presentation_opens(tmp_path):

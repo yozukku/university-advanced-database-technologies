@@ -5,7 +5,7 @@ from bench.report import crud, document, indexes
 from bench.report.dataset import ENGINES
 
 RESULTS = Path("results")
-CHAPTERS = Path("report/chapters")
+SOURCES = (Path("report/chapters"), Path("report/materialy"))
 
 
 def rows(markdown):
@@ -43,7 +43,7 @@ def test_verdict_table_equals_h1_json():
 def test_every_ba_scenario_has_a_pair_chart_in_the_report():
     qa = json.loads((RESULTS / "qa.json").read_text())
     pairs = {cell["scenario"] for size in qa.values() for cell in size["cells"] if cell["config"] == "base"}
-    text = "".join(path.read_text() for path in CHAPTERS.glob("*.md"))
+    text = "".join(path.read_text() for folder in SOURCES for path in folder.glob("*.md"))
     assert len(pairs) == 15
     for scenario in pairs:
         assert f'fig("{scenario}-ba"' in text and (RESULTS / "charts" / f"{scenario}-ba.png").is_file()
