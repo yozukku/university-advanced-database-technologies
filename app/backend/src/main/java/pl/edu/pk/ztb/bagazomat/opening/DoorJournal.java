@@ -19,5 +19,7 @@ public interface DoorJournal {
 
 	int markOpened(long id);
 
+	int markAccessed(long id);
+
 	void markDoorFailed(long id);
 }
