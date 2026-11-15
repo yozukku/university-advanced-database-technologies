@@ -18,7 +18,13 @@ class LockermatController {
 	}
 
 	@GetMapping("/api/lockermats")
-	public List<LockermatAvailability> find(@RequestParam(defaultValue = "") String q, @RequestParam Instant from, @RequestParam Instant to) {
-		return lockermatService.findAvailable(q, from, to);
+	public List<LockermatAvailability> find(@RequestParam(defaultValue = "") String q, @RequestParam Instant from, @RequestParam Instant to,
+			@RequestParam(required = false) Double lat, @RequestParam(required = false) Double lng) {
+		return lockermatService.findAvailable(q, from, to, lat, lng);
+	}
+
+	@GetMapping("/api/tariffs")
+	public List<TariffRow> findTariffs() {
+		return lockermatService.findTariffs();
 	}
 }

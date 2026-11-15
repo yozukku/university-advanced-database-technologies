@@ -7,7 +7,13 @@ import java.util.Optional;
 /** @author Anton Gorokh */
 public interface LockerDirectory {
 
-	List<AvailabilityRow> findAvailability(String pattern, Instant from, Instant to);
+	List<AvailabilityRow> findAvailability(String pattern, Instant from, Instant to, GeoPoint near);
 
 	Optional<Long> findFreeCell(long lockermatId, String size, Instant from, Instant to);
+
+	List<ScheduleRow> findSchedules();
+
+	List<ScheduleRow> findSchedule(long lockermatId);
+
+	List<TariffRow> findCurrentTariffs();
 }

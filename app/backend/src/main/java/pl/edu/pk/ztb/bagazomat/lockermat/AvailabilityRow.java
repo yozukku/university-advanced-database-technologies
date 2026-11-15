@@ -15,6 +15,8 @@ public interface AvailabilityRow {
 
 	Double getLat();
 
+	Long getDistance();
+
 	CellSize getSize();
 
 	Long getFree();
