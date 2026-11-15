@@ -1,0 +1,33 @@
+<section class="slide" id="s-arch" data-title="Aplikacja nie zależy od SZBD" data-section="Architektura" data-builds="1">
+  <header class="hd"><p class="kicker rise" style="--i:0"><b>03</b> Architektura</p><h2 class="rise" style="--i:1">Aplikacja nie zależy od SZBD: baza stoi za portem repozytorium</h2></header>
+  <div class="arch">
+    <svg aria-hidden="true">
+      <path class="wire solid" style="--d:300" pathLength="1" d="M232 64H286"/>
+      <path class="wire solid" style="--d:420" pathLength="1" d="M518 64H572"/>
+      <path class="wire solid" style="--d:540" pathLength="1" d="M804 64H858"/>
+      <path class="wire solid" style="--d:660" pathLength="1" d="M1090 64H1144"/>
+      <path class="wire solid" style="--d:780" pathLength="1" d="M1376 64H1430"/>
+      <g data-b="1"><path class="wire dash on" d="M974 132V258H1144"/><path class="wire dash on" d="M974 258V358H1144"/><path class="wire dash on" d="M974 358V458H1144"/></g>
+      <g fill="oklch(0.40 0.006 264)"><path d="M286 64l-10-6v12z"/><path d="M572 64l-10-6v12z"/><path d="M858 64l-10-6v12z"/><path d="M1144 64l-10-6v12z"/><path d="M1430 64l-10-6v12z"/></g>
+    </svg>
+    <div class="node rise se" style="--i:2;left:0;top:0"><h3>Kwit</h3><p>React · TypeScript · MapLibre</p></div>
+    <div class="node rise se" style="--i:3;left:286px;top:0"><h3>API REST</h3><p>Spring Boot 4 · Java 21</p></div>
+    <div class="node rise se" style="--i:4;left:572px;top:0"><h3>Domena</h3><p>przypadki użycia, reguły</p></div>
+    <div class="node key rise se" style="--i:5;left:858px;top:0"><h3>Port repozytorium</h3><p>interfejs domeny</p></div>
+    <div class="node rise se" style="--i:6;left:1144px;top:0"><h3>Adapter PostgreSQL</h3><p>JPA + natywne SQL</p></div>
+    <div class="node db rise se" style="--i:7;left:1430px;top:0"><h3>PostgreSQL 17</h3><p>PostGIS · jsonb · EXCLUDE</p></div>
+    <div data-b="1">
+      <div class="node ghost se" style="left:1144px;top:216px"><h3>Adapter MySQL</h3><p>niezaimplementowany</p></div>
+      <div class="node ghost se" style="left:1144px;top:316px"><h3>Adapter MongoDB</h3><p>niezaimplementowany</p></div>
+      <div class="node ghost se" style="left:1144px;top:416px"><h3>Adapter Neo4j</h3><p>niezaimplementowany</p></div>
+      <p class="bench">Te same przypadki użycia mierzy w <b>czterech SZBD</b> aplikacja testowa w Pythonie.</p>
+    </div>
+    <div class="foot rise" style="--i:8;position:absolute;left:0;bottom:auto;top:560px;display:flex;gap:12px">
+      <span class="chip">Keycloak · logowanie OIDC</span>
+      <span class="chip">Flyway · schemat z schema.sql</span>
+      <span class="chip">Hibernate · ddl-auto: validate</span>
+      <span class="chip">Docker Compose</span>
+    </div>
+  </div>
+  <div class="note"><p>Warstwy: interfejs Kwit, API w Spring Boot, domena z przypadkami użycia. Domena nie zna SQL: rozmawia z portem repozytorium. Zaimplementowaliśmy jeden adapter, PostgreSQL. Dalej: adaptery dla pozostałych SZBD są możliwe, ale ich nie piszemy. Te same przypadki użycia mierzymy w czterech bazach aplikacją testową.</p><p>Czas: około 35 s.</p></div>
+</section>

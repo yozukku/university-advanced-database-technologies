@@ -1,0 +1,15 @@
+</div>
+<div class="chrome" aria-hidden="true"><span><b>Bagażomat</b> · <span data-ui="section"></span></span><span data-ui="counter"></span></div>
+<div class="progress" aria-hidden="true"><i data-ui="bar"></i></div>
+</main>
+<div class="overlay notes" data-ui="notes" hidden>
+  <div data-ui="note-body"></div>
+  <aside><span data-ui="timer">00:00</span><span data-ui="slide-time"></span><button class="btn" type="button" data-ui="timer-reset">Zeruj czas</button></aside>
+</div>
+<div class="overlay toc" data-ui="toc" hidden>
+  <div class="box" role="dialog" aria-label="Spis slajdów"><h3>Spis slajdów · Esc zamyka</h3><nav></nav></div>
+</div>
+<div class="overlay help" data-ui="help" hidden>
+  <h3>Sterowanie</h3>
+  <dl><dt>→ Spacja</dt><dd>dalej</dd><dt>←</dt><dd>wstecz</dd><dt>↑ ↓</dt><dd>poprzedni, następny slajd</dd><dt>Home End</dt><dd>początek, koniec</dd><dt>F</dt><dd>pełny ekran</dd><dt>N</dt><dd>notatki i czas</dd><dt>O</dt><dd>spis slajdów</dd><dt>P</dt><dd>autoodtwarzanie demo</dd><dt>?</dt><dd>ta pomoc</dd></dl>
+</div>

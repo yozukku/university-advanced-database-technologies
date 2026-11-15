@@ -1,0 +1,14 @@
+<section class="slide s-title" id="s-title" data-title="Bagażomat: cztery SZBD, jeden zbiór danych" data-section="Wstęp">
+  <p class="kicker rise" style="--i:0">Zaawansowane Technologie Bazodanowe · Politechnika Krakowska · 2026/27</p>
+  <h1 class="rise" style="--i:1">Bagażomat</h1>
+  <p class="sub rise" style="--i:2">Cztery SZBD, jeden zbiór danych, 10&nbsp;mln&nbsp;rekordów</p>
+  <div class="engines rise" style="--i:3">
+    <span class="chip c-pg"><span class="mk"><svg style="fill:var(--c)"><use href="#m-pg"/></svg></span>PostgreSQL 17 + PostGIS</span>
+    <span class="chip c-mysql"><span class="mk"><svg style="fill:var(--c)"><use href="#m-mysql"/></svg></span>MySQL 8.4</span>
+    <span class="chip c-mongo"><span class="mk"><svg style="fill:var(--c)"><use href="#m-mongo"/></svg></span>MongoDB 8.0</span>
+    <span class="chip c-neo4j"><span class="mk"><svg style="fill:var(--c)"><use href="#m-neo4j"/></svg></span>Neo4j 5.26</span>
+  </div>
+  <p class="who rise" style="--i:4"><b>Anton Gorokh</b> · <b>Tomasz Gruszka</b></p>
+  <div class="lockers" aria-hidden="true"></div>
+  <div class="note"><p>Dzień dobry. Projekt Bagażomat: sieć automatów na bagaż. Najpierw pokażę aplikację, potem dlaczego działa na PostgreSQL, a na końcu porównanie czterech SZBD na tych samych danych: 500 tysięcy, milion i 10 milionów rekordów.</p><p>Czas: około 20 s.</p></div>
+</section>
