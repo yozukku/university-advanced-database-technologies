@@ -49,4 +49,9 @@ public interface PgAccessCodeRepository extends JpaRepository<AccessCode, Long>,
 			where r.id_ = a.reservation_id_ and r.order_id_ = :orderId and a.status_ = 'ACTIVE'
 			""")
 	void revokeActiveCodes(long orderId);
+
+	@Override
+	@Modifying
+	@NativeQuery("update access_code_ set valid_to_ = cast(:validTo as timestamptz) where reservation_id_ = :reservationId and status_ = 'ACTIVE'")
+	void extendValidity(long reservationId, Instant validTo);
 }

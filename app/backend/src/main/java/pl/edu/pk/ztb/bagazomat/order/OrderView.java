@@ -18,9 +18,15 @@ public interface OrderView {
 
 	BigDecimal getPrice();
 
+	BigDecimal getPaid();
+
+	Instant getPaidAt();
+
 	Instant getPaymentDeadline();
 
 	Instant getCreatedAt();
+
+	Instant getClosedAt();
 
 	Long getReservationId();
 
@@ -29,6 +35,12 @@ public interface OrderView {
 	Instant getFrom();
 
 	Instant getTo();
+
+	Instant getDepositedAt();
+
+	Instant getCollectedAt();
+
+	Long getLockermatId();
 
 	String getLockermatName();
 

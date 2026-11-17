@@ -165,8 +165,9 @@ class OrderApiTests {
 
 		JsonNode order = book(ANNA, CellSize.S, from, end);
 
-		Assertions.assertEquals(Set.of("id", "number", "status", "size", "price", "paymentDeadline", "createdAt", "reservationId", "reservationStatus",
-				"from", "to", "lockermatName", "lockermatAddress", "cellNumber"), Set.copyOf(order.propertyNames()));
+		Assertions.assertEquals(Set.of("id", "number", "status", "size", "price", "paid", "paidAt", "paymentDeadline", "createdAt", "closedAt", "reservationId",
+				"reservationStatus", "from", "to", "depositedAt", "collectedAt", "lockermatId", "lockermatName", "lockermatAddress", "cellNumber"),
+				Set.copyOf(order.propertyNames()));
 		Assertions.assertEquals("BAG-%010d".formatted(order.path("id").asLong()), order.path("number").asString());
 		Assertions.assertEquals("AWAITING_PAYMENT", order.path("status").asString());
 		Assertions.assertEquals("BOOKED", order.path("reservationStatus").asString());
