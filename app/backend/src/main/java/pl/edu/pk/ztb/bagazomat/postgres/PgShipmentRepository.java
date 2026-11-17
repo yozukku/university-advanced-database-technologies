@@ -17,14 +17,8 @@ public interface PgShipmentRepository extends JpaRepository<Shipment, Long>, Shi
 
 	String INCOMING_SHIPMENTS = """
 			select o.id_ as "orderId", r.id_ as "reservationId", o.number_ as number, o.size_ as size, r.status_ as status,
-			       (select ol.name_
-			        from reservation_ orr
-			                 join lockermat_cell_ oc on oc.id_ = orr.cell_id_
-			                 join lockermat_ ol on ol.id_ = oc.lockermat_id_
-			        where orr.order_id_ = o.id_ and orr.leg_ = 'ORIGIN'
-			        order by orr.id_ desc
-			        limit 1) as "originName",
-			       l.name_ as "lockermatName", l.address_ as "lockermatAddress", c.number_ as "cellNumber",
+			       origin.id_ as "originLockermatId", origin.name_ as "originName",
+			       l.id_ as "lockermatId", l.name_ as "lockermatName", l.address_ as "lockermatAddress", c.number_ as "cellNumber",
 			       r.from_ as "from", r.to_ as "to", r.deposited_at_ as "depositedAt", r.collected_at_ as "collectedAt"
 			from shipment_ s
 			         join customer_ u on u.phone_ = s.recipient_phone_
@@ -32,6 +26,13 @@ public interface PgShipmentRepository extends JpaRepository<Shipment, Long>, Shi
 			         join reservation_ r on r.order_id_ = o.id_
 			         join lockermat_cell_ c on c.id_ = r.cell_id_
 			         join lockermat_ l on l.id_ = c.lockermat_id_
+			         left join lateral (select ol.id_, ol.name_
+			                            from reservation_ orr
+			                                     join lockermat_cell_ oc on oc.id_ = orr.cell_id_
+			                                     join lockermat_ ol on ol.id_ = oc.lockermat_id_
+			                            where orr.order_id_ = o.id_ and orr.leg_ = 'ORIGIN'
+			                            order by orr.id_ desc
+			                            limit 1) origin on true
 			where u.keycloak_id_ = :subject and r.leg_ = 'DESTINATION'
 			  and (r.status_ = 'OCCUPIED' or (r.status_ = 'COMPLETED' and r.collected_at_ > now() - interval '24 hours'))
 			""";
