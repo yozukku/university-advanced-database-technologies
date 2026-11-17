@@ -244,7 +244,7 @@ class OpeningApiTests {
 		long shipmentLegId = jdbc.queryForObject("select id_ from reservation_ where leg_ = 'ORIGIN'", Long.class);
 
 		assertError(openRequest(JAN, legId), HttpStatus.NOT_FOUND);
-		assertError(openRequest(ANNA, shipmentLegId), HttpStatus.NOT_FOUND);
+		assertError(openRequest(JAN, shipmentLegId), HttpStatus.NOT_FOUND);
 		assertError(openRequest(ANNA, shipmentLegId + 1), HttpStatus.NOT_FOUND);
 
 		Assertions.assertEquals(0, countRows("cell_opening_"));

@@ -12,15 +12,21 @@ public interface OrderStore {
 
 	Optional<Long> createStorageOrder(UUID subject, CellSize size, Instant from, Instant to);
 
+	Optional<Long> createShipmentOrder(UUID subject, CellSize size);
+
 	List<OrderView> findStorageOrders(UUID subject);
 
 	Optional<OrderView> findStorageOrder(UUID subject, long id);
 
 	boolean isOwnerOrRecipient(UUID subject, long id);
 
+	boolean isOwner(UUID subject, long id);
+
 	List<OrderEvent> findHistory(long id);
 
 	Optional<OrderStatus> lockStorageOrder(UUID subject, long id);
+
+	Optional<OwnOrder> lockOwnOrder(UUID subject, long id);
 
 	Optional<Long> lockOrder(long id);
 

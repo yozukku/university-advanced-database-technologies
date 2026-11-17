@@ -8,6 +8,7 @@ import pl.edu.pk.ztb.bagazomat.order.OrderEvent;
 import pl.edu.pk.ztb.bagazomat.order.OrderStatus;
 import pl.edu.pk.ztb.bagazomat.order.OrderStore;
 import pl.edu.pk.ztb.bagazomat.order.OrderView;
+import pl.edu.pk.ztb.bagazomat.order.OwnOrder;
 
 import java.time.Instant;
 import java.util.List;
@@ -47,6 +48,26 @@ public interface PgOrderRepository extends JpaRepository<Order, Long>, OrderStor
 	private static String numberOf(long id) {
 		return "BAG-%010d".formatted(id);
 	}
+
+	@Override
+	default Optional<Long> createShipmentOrder(UUID subject, CellSize size) {
+		long id = nextId();
+		if (insertShipmentOrder(id, numberOf(id), subject, size.name()) == 0) {
+			return Optional.empty();
+		}
+		return Optional.of(id);
+	}
+
+	@Modifying
+	@NativeQuery("""
+			insert into order_ (id_, number_, customer_id_, type_, size_, tariff_id_, price_, payment_deadline_)
+			select :id, :number, u.id_, 'SHIPMENT', t.size_, t.id_, t.shipment_price_, now() + interval '15 minutes'
+			from tariff_ t
+			         join customer_ u on u.keycloak_id_ = :subject
+			where t.size_ = :size
+			  and tstzrange(t.valid_from_, t.valid_to_, '[)') @> now()
+			""")
+	int insertShipmentOrder(long id, String number, UUID subject, String size);
 
 	@NativeQuery("select nextval('order_id_seq_')")
 	long nextId();
@@ -106,6 +127,22 @@ public interface PgOrderRepository extends JpaRepository<Order, Long>, OrderStor
 			for update of o
 			""")
 	Optional<OrderStatus> lockStorageOrder(UUID subject, long id);
+
+	@Override
+	@NativeQuery("""
+			select o.status_ as status, o.type_ as type
+			from order_ o
+			         join customer_ u on u.id_ = o.customer_id_
+			where o.id_ = :id and u.keycloak_id_ = :subject
+			for update of o
+			""")
+	Optional<OwnOrder> lockOwnOrder(UUID subject, long id);
+
+	@Override
+	@NativeQuery("""
+			select exists (select 1 from order_ o join customer_ u on u.id_ = o.customer_id_ where o.id_ = :id and u.keycloak_id_ = :subject)
+			""")
+	boolean isOwner(UUID subject, long id);
 
 	@Override
 	@NativeQuery("select id_ from order_ where id_ = :id for update")

@@ -62,7 +62,8 @@ class OrderCancellationService {
 	}
 
 	private OrderStatus lockOrder(Jwt jwt, long orderId) {
-		return orderStore.lockStorageOrder(UUID.fromString(jwt.getSubject()), orderId)
+		return orderStore.lockOwnOrder(UUID.fromString(jwt.getSubject()), orderId)
+				.map(OwnOrder::getStatus)
 				.orElseThrow(NotFoundException::new);
 	}
 

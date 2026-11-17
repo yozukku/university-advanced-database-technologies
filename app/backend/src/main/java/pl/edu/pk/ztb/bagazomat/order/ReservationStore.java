@@ -13,7 +13,7 @@ public interface ReservationStore {
 
 	void cancelBookedLegs(long orderId);
 
-	Optional<LegWindow> findBookedLeg(long orderId);
+	Optional<LegWindow> findBookedLeg(long orderId, Leg leg);
 
 	Optional<LegWindow> findLeg(long reservationId);
 

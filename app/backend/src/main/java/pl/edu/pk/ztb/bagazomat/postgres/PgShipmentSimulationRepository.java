@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.repository.Repository;
 import pl.edu.pk.ztb.bagazomat.demo.DemoStore;
 import pl.edu.pk.ztb.bagazomat.demo.FreeCell;
+import pl.edu.pk.ztb.bagazomat.demo.ShipmentLegs;
 import pl.edu.pk.ztb.bagazomat.lockermat.CellSize;
 
 import java.time.Instant;
@@ -117,4 +118,28 @@ public interface PgShipmentSimulationRepository extends Repository<Shipment, Lon
 			where o.id_ = :orderId
 			""")
 	void insertOccupiedDestination(long id, long orderId, long cellId, Instant from, Instant to);
+
+	@Override
+	@NativeQuery("""
+			select ro.id_ as "originId", ro.status_ as "originStatus", rd.id_ as "destinationId", rd.status_ as "destinationStatus",
+			       s.recipient_phone_ as "recipientPhone"
+			from order_ o
+			         join customer_ u on u.id_ = o.customer_id_
+			         join shipment_ s on s.order_id_ = o.id_
+			         join reservation_ ro on ro.order_id_ = o.id_ and ro.leg_ = 'ORIGIN' and ro.status_ <> 'CANCELLED'
+			         join reservation_ rd on rd.order_id_ = o.id_ and rd.leg_ = 'DESTINATION' and rd.status_ <> 'CANCELLED'
+			where o.id_ = :orderId and u.keycloak_id_ = :sender and o.status_ = 'PAID'
+			for update of o
+			""")
+	Optional<ShipmentLegs> lockShipmentLegs(UUID sender, long orderId);
+
+	@Override
+	@Modifying
+	@NativeQuery("update reservation_ set status_ = 'COMPLETED', collected_at_ = now() where id_ = :reservationId and status_ = 'OCCUPIED'")
+	void collectOrigin(long reservationId);
+
+	@Override
+	@Modifying
+	@NativeQuery("update reservation_ set status_ = 'OCCUPIED', deposited_at_ = now() where id_ = :reservationId and status_ = 'BOOKED'")
+	void depositDestination(long reservationId);
 }

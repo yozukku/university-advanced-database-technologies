@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.edu.pk.ztb.bagazomat.PostgresContainerConfiguration;
 import pl.edu.pk.ztb.bagazomat.TestRows;
+import pl.edu.pk.ztb.bagazomat.order.OrderType;
 import pl.edu.pk.ztb.bagazomat.postgres.Order;
 import pl.edu.pk.ztb.bagazomat.postgres.PgOrderRepository;
 import pl.edu.pk.ztb.bagazomat.postgres.PgReservationRepository;
@@ -95,8 +96,8 @@ class ApiErrorTests {
 		@PostMapping("/test/duplicate-order")
 		public void insertDuplicateOrder() {
 			transactionTemplate.executeWithoutResult(status -> {
-				orderRepository.saveAndFlush(TestRows.order(jdbc, "TEST-DUPLICATE", Order.Type.STORAGE));
-				orderRepository.saveAndFlush(TestRows.order(jdbc, "TEST-DUPLICATE", Order.Type.STORAGE));
+				orderRepository.saveAndFlush(TestRows.order(jdbc, "TEST-DUPLICATE", OrderType.STORAGE));
+				orderRepository.saveAndFlush(TestRows.order(jdbc, "TEST-DUPLICATE", OrderType.STORAGE));
 			});
 		}
 
@@ -104,9 +105,9 @@ class ApiErrorTests {
 		public void insertDoubleBooking() {
 			Instant from = Instant.now().plus(Duration.ofHours(1));
 			transactionTemplate.executeWithoutResult(status -> {
-				Order first = orderRepository.saveAndFlush(TestRows.order(jdbc, "TEST-BOOKING-1", Order.Type.STORAGE));
+				Order first = orderRepository.saveAndFlush(TestRows.order(jdbc, "TEST-BOOKING-1", OrderType.STORAGE));
 				reservationRepository.saveAndFlush(TestRows.storageLeg(jdbc, first, from, from.plus(Duration.ofHours(4))));
-				Order second = orderRepository.saveAndFlush(TestRows.order(jdbc, "TEST-BOOKING-2", Order.Type.STORAGE));
+				Order second = orderRepository.saveAndFlush(TestRows.order(jdbc, "TEST-BOOKING-2", OrderType.STORAGE));
 				reservationRepository.saveAndFlush(TestRows.storageLeg(jdbc, second, from.plus(Duration.ofHours(1)), from.plus(Duration.ofHours(5))));
 			});
 		}
@@ -115,7 +116,7 @@ class ApiErrorTests {
 		public void insertEmptyWindow() {
 			Instant from = Instant.now().plus(Duration.ofHours(1));
 			transactionTemplate.executeWithoutResult(status -> {
-				Order order = orderRepository.saveAndFlush(TestRows.order(jdbc, "TEST-EMPTY-WINDOW", Order.Type.STORAGE));
+				Order order = orderRepository.saveAndFlush(TestRows.order(jdbc, "TEST-EMPTY-WINDOW", OrderType.STORAGE));
 				reservationRepository.saveAndFlush(TestRows.storageLeg(jdbc, order, from, from));
 			});
 		}

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import pl.edu.pk.ztb.bagazomat.access.AccessCodeService;
 import pl.edu.pk.ztb.bagazomat.api.ConflictException;
+import pl.edu.pk.ztb.bagazomat.api.NotFoundException;
 import pl.edu.pk.ztb.bagazomat.api.StoreErrors;
 import pl.edu.pk.ztb.bagazomat.audit.AuditActor;
 import pl.edu.pk.ztb.bagazomat.audit.AuditChange;
@@ -36,6 +37,7 @@ class ShipmentSimulator {
 	private static final Duration ORIGIN_COLLECTED_AGO = Duration.ofDays(1);
 	private static final Duration PICK_UP_WINDOW = Duration.ofDays(3);
 	private static final AuditActor SIMULATOR = AuditActor.system("simulate-shipment");
+	private static final AuditActor COURIER = AuditActor.system("simulate-courier");
 	private static final String CREATED = "CREATED";
 	private static final String PAID = "PAID";
 	private static final String DEPOSITED = "DEPOSITED";
@@ -43,6 +45,7 @@ class ShipmentSimulator {
 	private static final String NO_PHONE = "Konto nie ma numeru telefonu, więc nie może odebrać przesyłki.";
 	private static final String NO_FREE_CELL = "Brak wolnej skrytki na przesyłkę. Spróbuj ponownie później.";
 	private static final String NO_TARIFF = "Brak aktualnej taryfy dla przesyłki.";
+	private static final String NOTHING_TO_ADVANCE = "Przesyłka czeka na nadanie albo już dotarła do punktu odbioru.";
 
 	private final DemoStore demoStore;
 	private final ShipmentStore shipmentStore;
@@ -69,6 +72,27 @@ class ShipmentSimulator {
 		String phone = phoneOf(jwt);
 		long orderId = simulateWithRetry(jwt, phone);
 		return shipmentService.findIncoming(jwt, orderId);
+	}
+
+	ShipmentStep advance(Jwt jwt, long orderId) {
+		return transactionTemplate.execute(status -> moveCourier(jwt, orderId));
+	}
+
+	private ShipmentStep moveCourier(Jwt jwt, long orderId) {
+		ShipmentLegs legs = demoStore.lockShipmentLegs(UUID.fromString(jwt.getSubject()), orderId)
+				.orElseThrow(NotFoundException::new);
+		if (legs.getOriginStatus() == LegStatus.OCCUPIED) {
+			demoStore.collectOrigin(legs.getOriginId());
+			writeStatusEvent(COURIER, AuditEntity.RESERVATION, legs.getOriginId(), COLLECTED, LegStatus.OCCUPIED, LegStatus.COMPLETED);
+			return ShipmentStep.IN_TRANSIT;
+		}
+		if (legs.getOriginStatus() == LegStatus.COMPLETED && legs.getDestinationStatus() == LegStatus.BOOKED) {
+			demoStore.depositDestination(legs.getDestinationId());
+			accessCodeService.issueRecipientPickUpCode(legs.getDestinationId(), legs.getRecipientPhone());
+			writeStatusEvent(COURIER, AuditEntity.RESERVATION, legs.getDestinationId(), DEPOSITED, LegStatus.BOOKED, LegStatus.OCCUPIED);
+			return ShipmentStep.READY_FOR_PICK_UP;
+		}
+		throw new ConflictException(NOTHING_TO_ADVANCE);
 	}
 
 	private String phoneOf(Jwt jwt) {
@@ -126,15 +150,15 @@ class ShipmentSimulator {
 	}
 
 	private void writeHistory(long orderId, long originId, long destinationId) {
-		writeStatusEvent(AuditEntity.ORDER, orderId, CREATED, null, OrderStatus.AWAITING_PAYMENT);
-		writeStatusEvent(AuditEntity.ORDER, orderId, PAID, OrderStatus.AWAITING_PAYMENT, OrderStatus.PAID);
-		writeStatusEvent(AuditEntity.RESERVATION, originId, DEPOSITED, LegStatus.BOOKED, LegStatus.OCCUPIED);
-		writeStatusEvent(AuditEntity.RESERVATION, originId, COLLECTED, LegStatus.OCCUPIED, LegStatus.COMPLETED);
-		writeStatusEvent(AuditEntity.RESERVATION, destinationId, DEPOSITED, LegStatus.BOOKED, LegStatus.OCCUPIED);
+		writeStatusEvent(SIMULATOR, AuditEntity.ORDER, orderId, CREATED, null, OrderStatus.AWAITING_PAYMENT);
+		writeStatusEvent(SIMULATOR, AuditEntity.ORDER, orderId, PAID, OrderStatus.AWAITING_PAYMENT, OrderStatus.PAID);
+		writeStatusEvent(SIMULATOR, AuditEntity.RESERVATION, originId, DEPOSITED, LegStatus.BOOKED, LegStatus.OCCUPIED);
+		writeStatusEvent(SIMULATOR, AuditEntity.RESERVATION, originId, COLLECTED, LegStatus.OCCUPIED, LegStatus.COMPLETED);
+		writeStatusEvent(SIMULATOR, AuditEntity.RESERVATION, destinationId, DEPOSITED, LegStatus.BOOKED, LegStatus.OCCUPIED);
 	}
 
-	private void writeStatusEvent(AuditEntity entityType, long entityId, String action, Enum<?> previous, Enum<?> next) {
+	private void writeStatusEvent(AuditActor actor, AuditEntity entityType, long entityId, String action, Enum<?> previous, Enum<?> next) {
 		String previousName = previous == null ? null : previous.name();
-		auditWriter.write(SIMULATOR, entityType, entityId, action, new AuditChange("status_", previousName, next.name()));
+		auditWriter.write(actor, entityType, entityId, action, new AuditChange("status_", previousName, next.name()));
 	}
 }

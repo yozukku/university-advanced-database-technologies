@@ -3,6 +3,7 @@ package pl.edu.pk.ztb.bagazomat;
 import org.springframework.jdbc.core.JdbcTemplate;
 import pl.edu.pk.ztb.bagazomat.lockermat.CellSize;
 import pl.edu.pk.ztb.bagazomat.order.Leg;
+import pl.edu.pk.ztb.bagazomat.order.OrderType;
 import pl.edu.pk.ztb.bagazomat.postgres.Order;
 import pl.edu.pk.ztb.bagazomat.postgres.Reservation;
 
@@ -19,7 +20,7 @@ public final class TestRows {
 	private TestRows() {
 	}
 
-	public static Order order(JdbcTemplate jdbc, String number, Order.Type type) {
+	public static Order order(JdbcTemplate jdbc, String number, OrderType type) {
 		Long customerId = jdbc.queryForObject("select id_ from customer_ where keycloak_id_ = ?", Long.class, ANNA);
 		Long tariffId = jdbc.queryForObject("select id_ from tariff_ where size_ = 'S'", Long.class);
 		return new Order(number, customerId, type, CellSize.S, tariffId, new BigDecimal("15.00"), Instant.now().plus(Duration.ofMinutes(15)));

@@ -12,6 +12,7 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.Generated;
 import pl.edu.pk.ztb.bagazomat.lockermat.CellSize;
 import pl.edu.pk.ztb.bagazomat.order.OrderStatus;
+import pl.edu.pk.ztb.bagazomat.order.OrderType;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -35,7 +36,7 @@ public class Order {
 
 	@Enumerated(EnumType.STRING)
 	@Column(name = "type_", nullable = false, length = 16)
-	private Type type;
+	private OrderType type;
 
 	@Enumerated(EnumType.STRING)
 	@Column(name = "size_", nullable = false, length = 10)
@@ -64,7 +65,7 @@ public class Order {
 	protected Order() {
 	}
 
-	public Order(String number, Long customerId, Type type, CellSize size, Long tariffId, BigDecimal price, Instant paymentDeadline) {
+	public Order(String number, Long customerId, OrderType type, CellSize size, Long tariffId, BigDecimal price, Instant paymentDeadline) {
 		this.number = number;
 		this.customerId = customerId;
 		this.type = type;
@@ -76,9 +77,5 @@ public class Order {
 
 	public Long getId() {
 		return id;
-	}
-
-	public enum Type {
-		STORAGE, SHIPMENT
 	}
 }
