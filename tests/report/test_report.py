@@ -13,7 +13,7 @@ from bench.report import document, slides
 from bench.report.document import MISSING, ReportError
 
 FIXTURE = Path(__file__).with_name("results-S")
-MAIN_MISSING = 18
+MAIN_MISSING = 16
 EXTRA_MISSING = 83
 
 
@@ -109,7 +109,7 @@ def test_report_builds_from_s_only_results(tmp_path):
     texts = [text for _, text in paragraphs]
     toc = [text for style, text in paragraphs if style.startswith("TOC") or style.startswith("Contents")]
     assert any(text.startswith("M6. Wyniki CRUD") for text in toc)
-    assert any(text.startswith("M14. Materiały dodatkowe") for text in toc)
+    assert any(text.startswith("M14. Teksty zapytań") for text in toc)
     assert any(text.startswith("Rys.\u00a0M2.1. Diagram ERD: przegląd 13 tabel") for text in texts)
     assert any(text.startswith("Tab.\u00a0M6.2. Średnie czasy scenariuszy odczytu") for text in texts)
     assert "R2" in texts and len(media) == 10 and texts.count(MISSING) == EXTRA_MISSING

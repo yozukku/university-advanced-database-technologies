@@ -66,12 +66,8 @@ def present(found):
             [size for size in SIZES if any(key[1] == size for key in found)])
 
 
-def unit(found):
-    return (1000, "s") if max(max(times) for times in found.values()) >= 1000 else (1, "ms")
-
-
-def value_axis(axes, name, log, lowest, top=None):
-    axes.set_ylabel(f"Średni czas [{name}]" + (f", {LOG_NOTE}" if log else ""))
+def value_axis(axes, log, lowest, top=None):
+    axes.set_ylabel("Średni czas [ms]" + (f", {LOG_NOTE}" if log else ""))
     if log:
         axes.set_yscale("log")
         axes.set_ylim(10 ** floor(log10(lowest / 2)), top)
@@ -83,7 +79,6 @@ def value_axis(axes, name, log, lowest, top=None):
 def scenario_chart(cells, scenario):
     found = series(cells, scenario, "idx")
     engines, sizes = present(found)
-    divisor, name = unit(found)
     means = [mean(times) for times in found.values()]
     log = max(means) / min(means) >= LOG_RATIO
     figure = Figure(figsize=(6.3, 3.2), layout="constrained")
@@ -91,13 +86,13 @@ def scenario_chart(cells, scenario):
     width = 0.8 / len(engines)
     for slot, engine in enumerate(engines):
         bars = [(index, found[engine, size]) for index, size in enumerate(sizes) if (engine, size) in found]
-        heights = [mean(times) / divisor for _, times in bars]
-        whiskers = [[height - min(times) / divisor for height, (_, times) in zip(heights, bars)],
-                    [max(times) / divisor - height for height, (_, times) in zip(heights, bars)]]
+        heights = [mean(times) for _, times in bars]
+        whiskers = [[height - min(times) for height, (_, times) in zip(heights, bars)],
+                    [max(times) - height for height, (_, times) in zip(heights, bars)]]
         axes.bar([index + (slot - (len(engines) - 1) / 2) * width for index, _ in bars], heights, width,
                  color=COLOURS[engine], edgecolor="white", linewidth=1, label=ENGINES[engine], yerr=whiskers,
                  capsize=2, error_kw={"elinewidth": 0.7, "capthick": 0.7, "ecolor": INK})
-    value_axis(axes, name, log, min(min(times) for times in found.values()) / divisor)
+    value_axis(axes, log, min(min(times) for times in found.values()))
     axes.set_xticks(range(len(sizes)), sizes)
     axes.set_xlabel("Rozmiar zbioru danych")
     axes.legend(ncols=len(engines), loc="lower center", bbox_to_anchor=(0.5, 1.0))
@@ -110,8 +105,7 @@ def pair_chart(cells, scenario):
     found = {(engine, size, config): times for config in ("base", "idx")
              for (engine, size), times in series(cells, scenario, config).items()}
     engines, sizes = present(found)
-    divisor, name = unit(found)
-    heights = {key: mean(times) / divisor for key, times in found.items()}
+    heights = {key: mean(times) for key, times in found.items()}
     figure = Figure(figsize=(6.3, 3.2), layout="constrained")
     panels = figure.subplots(1, len(engines), sharey=True, squeeze=False)[0]
     for axes, engine in zip(panels, engines):
@@ -126,7 +120,7 @@ def pair_chart(cells, scenario):
                 axes.text(index, max(base, idx) * 1.25, "×" + polish(float(f"{idx / base:.2g}")), ha="center",
                           color=TEXT)
         axes.set_xticks(range(len(sizes)), sizes)
-    value_axis(panels[0], name, True, min(heights.values()), max(heights.values()) * 4)
+    value_axis(panels[0], True, min(heights.values()), max(heights.values()) * 4)
     figure.legend(handles=[Patch(facecolor="white", edgecolor=INK, hatch="////", label="BASE"),
                            Patch(facecolor=INK, label="IDX")], ncols=2, loc="outside upper center")
     figure.supxlabel("Rozmiar zbioru danych", fontsize=8)

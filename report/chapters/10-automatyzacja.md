@@ -1,4 +1,4 @@
-# Automatyzacja testów i generowania wyników (opcja 5.0)
+# Automatyzacja (opcja 5.0)
 
 Cały proces, od pustych baz do wykresów, werdyktu H1 i dokumentów, uruchamia jedno polecenie:
 
@@ -10,6 +10,4 @@ Dla każdego rozmiaru łańcuch generuje i sprawdza dane, ładuje je do czterech
 
 ![Łańcuch kroków make full: kroki dla każdego rozmiaru i kroki końcowe](report/assets/pipeline/pipeline.png){#fig:pipeline width=15cm}
 
-Każdy krok ma klucz wejść, czyli skrót danych, schematu, zapytań i ustawień. Ponowne `make full` pomija kroki wykonane z tym samym kluczem i mierzy tylko brakujące przebiegi, więc przerwany pomiar wystarczy uruchomić jeszcze raz, a zmiana jednego zapytania wymaga ponownego pomiaru tylko jego komórek. @Tab:steps podaje czas kroków przy naszym pomiarze. Uruchomienie `make full SIZES=XS` na czystym klonie repozytorium, bez wcześniejszych wyników, kończy się kodem 0 (rozdz. M9). Instrukcję uruchomienia zawiera rozdz. M13.
-
-{{ dataset("steps", "Czas kroków make full według rozmiaru danych, suma czterech SZBD") }}
+Każdy krok ma klucz wejść, czyli skrót danych, schematu, zapytań i ustawień. Ponowne `make full` pomija kroki wykonane z tym samym kluczem i mierzy tylko brakujące przebiegi, więc przerwany pomiar wystarczy uruchomić jeszcze raz, a zmiana jednego zapytania wymaga ponownego pomiaru tylko jego komórek. Pełny przebieg dla rozmiarów S, M i L trwał łącznie {{ duration() }}, a czas każdego kroku podaje rozdz. M9. Uruchomienie `make full SIZES=XS` na czystym klonie repozytorium, bez wcześniejszych wyników, kończy się kodem 0 (rozdz. M9). Instrukcję uruchomienia zawiera rozdz. M13.

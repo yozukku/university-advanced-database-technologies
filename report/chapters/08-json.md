@@ -9,7 +9,7 @@ Historia zdarzeń `audit_event_` ma dwie kolumny JSON: `actor_` to migawka wykon
 
 {{ dataset("ba-json", "Średni czas z 3 przebiegów [ms] scenariuszy JSON w konfiguracjach BASE i IDX, rozmiar L; J3 i J6 mierzone tylko w IDX") }}
 
-@Tab:ba-json pokazuje, że J2 ma największy zysk z indeksu w całym projekcie (@fig:J2-ba). W BASE każdy SZBD przegląda cały dziennik, aby znaleźć nieliczne zdarzenia jednej osoby: {{ mean("J2", "mysql", "base") }} ms w MySQL. Z JX1 czyta tylko te zdarzenia, a iloraz IDX / BASE wynosi {{ ratio("J2", "pg") }} w PostgreSQL, {{ ratio("J2", "mysql") }} w MySQL i {{ ratio("J2", "mongo") }} w MongoDB. J4 zyskuje mniej, bo JX2 nie zawiera daty i zwraca zdarzenia ze wszystkich miesięcy. Ceną jest zapis: J1 dodaje wpisy JX1 i po kilka wpisów JX2 na zdarzenie, więc w MySQL działa w IDX prawie dwa razy dłużej (iloraz {{ ratio("J1", "mysql") }}).
+@Tab:ba-json pokazuje, że J2 ma największy zysk z indeksu w całym projekcie (@fig:J2-ba). W BASE każdy SZBD przegląda cały dziennik, aby znaleźć nieliczne zdarzenia jednej osoby: {{ ms("J2", "mysql", "base") }} ms w MySQL. Z JX1 czyta tylko te zdarzenia, a iloraz IDX / BASE wynosi {{ ratio("J2", "pg") }} w PostgreSQL, {{ ratio("J2", "mysql") }} w MySQL i {{ ratio("J2", "mongo") }} w MongoDB. J4 zyskuje mniej, bo JX2 nie zawiera daty i zwraca zdarzenia ze wszystkich miesięcy. Ceną jest zapis: J1 dodaje wpisy JX1 i po kilka wpisów JX2 na zdarzenie, więc w MySQL działa w IDX prawie dwa razy dłużej (iloraz {{ ratio("J1", "mysql") }}).
 
 {{ fig("J2-ba", "J2 (RODO art. 15: zdarzenia osoby według e-maila lub telefonu): średni czas w BASE i IDX dla S, M i L, nad parą iloraz IDX / BASE; skala logarytmiczna", "12cm") }}
 

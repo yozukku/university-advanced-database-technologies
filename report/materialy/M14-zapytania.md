@@ -1,4 +1,4 @@
-# Materiały dodatkowe
+# Teksty zapytań
 
 Dodatek zawiera treść wszystkich zapytań każdego SZBD dla 32 scenariuszy (rozdz. M5) oraz indeksy konfiguracji BASE i polecenia DDL indeksów IDX (rozdz. M7 i M8). Treść pochodzi z katalogu `docs/bench/scenarios.md`, który aplikacja testowa zapisuje z rejestru scenariuszy poleceniem `make catalogue`. Przy każdym scenariuszu podajemy flagi, indeks IDX i ustawienia z `bench/scenarios/ops.yaml`.
 

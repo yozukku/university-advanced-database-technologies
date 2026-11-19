@@ -6,7 +6,7 @@ Pomiary wykonaliśmy na jednym komputerze Apple Silicon w maszynie wirtualnej Or
 
 - **Rozmiary.** S, M i L to łącznie 500 000, 1 000 000 i 10 000 000 rekordów w 13 tabelach.
 - **Przebiegi.** Odczyt ma jeden przebieg odrzucany i trzy mierzone. Przed każdym z trzech przebiegów zapisu runner odtwarza migawkę danych, więc każdy zapis startuje z tego samego stanu.
-- **Wynik.** Czas mierzy klient od pierwszego polecenia do zatwierdzenia, dla całego scenariusza (np. 1000 rezerwacji). Wynik komórki to średnia z trzech przebiegów. Minimum, maksimum i CV każdej komórki podaje rozdz. M12.
+- **Wynik.** Czas mierzy klient od pierwszego polecenia do zatwierdzenia, dla całego scenariusza (np. 1000 rezerwacji). Komórka to para scenariusz i SZBD w danym rozmiarze i konfiguracji, a jej wynik to średnia z trzech przebiegów. Minimum, maksimum i CV każdej komórki podaje rozdz. M12.
 - **Poprawność.** Odczyt musi dać ten sam skrót wyniku we wszystkich SZBD, a zapis zmienić te same wiersze. Limit przebiegu to 600 s i żadna komórka go nie przekroczyła.
 - **Plany.** Plan wykonany zapisujemy dla rozmiarów S i L: `EXPLAIN ANALYZE` w PostgreSQL i MySQL, `explain("executionStats")` w MongoDB i `PROFILE` w Neo4j.
 - **Wykresy.** Oś jest logarytmiczna, gdy największa średnia na wykresie jest co najmniej 50 razy większa od najmniejszej, oraz zawsze na wykresach BASE i IDX. Podpis takiego wykresu zawiera słowa „skala logarytmiczna”.
@@ -28,7 +28,7 @@ BASE to schemat w zaprojektowanej postaci: klucze, ograniczenia i indeksy, któr
 
 ## Scenariusze
 
-@Tab:scenariusze zestawia 32 scenariusze: 26 podstawowych (6 C, 8 R, 6 U, 6 D) we wszystkich czterech SZBD i 6 scenariuszy JSON w PostgreSQL, MySQL i MongoDB. Liczba operacji jest taka sama dla S, M i L, a parametry wybiera wspólny selektor z danych. Pełne opisy i teksty zapytań każdego SZBD zawiera rozdz. M14.
+@Tab:scenariusze zestawia 32 scenariusze: 26 podstawowych (6 C, 8 R, 6 U, 6 D) we wszystkich czterech SZBD i 6 scenariuszy JSON w PostgreSQL, MySQL i MongoDB. Liczba operacji jest taka sama dla S, M i L, a parametry wybiera wspólny selektor z danych. Pełne opisy scenariuszy zawiera rozdz. M5, a teksty zapytań każdego SZBD rozdz. M14.
 
 | | Tworzenie (C) | Odczyt (R) | Aktualizacja (U) | Usuwanie (D) | JSON (J) |
 |---|---|---|---|---|---|

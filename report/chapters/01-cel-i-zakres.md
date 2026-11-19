@@ -17,8 +17,8 @@ Celem jest porównanie operacji CRUD w dwóch relacyjnych SZBD (PostgreSQL 17, M
 | 3.0 | Opis SZBD, zalety i wady, udogodnienia i ograniczenia, obszary biznesowe | 4 SZBD, dwie tabele porównawcze | 2 |
 | 3.0 | Awaryjność, bezpieczeństwo, migracje, integracje, skalowalność | tabela teoretyczna | 2 |
 | 3.0, 4.0 | Zbiór danych, co najmniej 10 tabel relacyjnych | 13 tabel, diagram ER | 3 |
-| 3.0 | Aplikacja testowa: wymagania, technologie, działanie | harness i aplikacja Bagażomat | 4 |
-| 3.0, 4.0 | Co najmniej 24 scenariusze, po 6 na operację CRUD, średnia z 3 prób | 26 scenariuszy CRUD i 6 JSON, 1 + 3 przebiegi | 5 |
+| 3.0 | Aplikacja testowa: wymagania, technologie, działanie | aplikacja testowa i aplikacja Bagażomat | 4 |
+| 3.0, 4.0 | Co najmniej 24 scenariusze, po 6 na operację CRUD, średnia z 3 prób | 26 scenariuszy CRUD i 6 JSON, średnia z 3 przebiegów | 5 |
 | 3.0, 4.0 | Cztery SZBD, rozmiary 500 tys., 1 mln i 10 mln rekordów | rozmiary S, M i L | 3, 6 |
 | 4.0 | Co najmniej dwa modele danych | relacyjny, dokumentowy, grafowy | 3 |
 | 4.0 | Indeksy, porównanie przed i po, analiza EXPLAIN | konfiguracje BASE i IDX, plany | 7 |
