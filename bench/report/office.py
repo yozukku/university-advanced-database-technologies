@@ -13,7 +13,7 @@ from com.sun.star.lang import DisposedException
 from com.sun.star.style.BreakType import NONE as PAGE_NONE
 from com.sun.star.style.ParagraphAdjust import CENTER
 
-WHOLE_ROWS = 15
+WHOLE_ROWS = 6
 CHAPTER_GAP = 900
 GROUPS = ("PostgreSQL", "MySQL", "MongoDB", "Neo4j")
 HEAD_PARAGRAPH = ("CharWeight", "CharColor", "CharFontName", "ParaAdjust", "ParaStyleName")
@@ -75,8 +75,7 @@ def copy(source, target, names):
 def grouped(table):
     found = spans(table)
     if not found:
-        return
-    leading = found[0][1]
+        return 1
     table.getRows().insertByIndex(0, 1)
     template = table.getCellByPosition(0, 1)
     paragraph = template.getText().createEnumeration().nextElement()
@@ -85,9 +84,6 @@ def grouped(table):
         cell.setPropertyValue("BackColor", template.getPropertyValue("BackColor"))
         cell.getText().setString("")
         copy(paragraph, cell.getText().createEnumeration().nextElement(), HEAD_PARAGRAPH)
-    for column in range(leading):
-        table.getCellByPosition(column, 0).getText().setString(table.getCellByPosition(column, 1).getString())
-        table.getCellByPosition(column, 1).getText().setString("")
     for group, start, _, rest in found:
         table.getCellByPosition(start, 0).getText().setString(group)
         table.getCellByPosition(start, 0).getText().createEnumeration().nextElement().setPropertyValue("ParaAdjust", CENTER)
@@ -96,11 +92,7 @@ def grouped(table):
         cursor = table.createCursorByCellName(table.getCellByPosition(start, 0).CellName)
         cursor.goRight(end - start, True)
         cursor.mergeRange()
-    for column in reversed(range(leading)):
-        cursor = table.createCursorByCellName(table.getCellByPosition(column, 0).CellName)
-        cursor.goDown(1, True)
-        cursor.mergeRange()
-    table.setPropertyValue("HeaderRowCount", 2)
+    return 2
 
 
 def convert(desktop, source, docx, pdf, size, wide_size, wide, flow):
@@ -113,10 +105,11 @@ def convert(desktop, source, docx, pdf, size, wide_size, wide, flow):
     tables = document.getTextTables()
     for position in range(tables.getCount()):
         table = tables.getByIndex(position)
-        grouped(table)
+        header = grouped(table)
         rows = table.getRows()
         table.setPropertyValue("Split", rows.getCount() > WHOLE_ROWS)
         table.setPropertyValue("RepeatHeadline", True)
+        table.setPropertyValue("HeaderRowCount", header)
         for row in range(rows.getCount()):
             rows.getByIndex(row).setPropertyValue("IsSplitAllowed", False)
         height = wide_size if table.getColumns().getCount() >= wide else size

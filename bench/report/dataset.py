@@ -1,4 +1,5 @@
 import json
+import math
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,6 +27,14 @@ NBSP = " "
 
 def number(value, digits=0):
     return f"{value:,.{digits}f}".replace(",", NBSP).replace(".", ",")
+
+
+def significant(value):
+    if value >= 1000:
+        return number(round(value, 2 - int(math.floor(math.log10(value)))))
+    if value >= 100:
+        return number(value)
+    return number(value, 1 if value >= 10 else 2)
 
 
 def markdown(header, rows, widths=None):

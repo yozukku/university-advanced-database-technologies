@@ -15,7 +15,7 @@ Odczyty potwierdzają hipotezę w {{ h1("H1-S") }} z {{ h1("H1-S", "total") }} k
 
 {{ fig("h1-L", "Iloraz IDX / BASE komórek H1 przy rozmiarze L; poniżej 1 IDX działa szybciej, pusty znacznik: komórka nie potwierdza H1; skala logarytmiczna", "12cm") }}
 
-Według reguły werdykt ogólny brzmi *{{ verdict() }}*. Werdykty SZBD to: PostgreSQL — *{{ verdict("pg") }}*, MySQL — *{{ verdict("mysql") }}*, MongoDB — *{{ verdict("mongo") }}*, Neo4j — *{{ verdict("neo4j") }}*. @Tab:failing-L zestawia komórki, które nie potwierdzają hipotezy. Poza R5 w PostgreSQL to zapisy z ilorazem między 0,9 a 1, a w większości z nich zakresy min–max przebiegów BASE i IDX się nakładają.
+Według reguły hipoteza jest {{ verdicts() }}. @Tab:failing-L zestawia komórki, które nie potwierdzają hipotezy. Poza R5 w PostgreSQL to zapisy z ilorazem między 0,9 a 1, a w większości z nich zakresy min–max przebiegów BASE i IDX się nakładają.
 
 {{ dataset("failing-L", "Komórki, które nie potwierdzają H1 przy rozmiarze L: zakres przebiegów i ścieżka dostępu IDX") }}
 
