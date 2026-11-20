@@ -1,5 +1,5 @@
 <section class="slide" id="s-setup" data-title="Stanowisko i metodyka" data-section="Metodyka" data-builds="1">
-  <header class="hd"><p class="kicker rise" style="--i:0"><b>05</b> Metodyka</p><h2 class="rise" style="--i:1">Stanowisko: 3 rozmiary, 3 przebiegi, identyczne dane w 4 SZBD</h2></header>
+  <header class="hd"><p class="kicker rise" style="--i:0">Metodyka</p><h2 class="rise" style="--i:1">Stanowisko: 3 rozmiary, 3 przebiegi, identyczne dane w 4 SZBD</h2></header>
   <div class="sizes rise" style="--i:2">
     <div class="row"><span class="k">S</span><span class="num" data-count="500000">500 000</span><div class="bar" style="--w:.05"><i style="--d:100"></i></div></div>
     <div class="row"><span class="k">M</span><span class="num" data-count="1000000">1 000 000</span><div class="bar" style="--w:.1"><i style="--d:200"></i></div></div>
@@ -7,10 +7,10 @@
     <p class="cap">rekordów w 13 tabelach; długość paska proporcjonalna</p>
   </div>
   <div class="method rise" style="--i:3">
-    <div><b>Jeden SZBD naraz</b>kontener 6 CPU, 8 GB, obraz z digestem</div>
-    <div><b>Odczyt: 1 + 3</b>przebieg rozgrzewający i 3 mierzone, średnia</div>
-    <div><b>Zapis: 3 × od migawki</b>każdy przebieg na tych samych danych</div>
-    <div><b>Limit 600 s</b>na przebieg; żaden z 1752 przebiegów go nie przekroczył</div>
+    <div><b>Jeden SZBD naraz</b>kontener 6 CPU, 8 GB</div>
+    <div><b>Odczyt: 1 + 3</b>rozgrzewka i 3 pomiary, średnia</div>
+    <div><b>Zapis: 3 pomiary</b>każdy od tej samej migawki</div>
+    <div><b>Limit 600 s</b>żaden z 1602 przebiegów go nie przekroczył</div>
   </div>
   <div class="parity panel" data-b="1">
     <h3>make verify<small>rozmiar L · tabela order_ · SHA-256</small></h3>
@@ -22,7 +22,7 @@
       <tr><td><span class="eng c-neo4j"><span class="mk"><svg style="fill:var(--c)"><use href="#m-neo4j"/></svg></span>Neo4j</span></td><td class="h" data-type="ce3f595fc431">ce3f595fc431</td><td class="km">251,6 km</td></tr>
     </table>
     <p class="ok"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="oklch(0.45 0.08 155)"/><path d="M7.5 13.5l3.5 3.5 7.5-8" fill="none" stroke="oklch(0.985 0.002 264)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>13 tabel, ten sam skrót w 4 SZBD</p>
-    <p class="small" style="margin-top:6px">km: odległość Kraków Główny – Warszawa Centralna liczona funkcją każdej bazy</p>
+    <p class="small" style="margin-top:6px">km: Kraków Główny – Warszawa Centralna, funkcją każdej bazy; różnice to inne modele Ziemi</p>
   </div>
   <div class="note"><p>Trzy rozmiary: pół miliona, milion i 10 milionów rekordów w 13 tabelach. W czasie pomiaru działa jedna baza, każda z tymi samymi limitami. Odczyt: przebieg rozgrzewający i trzy mierzone. Zapis: każdy przebieg od tej samej migawki.</p><p>Dalej: dowód, że dane są identyczne. make verify odtwarza 13 tabel z każdej bazy, skróty SHA-256 są równe.</p><p>Czas: około 35 s.</p></div>
 </section>

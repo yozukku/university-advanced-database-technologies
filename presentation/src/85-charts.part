@@ -10,7 +10,7 @@
   const nf = (v, d = 0) => v.toLocaleString('pl-PL', { minimumFractionDigits: d, maximumFractionDigits: d });
   const ms = v => v < 10 ? nf(v, 1) : nf(v, 0);
   const msU = v => v >= 1000 ? `${nf(v / 1000, v >= 10000 ? 0 : 1)} s` : `${ms(v)} ms`;
-  const mult = x => x < 1.005 ? '1' : x < 10 ? nf(x, 1) : nf(x, 0);
+  const mult = x => x < 1.005 ? '1' : x < 1.05 ? nf(x, 2) : x < 10 ? nf(x, 1) : nf(x, 0);
 
   function s(tag, attrs = {}, parent, text) {
     const el = document.createElementNS(NS, tag);
@@ -61,7 +61,7 @@
     });
     const cap = document.createElement('p');
     cap.className = 'cap';
-    cap.textContent = 'Automat z 40 skrytkami S, M i L';
+    cap.textContent = 'Automat z 40 skrytkami S, M i L; kropka: skrytka zajęta';
     host.append(cap);
   }
 
@@ -114,6 +114,12 @@
       const L = 12, Wd = 9;
       const bx = b[0] - dx * L, by = b[1] - dy * L;
       const px = -dy * Wd, py = dx * Wd;
+      if (i === 4) {
+        const [f0] = pts;
+        const t = (x, y) => `M${x + px} ${y + py}L${x - px} ${y - py}`;
+        s('path', { class: 'crow', d: t(bx, by) + t(f0[0] + dx * L, f0[1] + dy * L), style: `--d:${delay}` }, sv);
+        return;
+      }
       s('path', { class: 'crow', d: `M${bx} ${by}L${b[0] + px} ${b[1] + py}M${bx} ${by}L${b[0]} ${b[1]}M${bx} ${by}L${b[0] - px} ${b[1] - py}`, style: `--d:${delay}` }, sv);
     });
     Object.entries(tabs).forEach(([n, [x, y]], i) => {
@@ -121,7 +127,7 @@
       s('rect', { x, y, width: W, height: n === 'payment_' ? 64 : Hh, rx: 10, class: 'se' }, g);
       s('text', { x: x + 18, y: y + (n === 'payment_' ? 39 : 33) }, g, n);
     });
-    s('text', { x: 20, y: 580, 'font-size': 19, fill: INK3, class: 'g', style: '--d:700' }, sv, 'bez FK: entity_ + entity_id_');
+    s('text', { x: 20, y: 580, 'font-size': 20, fill: INK3, class: 'g', style: '--d:700' }, sv, 'bez FK: entity_ + entity_id_');
   }
 
   function heat() {
@@ -197,7 +203,7 @@
       const g = s('g', {}, sv);
       s('text', { x: ox, y: 28, 'font-size': 28, 'font-weight': 650, fill: INK }, g, `${sc} · ${title}`);
       s('text', { x: ox, y: 62, 'font-size': 22, fill: INK3 }, g, sub);
-      const px0 = ox + 86, px1 = ox + pw - 96, py0 = 96, py1 = h - 96;
+      const px0 = ox + 86, px1 = ox + pw - 120, py0 = 96, py1 = h - 96;
       const X = logS(4e5, 1.25e7, px0, px1), Y = logS(10, 10000, py1, py0);
       [[10, '10 ms'], [100, '100 ms'], [1000, '1 s'], [10000, '10 s']].forEach(([v, t]) => {
         s('line', { x1: px0, x2: px1, y1: Y(v), y2: Y(v), class: 'grid' }, g);
@@ -219,7 +225,10 @@
       });
       ends.sort((a, b) => a.y - b.y);
       for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 26) ends[i].y = ends[i - 1].y + 26;
-      ends.forEach((o, k) => s('text', { x: px1 + 16, y: o.y + 7, 'font-size': 21, 'font-weight': 650, fill: INK, class: 'pop', style: `--d:${1000 + pi * 120}` }, g, msU(o.v)));
+      ends.forEach(o => {
+        mark(g, o.e, px1 + 22, o.y, 14, true, { class: 'pop', style: `--d:${1000 + pi * 120}` });
+        s('text', { x: px1 + 36, y: o.y + 7, 'font-size': 21, 'font-weight': 650, fill: INK, class: 'pop', style: `--d:${1000 + pi * 120}` }, g, msU(o.v));
+      });
     });
     const lgd = s('g', {}, sv);
     let lx = 0;
@@ -231,11 +240,12 @@
     const { rows, min, max, ticks, x0 = 220, x1 = w - 150, y0 = 70, rh = 64, unit = '', title, dir = 'faster', delay = 0, missing } = cfg;
     const X = logS(min, max, x0, x1);
     if (title) s('text', { x: 0, y: 26, class: 'lab' }, sv, title);
-    const lgx = w - 330;
+    const lgx = w - 420;
     mark(sv, 'pg', lgx, 18, 16, false, { stroke: INK2, fill: SURF });
     s('text', { x: lgx + 16, y: 26, class: 'tick' }, sv, 'BASE');
     mark(sv, 'pg', lgx + 110, 18, 16, true, { fill: INK2 });
-    s('text', { x: lgx + 126, y: 26, class: 'tick' }, sv, 'IDX, skala log');
+    s('text', { x: lgx + 126, y: 26, class: 'tick' }, sv, 'IDX');
+    s('text', { x: w, y: 26, 'text-anchor': 'end', class: 'tick' }, sv, 'oś logarytmiczna');
     const yb = y0 + (rows.length + (missing ? 1 : 0)) * rh;
     ticks.forEach(([v, t]) => {
       s('line', { x1: X(v), x2: X(v), y1: y0 - 10, y2: yb - 16, class: 'grid' }, sv);
@@ -293,9 +303,9 @@
     const host = document.querySelector('[data-pipe]');
     const grp = (x, y, w, h, t) => { const g = document.createElement('div'); g.className = 'grp se'; g.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; g.innerHTML = `<b>${t}</b>`; host.append(g); };
     grp(0, 0, 1664, 148, 'dla każdego rozmiaru: S, M, L');
-    grp(0, 172, 780, 128, 'na końcu, raz');
+    grp(0, 172, 780, 128, 'na końcu wywołania');
     host.lastChild.querySelector('b').style.cssText = 'left:auto;right:28px;top:52px';
-    const steps1 = [['data', 'Parquet'], ['validate', 'DuckDB'], ['load', '×4 SZBD'], ['verify', 'SHA-256'], ['snapshots', 'BASE, IDX'], ['bench', '×4 SZBD'], ['explain', 'plany'], ['qa', 'kontrola']];
+    const steps1 = [['data', 'Parquet'], ['validate', 'DuckDB'], ['load', '×4 SZBD'], ['verify', 'SHA-256'], ['snapshots', 'BASE, IDX'], ['bench', '×4 SZBD'], ['explain', 'plany S, L'], ['qa', 'kontrola']];
     const steps2 = [['h1', 'werdykt'], ['charts', 'wykresy'], ['report', 'DOCX, PDF']];
     const sv = s('svg', { viewBox: '0 0 1664 300' }, host);
     const node = (x, y, n, sub, i) => { const d = document.createElement('div'); d.className = 'st se'; d.style.cssText = `left:${x}px;top:${y}px;--d:${300 + i * 85}`; d.innerHTML = `<span>${n}</span><small>${sub}</small>`; host.append(d); };
@@ -321,7 +331,7 @@
     const rest = tot - by.bench - by.verify - by.load - by.snapshots;
     const segs = [['bench', by.bench, 'pomiary'], ['verify', by.verify, 'weryfikacja'], ['load', by.load, 'ładowanie'], ['snap', by.snapshots + rest, 'migawki, plany, reszta']];
     const hm = v => { const m = Math.round(v / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
-    tb.innerHTML = `<div class="lbl"><span>Czas <span class="mono" style="font-size:.9em">make full</span> dla S, M i L</span><b>${hm(tot)}</b></div><div class="track"></div><div class="keys"></div>`;
+    tb.innerHTML = `<div class="lbl"><span>Łączny czas dla S, M i L: 4 wywołania, w tym powtórka MySQL</span><b>${hm(tot)}</b></div><div class="track"></div><div class="keys"></div>`;
     const tr = tb.querySelector('.track'), ks = tb.querySelector('.keys');
     const shades = ['var(--accent)', 'oklch(0.45 0.006 264)', 'oklch(0.62 0.006 264)', 'oklch(0.76 0.004 264)'];
     segs.forEach(([k, v, t], i) => {
@@ -340,16 +350,16 @@
     const host = document.querySelector('[data-chart="h1"]');
     const [sv, w, h] = svgIn(host);
     const cells = D.h1.cells.filter(c => c.size === 'L');
-    const off = { pg: -18, mysql: -6, mongo: 6, neo4j: 18 };
+    const off = { pg: -21, mysql: -7, mongo: 7, neo4j: 21 };
     const pw = (w - 64) / 2;
     const P = [
       { ox: 0, rows: ['R4', 'R5', 'R6', 'R7', 'J2', 'J4'], t: 'SELECT · skala logarytmiczna', X: logS(0.0001, 2, 96, pw - 20), ticks: [[0.0001, '0,0001'], [0.001, '0,001'], [0.01, '0,01'], [0.1, '0,1'], [1, '1']], hint: '← szybciej z indeksem' },
       { ox: pw + 64, rows: ['C2', 'C3', 'C4', 'C6', 'J1', 'U1', 'U5'], t: 'INSERT i UPDATE · skala liniowa', X: linS(0.9, 1.9, 96, pw - 20), ticks: [[0.9, '0,9'], [1, '1'], [1.2, '1,2'], [1.4, '1,4'], [1.6, '1,6'], [1.8, '1,8']], hint: 'wolniej z indeksem →' }];
-    const rh = 52, y0 = 64;
+    const rh = 56, y0 = 64;
     const lgd = s('g', {}, sv);
     let lx = w - 4 * 190;
     E.forEach(e => { engLabel(lgd, e, lx, 24, 20); lx += 190; });
-    s('text', { x: 0, y: 24, class: 'lab' }, sv, 'Iloraz średnich IDX / BASE, każda kropka startuje z 1');
+    s('text', { x: 0, y: 24, class: 'lab' }, sv, 'Iloraz średnich czasów IDX / BASE; 1 = bez zmiany');
     P.forEach((p, pi) => {
       const g = s('g', { transform: `translate(${p.ox} 0)` }, sv);
       const yb = y0 + 22 + p.rows.length * rh;
@@ -358,7 +368,7 @@
         s('line', { x1: p.X(v), x2: p.X(v), y1: y0 + 18, y2: yb, class: v === 1 ? 'ax' : 'grid', 'stroke-width': v === 1 ? 2.5 : 1, stroke: v === 1 ? INK2 : null }, g);
         s('text', { x: p.X(v), y: yb + 28, 'text-anchor': 'middle', class: 'tick' }, g, t);
       });
-      s('text', { x: pi ? p.X(1) + 10 : p.X(1) - 10, y: yb + 56, 'text-anchor': pi ? 'start' : 'end', 'font-size': 20, 'font-weight': 600, fill: INK2 }, g, p.hint);
+      s('text', { x: pw - 20, y: y0 + 4, 'text-anchor': 'end', 'font-size': 20, 'font-weight': 600, fill: INK2 }, g, p.hint);
       p.rows.forEach((r, ri) => {
         const cy = y0 + 22 + ri * rh + rh / 2;
         if (ri) s('line', { x1: 60, x2: pw - 20, y1: cy - rh / 2, y2: cy - rh / 2, stroke: LINE, 'stroke-width': 1 }, g);
@@ -370,8 +380,8 @@
           const d = 200 + pi * 200 + ri * 70 + ci * 25;
           const gg = s('g', { class: 'trav h1m' + (c.holds ? '' : ' fail'), style: `--dx:${from.toFixed(1)}px;--d:${d}` }, g);
           gg.dataset.trav = '1';
-          if (c.holds) mark(gg, c.engine, x, y, 14, true, { stroke: SURF, 'stroke-width': 1.5 });
-          else cross(gg, x, y, 13, COL[c.engine]);
+          if (c.holds) mark(gg, c.engine, x, y, 20, true, { stroke: SURF, 'stroke-width': 1.5 });
+          else cross(gg, x, y, 16, COL[c.engine]);
           s('title', {}, gg, `${r} · ${NAME[c.engine]}: IDX / BASE ${nf(c.ratio, c.ratio < 0.01 ? 4 : 3)}${c.holds ? '' : ', nie potwierdza'}`);
         });
       });
@@ -386,13 +396,13 @@
       const c = D.h1.cells.find(x => x.size === 'L' && x.scenario === sc && x.engine === e);
       const b = T[sc][e].base.L, i = T[sc][e].idx.L;
       const overlap = !(i.max < b.min || i.min > b.max);
-      const w = sc === 'R5' ? why.R5 : overlap ? 'krótka transakcja, zakresy przebiegów się nakładają' : 'zakresy się nie nakładają: IDX szybszy o kilka %';
+      const w = sc === 'R5' ? why.R5 : overlap ? 'zakresy przebiegów się nakładają' : 'zakresy się nie nakładają: IDX szybszy o kilka %';
       const tr = document.createElement('tr');
       tr.innerHTML = `<td><b>${sc}</b> · ${NAME[e]}</td><td class="n">${ms(b.mean)} (${ms(b.min)}–${ms(b.max)})</td><td class="n">${ms(i.mean)} (${ms(i.min)}–${ms(i.max)})</td><td class="n">${nf(c.ratio, 3)}</td><td>${w}</td>`;
       tb.append(tr);
     });
     const pre = document.querySelector('[data-plan]');
-    pre.textContent = D.plans['R5-pg-idx'].map(l => `${'  '.repeat(l.d)}${l.d ? '→ ' : ''}${l.t}${' '.repeat(Math.max(2, 46 - l.t.length - l.d * 2 - (l.d ? 2 : 0)))}${nf(l.rows).padStart(9)} wierszy${l.loops > 1 ? ' ×' + l.loops : ''}`).join('\n');
+    pre.textContent = D.plans['R5-pg-idx'].map(l => `${'  '.repeat(l.d)}${l.d ? '-> ' : ''}${l.t}${' '.repeat(Math.max(2, 46 - l.t.length - l.d * 2 - (l.d ? 2 : 0)))}${nf(l.rows).padStart(9)} wierszy${l.loops > 1 ? ' ×' + l.loops : ''}`).join('\n');
     const lt = document.querySelector('[data-load]');
     E.forEach(e => {
       const tr = document.createElement('tr');
@@ -405,8 +415,10 @@
     const sl = document.getElementById('s-demo');
     sl.querySelectorAll('img[data-shot]').forEach(im => { im.src = window.SHOTS[im.dataset.shot]; im.decoding = 'async'; });
     const targets = [[447, 792], [447, 855], [720, 486], [636, 678]];
+    const zooms = [[0, 900], [0, 900], [720, 486], [1440, 900]];
     const k = 1100 / 1440;
     const cur = sl.querySelector('.cursor');
+    const zm = sl.querySelector('.zoom');
     let timer = null, auto = null;
     H['s-demo'] = (slide, n, instant) => {
       sl.querySelectorAll('.steps li').forEach(li => { const j = +li.dataset.k; li.classList.toggle('cur', j === n); li.classList.toggle('past', j < n); });
@@ -415,10 +427,16 @@
       cur.classList.remove('press');
       const [tx, ty] = targets[n];
       const go = () => { cur.style.transform = `translate(${(tx * k).toFixed(1)}px,${(ty * k).toFixed(1)}px)`; };
+      zm.style.setProperty('--ox', `${(zooms[n][0] * k).toFixed(0)}px`);
+      zm.style.setProperty('--oy', `${(zooms[n][1] * k).toFixed(0)}px`);
+      zm.style.transition = 'none';
+      zm.classList.toggle('z', !!instant);
+      void zm.offsetWidth;
+      zm.style.transition = '';
       if (instant) { go(); return; }
       if (!cur.style.transform) cur.style.transform = `translate(${(tx * k + 160).toFixed(1)}px,${(ty * k + 120).toFixed(1)}px)`;
       requestAnimationFrame(go);
-      timer = setTimeout(() => { void cur.offsetWidth; cur.classList.add('press'); }, 820);
+      timer = setTimeout(() => { void cur.offsetWidth; cur.classList.add('press'); timer = setTimeout(() => zm.classList.add('z'), 520); }, 820);
     };
     H['s-demo:leave'] = () => { stopAuto(); };
     const ind = sl.querySelector('[data-ui="auto"]');
@@ -468,7 +486,7 @@
     const walker = document.createTreeWalker(document.querySelector('.deck'), NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('pre,code,.mono,svg,.tb,script,style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
     const list = [];
     while (walker.nextNode()) list.push(walker.currentNode);
-    list.forEach(n => { n.nodeValue = n.nodeValue.replace(/(^|[\s(])([aiouwzAIOUWZ]) /g, '$1$2\u00a0'); });
+    list.forEach(n => { n.nodeValue = n.nodeValue.replace(/(^|[\s(])([aiouwzAIOUWZ]) /g, '$1$2\u00a0').replace(/(\d) (?=\p{L})/gu, '$1\u00a0'); });
   }
 
   nbsp(); lockers(); geo(); erd(); heat(); geom(); scale(); r4(); json(); pipe(); h1(); backups(); demo();

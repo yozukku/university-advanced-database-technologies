@@ -19,6 +19,11 @@ def fonts():
             "@font-face{font-family:\"Hanken Grotesk\";font-style:normal;font-weight:300 800;font-display:block;"
             f"src:url(data:font/woff2;base64,{b64(HERE / 'fonts' / name)}) format(\"woff2\");unicode-range:{rng}}}"
         )
+    for name, rng in (("jbmono-latin-ext.woff2", ext), ("jbmono-latin.woff2", latin)):
+        out.append(
+            "@font-face{font-family:\"JetBrains Mono\";font-style:normal;font-weight:400 700;font-display:block;"
+            f"src:url(data:font/woff2;base64,{b64(HERE / 'fonts' / name)}) format(\"woff2\");unicode-range:{rng}}}"
+        )
     (SRC / "01-fonts.part").write_text("\n".join(out) + "\n")
 
 

@@ -4,7 +4,7 @@
   <div class="note"><p>Pełna lista komórek, które nie potwierdzają H1, z zakresem trzech przebiegów.</p></div>
 </section>
 <section class="slide bk" id="z-r5" data-title="Zapas: plan R5 w PostgreSQL" data-section="Zapas" data-backup>
-  <header class="hd"><p class="kicker"><b>Z2</b> Zapas · EXPLAIN ANALYZE · R5 · PostgreSQL · rozmiar L · IDX</p><h2>R5: planista zostaje przy skanie sekwencyjnym, bo warunek wybiera około 9% zamówień</h2></header>
+  <header class="hd"><p class="kicker"><b>Z2</b> Zapas · EXPLAIN ANALYZE · R5 · PostgreSQL · rozmiar L · IDX</p><h2>R5: planista szacuje 3 razy więcej wierszy i zostaje przy skanie sekwencyjnym</h2></header>
   <pre data-plan></pre>
   <p class="small" style="margin-top:16px">Plan BASE ma te same węzły; IX2 nie występuje w planie IDX. Wiersze: na jeden proces, ×3 to proces główny i dwa robocze.</p>
   <div class="note"><p>Plan IDX dla R5 w PostgreSQL. Indeks IX2 istnieje, ale optymalizator uznaje skan sekwencyjny za tańszy przy tej selektywności i i tak łączy wynik z całą tabelą rezerwacji.</p></div>

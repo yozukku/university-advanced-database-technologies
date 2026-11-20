@@ -11,5 +11,5 @@
 </div>
 <div class="overlay help" data-ui="help" hidden>
   <h3>Sterowanie</h3>
-  <dl><dt>→ Spacja</dt><dd>dalej</dd><dt>←</dt><dd>wstecz</dd><dt>↑ ↓</dt><dd>poprzedni, następny slajd</dd><dt>Home End</dt><dd>początek, koniec</dd><dt>F</dt><dd>pełny ekran</dd><dt>N</dt><dd>notatki i czas</dd><dt>O</dt><dd>spis slajdów</dd><dt>P</dt><dd>autoodtwarzanie demo</dd><dt>?</dt><dd>ta pomoc</dd></dl>
+  <dl><dt>→ Spacja</dt><dd>dalej</dd><dt>←</dt><dd>wstecz</dd><dt>↑ ↓</dt><dd>poprzedni, następny slajd</dd><dt>Home End</dt><dd>początek, koniec</dd><dt>F</dt><dd>pełny ekran</dd><dt>N</dt><dd>notatki i czas</dd><dt>O</dt><dd>spis slajdów</dd><dt>P</dt><dd>autoodtwarzanie demo</dd><dt>?</dt><dd>ta pomoc</dd><dt>Esc</dt><dd>zamyka okna</dd></dl>
 </div>
