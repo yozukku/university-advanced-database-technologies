@@ -1,4 +1,4 @@
-<section class="slide" id="s-demo" data-title="Aplikacja: rezerwacja, przesyłka, zdalne otwarcie, historia" data-section="Aplikacja" data-builds="3">
+<section class="slide" id="s-demo" data-title="Aplikacja: rezerwacja, przesyłka, zdalne otwarcie, odbiór" data-section="Aplikacja" data-builds="3">
   <div class="demo">
     <div class="left">
       <p class="kicker rise" style="--i:0">Aplikacja</p>
@@ -7,23 +7,23 @@
         <li data-k="0"><span class="n">1</span><h3>Rezerwacja skrytki</h3><p>Automat, rozmiar i czas. Po płatności 6&#8209;cyfrowy kod.</p><p class="tb">order_&nbsp;· reservation_&nbsp;· payment_&nbsp;· access_code_</p></li>
         <li data-k="1"><span class="n">2</span><h3>Przesyłka</h3><p>Trasa między automatami, odbiorca po numerze telefonu.</p><p class="tb">shipment_&nbsp;· reservation_ ×2</p></li>
         <li data-k="2"><span class="n">3</span><h3>Zdalne otwarcie</h3><p>Przycisk w aplikacji otwiera drzwi. Każde otwarcie trafia do dziennika.</p><p class="tb">cell_opening_: PENDING → OPENED</p></li>
-        <li data-k="3"><span class="n">4</span><h3>Historia</h3><p>Status przesyłki; historia zamówienia z dziennika zdarzeń.</p><p class="tb">audit_event_ (jsonb)</p></li>
+        <li data-k="3"><span class="n">4</span><h3>Odbiór i historia</h3><p>Odbiorca widzi paczkę i kod. Każda zmiana zamówienia trafia do dziennika zdarzeń.</p><p class="tb">audit_event_ (jsonb)&nbsp;· /history</p></li>
       </ol>
     </div>
     <div class="browser rise" style="--i:2" data-noadvance>
       <div class="bar"><i></i><i></i><i></i><span>bagazomat · Kwit</span></div>
       <div class="screen">
         <div class="zoom">
-        <img data-shot="01-rez-form" alt="Rezerwacja skrytki: wybór automatu Kraków Główny, rozmiaru M i czasu 3 godz., cena 9 zł" data-k="0">
-        <img data-shot="04-wys-route" alt="Wysyłka paczki z Krakowa do Gdańska z trasą na mapie i danymi odbiorcy" data-k="1">
-        <img data-shot="06-dlg-open" alt="Okno potwierdzenia: Otworzyć skrytkę nr 14?" data-k="2">
-        <img data-shot="07-moje-parcel" alt="Szczegóły przesyłki z osią zdarzeń: opłacona, nadana, w drodze" data-k="3">
+        <img data-shot="01-rezerwacja" alt="Przechowaj bagaż: Kraków Główny, skrytka średnia, 3 godziny, 20 zł, przycisk Do płatności" data-k="0">
+        <img data-shot="02-wysylka" alt="Wyślij paczkę: trasa ze skrytki Kraków Główny, rozmiar paczki i odbiorca z numerem telefonu" data-k="1">
+        <img data-shot="03-moje-detail" alt="Moje: rezerwacja w Krakowie Głównym, kod dostępu 726 335 z kodem QR i przycisk Otwórz skrytkę" data-k="2">
+        <img data-shot="04-odbior" alt="Do odbioru: odbiorca widzi paczkę z Krakowa, kod odbioru 620 189 i śledzenie przesyłki" data-k="3">
         <div class="cursor" aria-hidden="true"><svg viewBox="0 0 34 40"><path d="M4 2v30l8-7 5 12 6-3-5-11h11z" fill="oklch(0.22 0.006 264)" stroke="oklch(0.995 0.001 264)" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="tap"></span></div>
         </div>
       </div>
     </div>
-    <p class="src">Zrzuty ekranu interfejsu Kwit</p>
+    <p class="src">Zrzuty ekranu działającej aplikacji (Kwit na PostgreSQL)</p>
     <p class="auto" data-ui="auto" hidden>Autoodtwarzanie: P zatrzymuje</p>
   </div>
-  <div class="note"><p>Cztery funkcje, strzałką przechodzę dalej. Rezerwacja: wybieram automat, rozmiar i czas, płacę, dostaję kod. Przesyłka: trasa między automatami, odbiorcę wskazuje numer telefonu. Zdalne otwarcie: skrytkę otwieram z aplikacji, każde otwarcie zapisuje się w dzienniku otwarć. Historia: przebieg zamówienia z dziennika zdarzeń w JSON.</p><p>Pod każdą funkcją: tabele, których dotyka. Klawisz P włącza autoodtwarzanie. Czas: około 60 s.</p></div>
+  <div class="note"><p>Cztery funkcje, strzałką przechodzę dalej. Rezerwacja: wybieram automat, rozmiar i czas, płacę, dostaję kod. Przesyłka: trasa między automatami, odbiorcę wskazuje numer telefonu. Zdalne otwarcie: skrytkę otwieram z aplikacji, każde otwarcie zapisuje się w dzienniku otwarć. Odbiór: odbiorca, tu Jan, widzi paczkę w „Do odbioru” razem z kodem odbioru. Każda zmiana zamówienia zapisuje się w audit_event_ w jsonb, a API zwraca ten przebieg pod /api/orders/{id}/history.</p><p>Pod każdą funkcją: tabele, których dotyka. Klawisz P włącza autoodtwarzanie. Czas: około 60 s.</p></div>
 </section>

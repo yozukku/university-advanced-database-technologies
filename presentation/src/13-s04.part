@@ -10,7 +10,7 @@
       <g data-b="1"><path class="wire dash on" d="M974 132V258H1144"/><path class="wire dash on" d="M974 258V358H1144"/><path class="wire dash on" d="M974 358V458H1144"/></g>
       <g fill="oklch(0.40 0.006 264)"><path d="M286 64l-10-6v12z"/><path d="M572 64l-10-6v12z"/><path d="M858 64l-10-6v12z"/><path d="M1144 64l-10-6v12z"/><path d="M1430 64l-10-6v12z"/></g>
     </svg>
-    <div class="node rise se" style="--i:2;left:0;top:0"><h3>Kwit</h3><p>React, TypeScript, MapLibre</p></div>
+    <div class="node rise se" style="--i:2;left:0;top:0"><h3>Kwit</h3><p>TypeScript, MapLibre, Vite</p></div>
     <div class="node rise se" style="--i:3;left:286px;top:0"><h3>API REST</h3><p>Spring Boot 4, Java&nbsp;21</p></div>
     <div class="node rise se" style="--i:4;left:572px;top:0"><h3>Domena</h3><p>przypadki użycia, reguły</p></div>
     <div class="node key rise se" style="--i:5;left:858px;top:0"><h3>Porty repozytoriów</h3><p>interfejsy domeny</p></div>
