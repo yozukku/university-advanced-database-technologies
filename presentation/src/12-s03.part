@@ -2,7 +2,7 @@
   <header class="hd"><p class="kicker rise" style="--i:0">Dlaczego PostgreSQL</p><h2 class="rise" style="--i:1">PostgreSQL wybrany przed pomiarami: EXCLUDE, PostGIS i jsonb w jednym SZBD</h2></header>
   <div class="mech">
     <div class="col rise" style="--i:2">
-      <h3><small>Rezerwacje</small>Bez podwójnej rezerwacji</h3>
+      <h3>Bez podwójnej rezerwacji</h3>
       <div class="viz panel ex first">
         <svg viewBox="0 0 520 300" aria-label="Oś czasu skrytki 14: rezerwacja 10–14 zajęta, nowa rezerwacja 12–16 odrzucona">
           <g class="tick" text-anchor="middle"><text x="60" y="266">10:00</text><text x="192" y="266">12:00</text><text x="324" y="266">14:00</text><text x="456" y="266">16:00</text></g>
@@ -21,18 +21,18 @@
       <p>Baza sama odrzuca nakładające się rezerwacje.</p>
     </div>
     <div class="col" data-b="1">
-      <h3><small>Mapa automatów</small>Najbliższe automaty</h3>
+      <h3>Najbliższe automaty</h3>
       <div class="viz panel geo"><svg viewBox="0 0 520 300" data-geo aria-label="Automaty w promieniu 5 km od Krakowa Głównego"></svg></div>
       <pre>ST_DWithin(location_::geography,
           :punkt, 5000)</pre>
       <p>Indeks GiST: 10 najbliższych automatów w 5&nbsp;km.</p>
     </div>
     <div class="col" data-b="2">
-      <h3><small>Historia i RODO</small>Dziennik zdarzeń w jsonb</h3>
+      <h3>Dziennik zdarzeń w jsonb</h3>
       <div class="viz panel js"><svg viewBox="0 0 520 300" aria-label="Kolumna actor_ w formacie JSON z kluczem email">
         <text x="28" y="50" class="tick">audit_event_.actor_</text>
         <rect class="hl" x="44" y="104" width="436" height="34" rx="6"/>
-        <g font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="20" fill="oklch(0.22 0.006 264)">
+        <g font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="18" letter-spacing="-0.4" fill="oklch(0.22 0.006 264)">
           <text x="28" y="94">{"kind": "CUSTOMER",</text>
           <text x="44" y="128">"email": "wojtynaalbert.50022@…",</text>
           <text x="44" y="162">"keycloak_id": "7f73bb26-…"}</text>

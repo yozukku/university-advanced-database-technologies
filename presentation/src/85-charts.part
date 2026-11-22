@@ -163,7 +163,7 @@
       });
     });
     const ly = y0 + 4 * (rh + 6) + 18, lx = w - 480;
-    s('text', { x: lx - 16, y: ly + 18, 'text-anchor': 'end', class: 'tick' }, sv, 'krotność najszybszego');
+    s('text', { x: lx - 16, y: ly + 18, 'text-anchor': 'end', class: 'tick' }, sv, 'krotność czasu najszybszego SZBD, ×1 w ramce; kolor logarytmicznie');
     const grad = s('linearGradient', { id: 'hmg' }, s('defs', {}, sv));
     for (let i = 0; i <= 10; i++) s('stop', { offset: i / 10, 'stop-color': `oklch(${(0.975 - i / 10 * 0.66).toFixed(3)} 0.006 264)` }, grad);
     s('rect', { x: lx, y: ly, width: 480, height: 16, rx: 4, fill: 'url(#hmg)' }, sv);
@@ -294,9 +294,9 @@
 
   function json() {
     const rows = ['pg', 'mysql', 'mongo'].map(e => ({ e, base: T.J2[e].base.L.mean, idx: T.J2[e].idx.L.mean }));
-    dumbbell(document.querySelector('[data-chart="j2"]'), { rows, missing: 'neo4j', min: 1, max: 100000, unit: ' ms', title: 'J2 · czas przebiegu · 2,93 mln → 21 zdarzeń przejrzanych', ticks: [[1, '1 ms'], [10, '10 ms'], [100, '100 ms'], [1000, '1 s'], [10000, '10 s'], [100000, '100 s']], rh: 62, y0: 62 });
+    dumbbell(document.querySelector('[data-chart="j2"]'), { rows, missing: 'neo4j', min: 1, max: 100000, unit: ' ms', title: 'J2 · 2,93 mln → 21 zdarzeń', ticks: [[1, '1 ms'], [10, '10 ms'], [100, '100 ms'], [1000, '1 s'], [10000, '10 s'], [100000, '100 s']], rh: 62, y0: 62 });
     const rows1 = ['pg', 'mysql', 'mongo'].map(e => ({ e, base: T.J1[e].base.L.mean, idx: T.J1[e].idx.L.mean }));
-    dumbbell(document.querySelector('[data-chart="j1"]'), { rows: rows1, dir: 'slower', min: 50, max: 2000, unit: ' ms', title: 'J1 · zapis 10 000 zdarzeń · indeksy JSON kosztują', ticks: [[50, '50 ms'], [100, '100 ms'], [200, '200 ms'], [500, '500 ms'], [1000, '1 s'], [2000, '2 s']], rh: 52, y0: 60 });
+    dumbbell(document.querySelector('[data-chart="j1"]'), { rows: rows1, dir: 'slower', min: 50, max: 2000, unit: ' ms', title: 'J1 · zapis 10 000 zdarzeń', ticks: [[50, '50 ms'], [100, '100 ms'], [200, '200 ms'], [500, '500 ms'], [1000, '1 s'], [2000, '2 s']], rh: 52, y0: 60 });
   }
 
   function pipe() {
@@ -414,8 +414,8 @@
   function demo() {
     const sl = document.getElementById('s-demo');
     sl.querySelectorAll('img[data-shot]').forEach(im => { im.src = window.SHOTS[im.dataset.shot]; im.decoding = 'async'; });
-    const targets = [[447, 792], [447, 855], [720, 486], [636, 678]];
-    const zooms = [[0, 900], [0, 900], [720, 486], [1440, 900]];
+    const targets = [[540, 806], [447, 855], [830, 482], [690, 694]];
+    const zooms = [[0, 900, 1.7], [0, 0, 1.35], [720, 486, 1.7], [1440, 900, 1.7]];
     const k = 1100 / 1440;
     const cur = sl.querySelector('.cursor');
     const zm = sl.querySelector('.zoom');
@@ -429,6 +429,7 @@
       const go = () => { cur.style.transform = `translate(${(tx * k).toFixed(1)}px,${(ty * k).toFixed(1)}px)`; };
       zm.style.setProperty('--ox', `${(zooms[n][0] * k).toFixed(0)}px`);
       zm.style.setProperty('--oy', `${(zooms[n][1] * k).toFixed(0)}px`);
+      zm.style.setProperty('--zs', zooms[n][2]);
       zm.style.transition = 'none';
       zm.classList.toggle('z', !!instant);
       void zm.offsetWidth;
