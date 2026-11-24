@@ -1,7 +1,7 @@
 name: ${COMPOSE_PROJECT_NAME:-ztb}
 
 x-engine: &engine
-  platform: linux/arm64
+  platform: ${ZTB_PLATFORM:-linux/arm64}
   cpus: 6
   mem_limit: 8g
   stop_grace_period: 120s
@@ -84,13 +84,14 @@ services:
 
   runner:
     profiles: [tools]
-    platform: linux/arm64
+    platform: ${ZTB_PLATFORM:-linux/arm64}
     cpus: 4
     build:
       context: .
       dockerfile: docker/runner/Dockerfile
     environment:
       COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-ztb}
+      ZTB_PLATFORM: ${ZTB_PLATFORM:-linux/arm64}
       ZTB_HOST_MACOS: ${ZTB_HOST_MACOS:-unknown}
       ZTB_HOST_MODEL: ${ZTB_HOST_MODEL:-unknown}
       ZTB_HOST_ORBSTACK: ${ZTB_HOST_ORBSTACK:-unknown}
@@ -101,7 +102,7 @@ services:
 
   report:
     profiles: [tools]
-    platform: linux/arm64
+    platform: ${ZTB_PLATFORM:-linux/arm64}
     cpus: 4
     build:
       context: .
