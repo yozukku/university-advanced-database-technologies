@@ -37,7 +37,7 @@ public interface PgAccessCodeRepository extends JpaRepository<AccessCode, Long>,
 			select a.id_ as id, a.purpose_ as purpose, a.valid_from_ as "validFrom", a.valid_to_ as "validTo"
 			from access_code_ a
 			         join reservation_ r on r.id_ = a.reservation_id_
-			where r.order_id_ = :orderId and a.status_ = 'ACTIVE'
+			where r.order_id_ = :orderId and r.leg_ <> 'DESTINATION' and a.status_ = 'ACTIVE'
 			order by a.id_
 			""")
 	List<ActiveCode> findActiveByOrderId(long orderId);
