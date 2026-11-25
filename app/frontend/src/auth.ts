@@ -1,4 +1,4 @@
-import { UserManager, WebStorageStateStore } from 'oidc-client-ts'
+import { User, UserManager, WebStorageStateStore } from 'oidc-client-ts'
 
 const authority = import.meta.env.VITE_KEYCLOAK_ISSUER ?? 'http://localhost:8081/realms/bagazomat'
 
@@ -10,16 +10,37 @@ const manager = new UserManager({
   response_type: 'code',
   scope: 'openid profile email',
   userStore: new WebStorageStateStore({ store: window.sessionStorage }),
-  automaticSilentRenew: false,
+  automaticSilentRenew: true,
 })
+
+let renewal: Promise<User | null> | null = null
+
+function renew(): Promise<User | null> {
+  renewal ??= manager
+    .signinSilent()
+    .catch(() => null)
+    .finally(() => {
+      renewal = null
+    })
+  return renewal
+}
+
+async function currentUser(): Promise<User | null> {
+  const user = await manager.getUser()
+  if (user && user.expired && user.refresh_token) {
+    return renew()
+  }
+  return user
+}
 
 export async function signIn(): Promise<string | null> {
   const query = new URLSearchParams(window.location.search)
   if (query.has('code') && query.has('state')) {
-    await manager.signinRedirectCallback()
-    window.history.replaceState(null, '', '/#/rezerwacja')
+    const signedIn = await manager.signinRedirectCallback()
+    const hash = typeof signedIn.state === 'string' && signedIn.state.startsWith('#/') ? signedIn.state : '#/rezerwacja'
+    window.history.replaceState(null, '', `/${hash}`)
   }
-  const user = await manager.getUser()
+  const user = await currentUser()
   if (user && !user.expired) {
     return user.access_token
   }
@@ -28,7 +49,7 @@ export async function signIn(): Promise<string | null> {
 }
 
 export async function accessToken(): Promise<string | undefined> {
-  const user = await manager.getUser()
+  const user = await currentUser()
   if (!user || user.expired) {
     await manager.signinRedirect({ state: window.location.hash })
     return undefined

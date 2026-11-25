@@ -20,4 +20,10 @@ async function boot() {
   await start({ api, me, tariffs, lockers, logout: signOut })
 }
 
-void boot()
+void boot().catch(error => {
+  const message = document.createElement('p')
+  message.setAttribute('role', 'alert')
+  message.style.cssText = 'margin:2rem 1rem;font:16px/1.5 system-ui'
+  message.textContent = `Nie udało się uruchomić aplikacji: ${error instanceof Error ? error.message : String(error)}. Odśwież stronę.`
+  document.body.replaceChildren(message)
+})
