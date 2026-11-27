@@ -32,7 +32,7 @@
       <div class="viz panel js"><svg viewBox="0 0 520 300" aria-label="Kolumna actor_ w formacie JSON z kluczem email">
         <text x="28" y="50" class="tick">audit_event_.actor_</text>
         <rect class="hl" x="44" y="104" width="436" height="34" rx="6"/>
-        <g font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="18" letter-spacing="-0.4" fill="oklch(0.22 0.006 264)">
+        <g class="jsg" font-size="18" letter-spacing="-0.4" fill="oklch(0.22 0.006 264)">
           <text x="28" y="94">{"kind": "CUSTOMER",</text>
           <text x="44" y="128">"email": "wojtynaalbert.50022@…",</text>
           <text x="44" y="162">"keycloak_id": "7f73bb26-…"}</text>
