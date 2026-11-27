@@ -28,7 +28,8 @@ class ApiAccessTests {
 	@Test
 	void letsSeededCustomerIn() throws Exception {
 		mockMvc.perform(MockMvcRequestBuilders.get("/api/me").with(tokenFor(ANNA)))
-				.andExpect(MockMvcResultMatchers.status().isOk());
+				.andExpect(MockMvcResultMatchers.status().isOk())
+				.andExpect(MockMvcResultMatchers.jsonPath("$.phone").value("+48500100200"));
 	}
 
 	@Test

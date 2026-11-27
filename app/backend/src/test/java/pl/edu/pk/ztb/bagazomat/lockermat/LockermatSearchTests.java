@@ -24,7 +24,9 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
@@ -161,6 +163,44 @@ class LockermatSearchTests {
 		assertBadRequest(request("", from, from));
 		assertBadRequest(MockMvcRequestBuilders.get("/api/lockermats").param("from", from.toString()));
 		assertBadRequest(MockMvcRequestBuilders.get("/api/lockermats").param("from", "jutro").param("to", to.toString()));
+	}
+
+	@Test
+	void reportsOpeningHoursOfDropOffAndPickUp() throws Exception {
+		ZonedDateTime tomorrow = ZonedDateTime.now(ZoneId.of("Europe/Warsaw")).plusDays(1).truncatedTo(ChronoUnit.DAYS);
+
+		JsonNode lockermats = search("Kraków", tomorrow.withHour(3).toInstant(), tomorrow.withHour(22).toInstant());
+
+		JsonNode rynek = byName("Rynek Główny", lockermats);
+		Assertions.assertFalse(rynek.path("openAtFrom").asBoolean());
+		Assertions.assertTrue(rynek.path("openAtTo").asBoolean());
+		Assertions.assertEquals(7, rynek.path("hours").size());
+		Assertions.assertEquals("09:00", rynek.path("hours").path(0).path("opensAt").asString());
+		JsonNode station = byName("Kraków Główny", lockermats);
+		Assertions.assertTrue(station.path("openAtFrom").asBoolean());
+		Assertions.assertEquals(0, station.path("hours").size());
+	}
+
+	@Test
+	void ordersByDistanceFromGivenPoint() throws Exception {
+		String body = mockMvc.perform(asAnna(request("", from, to).param("lat", "54.3564").param("lng", "18.6442")))
+				.andExpect(MockMvcResultMatchers.status().isOk())
+				.andReturn()
+				.getResponse()
+				.getContentAsString(StandardCharsets.UTF_8);
+		JsonNode lockermats = JSON.readTree(body);
+
+		Assertions.assertEquals("Gdańsk Główny", lockermats.path(0).path("name").asString());
+		Assertions.assertTrue(lockermats.path(0).path("distanceMeters").asLong() < 50);
+		Assertions.assertTrue(lockermats.path(1).path("distanceMeters").asLong() > lockermats.path(0).path("distanceMeters").asLong());
+		Assertions.assertTrue(search("", from, to).path(0).path("distanceMeters").isNull());
+	}
+
+	private JsonNode byName(String name, JsonNode lockermats) {
+		return lockermats.valueStream()
+				.filter(lockermat -> lockermat.path("name").asString().equals(name))
+				.findFirst()
+				.orElseThrow();
 	}
 
 	private long freeCells(CellSize size) throws Exception {

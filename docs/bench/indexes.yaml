@@ -712,9 +712,9 @@
       "mongo": [{"scope": "incidents", "name": "incident_open__idx", "kind": "btree", "keys": ["createdAt"], "predicate": {"status": {"$in": ["OPEN", "IN_PROGRESS"]}}}],
       "neo4j": [{"scope": "Incident", "name": "incident_open__idx", "kind": "range", "keys": ["createdAt"]}]
     },
-    "cell_opening_.cell_opening_code_live__uq": {
-      "pg": [{"scope": "cell_opening_", "name": "cell_opening_code_live__uq", "kind": "unique", "keys": ["access_code_id_"], "predicate": "result_ in ('PENDING', 'OPENED')"}],
-      "mysql": [{"scope": "cell_opening_", "name": "cell_opening_code_live__uq", "kind": "functional", "keys": ["CASE WHEN result_ in ('PENDING', 'OPENED') THEN access_code_id_ END"], "predicate": "result_ in ('PENDING', 'OPENED')", "unique": true}],
+    "cell_opening_.cell_opening_code_pending__uq": {
+      "pg": [{"scope": "cell_opening_", "name": "cell_opening_code_pending__uq", "kind": "unique", "keys": ["access_code_id_"], "predicate": "result_ = 'PENDING'"}],
+      "mysql": [{"scope": "cell_opening_", "name": "cell_opening_code_pending__uq", "kind": "functional", "keys": ["CASE WHEN result_ = 'PENDING' THEN access_code_id_ END"], "predicate": "result_ = 'PENDING'", "unique": true}],
       "mongo": {"not_needed": "Uniqueness among elements of one code's openings array is validated by PostgreSQL."},
       "neo4j": {"not_needed": "Validated by PostgreSQL; unique ids and edge traversal already identify referenced nodes."}
     },

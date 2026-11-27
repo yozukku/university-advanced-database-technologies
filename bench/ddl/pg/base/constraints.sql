@@ -127,7 +127,7 @@ alter table cell_opening_
             and (channel_ = 'KEYPAD') = (actor_keycloak_id_ is null)
         ),
     add constraint cell_opening_closed__ck check (closed_at_ is null or (result_ = 'OPENED' and closed_at_ >= requested_at_));
-create unique index cell_opening_code_live__uq on cell_opening_ (access_code_id_) where result_ in ('PENDING', 'OPENED');
+create unique index cell_opening_code_pending__uq on cell_opening_ (access_code_id_) where result_ = 'PENDING';
 create index cell_opening_incident__idx on cell_opening_ (incident_id_) where incident_id_ is not null;
 create index cell_opening_open_door__idx on cell_opening_ (requested_at_) where result_ = 'OPENED' and closed_at_ is null;
 
