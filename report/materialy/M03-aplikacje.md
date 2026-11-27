@@ -1,10 +1,10 @@
-# Aplikacja testowa i aplikacja Bagażomat
+# Aplikacja testowa i aplikacja Kwit
 
-Projekt ma dwie aplikacje. Aplikacja testowa (harness, katalog `bench/`) generuje dane, ładuje je do czterech SZBD, mierzy scenariusze i buduje wyniki. Aplikacja Bagażomat (katalog `app/`) to aplikacja internetowa przypadku biznesowego. Działa tylko na PostgreSQL i pokazuje, jak schemat z rozdz. M2 obsługuje rzeczywiste operacje klienta, w tym historię zamówienia z `audit_event_`.
+Projekt ma dwie aplikacje. Aplikacja testowa (katalog `bench/`) generuje dane, ładuje je do czterech SZBD, mierzy scenariusze i buduje wyniki. Kwit (katalog `app/`) to aplikacja kliencka sieci Bagażomat. Działa na PostgreSQL i pokazuje, jak schemat z rozdz. M2 obsługuje rzeczywiste operacje klienta, w tym historię zdarzeń w `audit_event_`.
 
 ## Wymagania funkcjonalne
 
-### Aplikacja testowa (harness)
+### Aplikacja testowa
 
 - Generowanie danych: deterministyczny zbiór 13 tabel w rozmiarach XS, S, M i L z jednego profilu i ziarna (rozdz. M2).
 - Kontrola danych przed ładowaniem: liczby wierszy, reguły schematu, warunki wstępne scenariuszy i skróty plików.
@@ -14,40 +14,42 @@ Projekt ma dwie aplikacje. Aplikacja testowa (harness, katalog `bench/`) generuj
 - Plany zapytań: zapis planu wykonania odczytów (EXPLAIN w PostgreSQL i MySQL, `explain` w MongoDB, PROFILE w Neo4j) w konfiguracji IDX, a odczytów z porównaniem indeksów także w BASE.
 - Generowanie wykresów i sprawozdania: kontrola komórek pomiarów, ocena hipotezy H1, wykresy, a na końcu sprawozdanie DOCX i PDF oraz prezentacja PPTX.
 
-### Aplikacja Bagażomat
+### Aplikacja Kwit
 
-- Logowanie przez Keycloak. Konta demonstracyjne to `anna` i `jan`.
-- Wyszukiwanie automatu na liście i na mapie: fraza, rozmiar skrytki (S, M, L) i okno czasu („+ 4 h”, „+ 1 dzień”, „+ 3 dni”). Każdy automat pokazuje cenę i liczbę wolnych skrytek wybranego rozmiaru.
-- Rezerwacja wolnej skrytki wybranego rozmiaru w wybranym oknie.
-- Symulowana płatność najwyżej 15 minut po rezerwacji. Po płatności klient widzi numer skrytki i PIN.
-- „Moje rezerwacje” z zakładkami „Aktywne”, „Do odbioru” i „Zakończone” oraz szczegóły rezerwacji z aktualnym PIN-em.
+- Logowanie przez Keycloak (OpenID Connect z PKCE). Konta demonstracyjne to `anna` i `jan`.
+- **Przechowaj**: wybór automatu z listy albo na mapie, z sortowaniem według odległości od wskazanego punktu, rozmiar skrytki (S, M, L) i czas (3, 6, 12 lub 24 godziny albo własny termin). Cena liczona za rozpoczętą dobę z bieżącej taryfy.
+- Godziny otwarcia: część automatów działa w godzinach 09:00–22:00. Termin, którego początek albo koniec wypada poza godzinami, aplikacja odrzuca, a interfejs ostrzega przed wysłaniem.
+- Symulowana płatność: zapisana karta, BLIK albo inna karta; BLIK `000 000` daje odmowę banku. Po płatności klient dostaje kod dostępu i kod QR.
+- **Moje**: aktywne i zakończone skrytki oraz paczki klienta. Szczegóły pokazują kod, pozostały czas i płatności.
+- Zdalne otwarcie skrytki: włożenie bagażu, „Tylko coś wyjmuję” (skrytka się otwiera, a przechowanie trwa dalej) i odbiór bagażu. Każde otwarcie trafia do dziennika otwarć `cell_opening_`.
+- Przedłużenie opłaconego przechowania o 1–3 pełne doby, najwyżej do 14 dni łącznie, z płatnością i kontrolą nakładania się rezerwacji.
 - Anulowanie opłaconej rezerwacji z pełnym zwrotem, dopóki bagaż nie trafi do skrytki.
-- „Otwórz skrytkę”: zdalne otwarcie skrytki, aby zostawić bagaż, odebrać bagaż albo odebrać przesyłkę. Każde otwarcie trafia do dziennika otwarć `cell_opening_`.
-- „Symuluj przesyłkę”: przycisk deweloperski, który tworzy przesyłkę do zalogowanego klienta. Odbiorcą jest klient, którego numer telefonu jest numerem odbiorcy przesyłki. Przesyłka pojawia się w zakładce „Do odbioru”.
-- „Historia zamówienia”: lista zdarzeń zamówienia, jego rezerwacji i płatności z `audit_event_`.
+- **Wyślij**: paczka z automatu nadania do automatu odbioru dla odbiorcy wskazanego imieniem, nazwiskiem i numerem telefonu. W profilu deweloperskim przycisk symuluje kuriera.
+- **Do odbioru**: paczki do klienta, którego numer telefonu jest numerem odbiorcy, z kodem odbioru i zdalnym otwarciem skrytki.
 - Automatyczne wygaśnięcie nieopłaconego zamówienia po terminie płatności.
 
 ## Wymagania niefunkcjonalne
 
-### Aplikacja testowa (harness)
+### Aplikacja testowa
 
 - Powtarzalność: ten sam profil daje te same dane i te same parametry scenariuszy. Każdy scenariusz bierze „teraz” z parametru T0, a nie z zegara.
 - Jednakowe warunki: w czasie pomiaru działa tylko jedna baza. Każda baza ma te same limity kontenera (6 CPU, 8 GB pamięci), a obrazy mają ustalony digest.
-- Limit czasu: przebieg trwa najwyżej 600 s. Po przekroczeniu harness przerywa polecenie w bazie i zapisuje status `timeout`.
+- Limit czasu: przebieg trwa najwyżej 600 s. Po przekroczeniu aplikacja testowa przerywa polecenie w bazie i zapisuje status `timeout`.
 - Wznawianie: wynik każdego przebiegu trafia od razu do `results/runs.jsonl`. Przerwany pomiar po ponownym uruchomieniu mierzy tylko brakujące przebiegi.
 - Przenośność: host potrzebuje tylko Dockera i make. Generator, bazy, pomiary i budowanie dokumentów działają w kontenerach.
 
-### Aplikacja Bagażomat
+### Aplikacja Kwit
 
-- Interfejs tylko po polsku: ceny w złotych, daty i godziny w strefie Europe/Warsaw.
-- Układ dla telefonu i komputera. Od szerokości 960 px lista i mapa są obok siebie, a na węższym ekranie przełącznik „Lista / Mapa” pokazuje jeden z widoków.
-- Bezpieczeństwo: backend przyjmuje tylko token Keycloak, którego użytkownik jest klientem w `customer_`. Klient widzi tylko swoje zamówienia i przesyłki do siebie. Baza nie przechowuje PIN-u, tylko jego skrót HMAC-SHA256 z tajnym kluczem. Komunikat błędu nie zawiera tekstu SQL.
+- Interfejs tylko po polsku: ceny w złotych, daty i godziny w strefie Europe/Warsaw. Motyw jasny albo ciemny według ustawień systemu.
+- Układ dla telefonu i komputera: na komputerze sekcje są w górnym pasku, a na telefonie w dolnym.
+- Bezpieczeństwo: backend przyjmuje tylko token Keycloak, którego użytkownik jest klientem w `customer_`. Klient widzi tylko swoje zamówienia i paczki do siebie, a nadawca nie dostaje kodu odbiorcy. Baza nie przechowuje kodu, tylko jego skrót HMAC-SHA256 z tajnym kluczem. Komunikat błędu nie zawiera tekstu SQL.
 - Spójność: reguły rezerwacji pilnuje PostgreSQL (rozdz. M2). Po naruszeniu wykluczenia operacja zaczyna się od nowa w nowej transakcji, najwyżej trzy razy. Zdarzenie `audit_event_` powstaje w tej samej transakcji co zmiana.
-- Schemat bazy tworzy Flyway z pliku `docs/design/schema.sql`, a Hibernate tylko sprawdza mapowanie encji (`ddl-auto: validate`).
+- Niezależność od SZBD: serwisy znają tylko porty dziedziny (`LockerDirectory`, `OrderStore`, `ReservationStore`, `PaymentLedger`, `AccessCodeStore`, `DoorJournal`, `ShipmentStore`, `CustomerDirectory`, `AuditLog`, `StoreErrors`). Jedynym adapterem jest pakiet `postgres` z encjami JPA i repozytoriami `Pg*Repository`, a test `PortBoundaryTests` pilnuje, żeby poza nim nie było importów JPA, Hibernate, Spring Data, JDBC ani `java.sql`.
+- Schemat bazy tworzy Flyway z migracji zgodnych z `docs/design/schema.sql`, a Hibernate tylko sprawdza mapowanie encji (`ddl-auto: validate`).
 
 ## Technologie i narzędzia
 
-Aplikacja testowa działa w Pythonie 3.13, a zależności instaluje uv 0.13.8. Testowane SZBD to PostgreSQL 17 z PostGIS 3.6.4, MySQL 8.4, MongoDB 8.0 i Neo4j 5.26 Community. Backend Bagażomatu korzysta z Javy 21, Spring Boot 4.1.3, Maven 3.10.1, Spring Data JPA z Hibernate i Flyway. Frontend korzysta z Node.js 22, Vite, React, TypeScript, React Router, TanStack Query i MapLibre GL z mapą OpenFreeMap. Logowanie obsługuje Keycloak 26.4. Sprawozdanie buduje Pandoc 3.1.11 z LibreOffice 25.2, a prezentację python-pptx.
+Aplikacja testowa działa w Pythonie 3.13, a zależności instaluje uv 0.13.8. Testowane SZBD to PostgreSQL 17 z PostGIS 3.6.4, MySQL 8.4, MongoDB 8.0 i Neo4j 5.26 Community. Backend Kwitu korzysta z Javy 21, Spring Boot 4.1.3, Maven 3.10.1, Spring Data JPA z Hibernate i Flyway. Frontend to moduły ES i TypeScript budowane przez Vite 8 na Node.js 22, bez frameworka interfejsu: logowanie `oidc-client-ts`, mapa MapLibre GL z kafelkami OpenFreeMap, kod QR `qrcode-generator` i font Hanken Grotesk. Logowanie obsługuje Keycloak 26.4. Sprawozdanie buduje Pandoc 3.1.11 z LibreOffice 25.2, a prezentację python-pptx.
 
 @Tab:biblioteki zestawia wszystkie bezpośrednie zależności z plików `pyproject.toml`, `app/backend/pom.xml`, `app/frontend/package.json` i `e2e/package.json`. Wersje Pythona pochodzą z `uv.lock`, a wersje npm z `package-lock.json`. Maven nie ma pliku blokady: wersje zależności bez numeru w `pom.xml` ustala Spring Boot 4.1.3 (`spring-boot-starter-parent`), a tabela podaje wersje rozwiązane przez Maven.
 
@@ -81,17 +83,11 @@ Aplikacja testowa działa w Pythonie 3.13, a zależności instaluje uv 0.13.8. T
 | `pom.xml` (test) | spring-boot-testcontainers | 4.1.3 | Baza w kontenerze w testach |
 | `pom.xml` (test) | testcontainers-junit-jupiter | 2.0.5 | Testcontainers z JUnit |
 | `pom.xml` (test) | testcontainers-postgresql | 2.0.5 | Kontener PostgreSQL w testach |
-| `package.json` | @tanstack/react-query | 5.107.1 | Zapytania do API i pamięć podręczna |
+| `package.json` | @fontsource-variable/hanken-grotesk | 5.3.0 | Font interfejsu |
 | `package.json` | maplibre-gl | 6.16.0 | Mapa automatów |
 | `package.json` | oidc-client-ts | 3.5.0 | Klient OpenID Connect |
-| `package.json` | react | 19.3.1 | Interfejs |
-| `package.json` | react-dom | 19.3.1 | Interfejs w przeglądarce |
-| `package.json` | react-oidc-context | 3.3.1 | Logowanie w React |
-| `package.json` | react-router | 8.5.1 | Trasy |
+| `package.json` | qrcode-generator | 2.0.4 | Kod QR kodu dostępu |
 | `package.json` (dev) | @types/node | 22.20.5 | Typy Node.js |
-| `package.json` (dev) | @types/react | 19.3.0 | Typy React |
-| `package.json` (dev) | @types/react-dom | 19.3.0 | Typy React DOM |
-| `package.json` (dev) | @vitejs/plugin-react | 6.3.0 | React w Vite |
 | `package.json` (dev) | typescript | 6.0.3 | Kompilator TypeScript |
 | `package.json` (dev) | vite | 8.3.8 | Serwer deweloperski i budowanie |
 | `e2e/package.json` (dev) | @playwright/test | 1.65.1 | Testy end-to-end i zrzuty ekranów |
@@ -104,11 +100,11 @@ Wszystkie usługi działają w Dockerze na hoście ARM64. Dwa pliki Compose dzie
 
 `compose.bench.yaml` ma usługi `pg`, `mysql`, `mongo` i `neo4j`. Każda baza ma własny profil Compose, własny wolumin danych, konfigurację z `docker/conf/` i limit 6 CPU oraz 8 GB pamięci. Obrazy MySQL, MongoDB i Neo4j mają ustalony digest. PostgreSQL ma własny obraz `docker/postgres-postgis/`: `postgres:17` z ustalonym digestem i pakietem PostGIS w ustalonej wersji. MongoDB działa jako jednowęzłowy zbiór replik, bo transakcje go wymagają. Usługa `runner` uruchamia aplikację testową. Widzi gniazdo Dockera, więc sama zatrzymuje, uruchamia i odtwarza bazy. Migawkę BASE lub IDX zapisuje kopia zatrzymanego woluminu (`cp -a --reflink=auto`) w kontenerze pomocniczym. Usługa `report` ma Pandoc i LibreOffice i buduje wykresy, sprawozdanie i prezentację.
 
-`compose.app.yaml` uruchamia Bagażomat poleceniem `make app-up`: `postgres` (ten sam obraz z PostGIS), `keycloak` (import realmu `bagazomat`, własny wolumin), `backend` (Spring Boot) i `frontend` (Vite). Każda usługa ma healthcheck, a `depends_on` uruchamia backend dopiero po bazie i Keycloak, a frontend po backendzie. Porty są dostępne tylko na `localhost`: aplikacja na 5173, API na 8080, Keycloak na 8081.
+`compose.app.yaml` uruchamia Kwit poleceniem `make app-up`: `postgres` (ten sam obraz z PostGIS), `keycloak` (import realmu `bagazomat`, własny wolumin), `backend` (Spring Boot) i `frontend` (Vite). Każda usługa ma healthcheck, a `depends_on` uruchamia backend dopiero po bazie i Keycloak, a frontend po backendzie. Porty są dostępne tylko na `localhost`: aplikacja na 5173, API na 8080, Keycloak na 8081.
 
 ## Opis działania
 
-### Aplikacja testowa (harness)
+### Aplikacja testowa
 
 Każdy krok to jedno polecenie `make`, które uruchamia moduł Pythona w kontenerze `runner` albo `report`:
 
@@ -122,6 +118,6 @@ Każdy krok to jedno polecenie `make`, które uruchamia moduł Pythona w kontene
 
 Scenariusz to moduł Pythona z jednym zapytaniem na bazę i wspólnym selektorem parametrów. Selektor wybiera parametry z plików Parquet, więc wszystkie bazy dostają te same parametry. Rozdział M9 opisuje uruchomienie całego procesu jednym poleceniem.
 
-### Aplikacja Bagażomat
+### Aplikacja Kwit
 
-Zrzuty ekranu i opis przebiegu pracy klienta w aplikacji zawiera rozdz. 4 sprawozdania.
+Kwit ma cztery sekcje: Przechowaj, Wyślij, Do odbioru i Moje, z trasami w hashu adresu (`#/rezerwacja`, `#/wysylka`, `#/odbior`, `#/moje`). Testy end-to-end Playwright przechodzą przechowanie (płatność, kod, otwarcie, „Tylko coś wyjmuję”, przedłużenie, odbiór), odmowę BLIK, ostrzeżenie o godzinach otwarcia i wysyłkę aż do odbioru przez drugie konto. Zrzuty ekranu zawiera rozdz. 4 sprawozdania.

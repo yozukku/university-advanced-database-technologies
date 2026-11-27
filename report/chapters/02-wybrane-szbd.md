@@ -30,7 +30,7 @@
 | Integracje | libpq, FDW, dekodowanie logiczne[^pg-fdw] | sterowniki Connector, X DevAPI[^my-conn] | sterowniki, strumienie zmian, Kafka[^mg-cs] | Bolt, HTTP, Kafka, Spark[^neo-kafka] |
 | Skalowalność | zapytania równoległe, partycje, repliki do odczytu[^pg-parallel] | partycje, repliki, Group Replication[^my-gr] | wbudowany sharding, repliki do odczytu | jeden serwer, tylko w pionie[^neo-cluster] |
 | Obszary biznesowe | systemy transakcyjne, rezerwacje, GIS[^pg-about] | serwisy WWW, SaaS, LAMP[^my-why] | katalogi, treści, IoT, aplikacje mobilne[^mg-usecases] | oszustwa, rekomendacje, sieci, grafy wiedzy[^neo-usecases] |
-| Rola w projekcie | pomiary i aplikacja Bagażomat | pomiary | pomiary | pomiary bez scenariuszy JSON |
+| Rola w projekcie | pomiary i aplikacja Kwit | pomiary | pomiary | pomiary bez scenariuszy JSON |
 
 : Awaryjność, bezpieczeństwo, migracje, integracje, skalowalność i obszary biznesowe czterech SZBD {#tab:teoria}
 

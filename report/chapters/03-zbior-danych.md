@@ -2,7 +2,7 @@
 
 ## Schemat relacyjny
 
-Schemat ma 13 tabel: 12 tabel sieci automatów i tabelę `audit_event_` z historią zdarzeń w JSON (@fig:erd-przeglad). Reguł biznesowych pilnuje baza: klucze główne i obce, CHECK, UNIQUE, częściowe indeksy unikalne i pięć ograniczeń EXCLUDE, np. zakaz nakładania się rezerwacji jednej skrytki. Położenie automatu to punkt PostGIS (WGS 84), kwoty mają typ `numeric`, a czas `timestamptz`.
+Schemat ma 13 tabel: 12 tabel sieci automatów i tabelę `audit_event_` z historią zdarzeń w JSON (@fig:erd-przeglad). Reguł biznesowych pilnuje baza: klucze główne i obce, CHECK, UNIQUE, częściowe indeksy unikalne i pięć ograniczeń EXCLUDE, np. zakaz nakładania się rezerwacji jednej skrytki. Kod dostępu może otwierać skrytkę wiele razy, ale ma najwyżej jedno oczekujące polecenie otwarcia: pilnuje tego częściowy indeks unikalny `cell_opening_code_pending__uq` w PostgreSQL i funkcyjny indeks unikalny w MySQL, więc liczba indeksów BASE się nie zmienia. Położenie automatu to punkt PostGIS (WGS 84), kwoty mają typ `numeric`, a czas `timestamptz`.
 
 ![Diagram ER: 13 tabel z kluczami głównymi i obcymi (pełne kolumny: rozdz. M2)](report/assets/erd/przeglad.png){#fig:erd-przeglad}
 

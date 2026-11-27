@@ -132,23 +132,17 @@ slides:
       - "Neo4j: średnio najwolniejszy, bez scenariuszy JSON"
       - "H1 obalona: 7 z 49 komórek bez potwierdzenia, głównie C3 i C4"
       - "Rekomendacja dla Bagażomatu: PostgreSQL (EXCLUDE, PostGIS, jsonb)"
-  - title: "Bagażomat: punkty z wolną skrytką"
+  - title: "Kwit: Przechowaj — automat, skrytka i czas"
     images:
-      - report/assets/app/punkty.png
-    crop: [0.1, 0.089, 0.306, 0.222]
-  - title: "Bagażomat: rezerwacja opłacona, kod PIN"
+      - report/assets/app/przechowaj.png
+  - title: "Kwit: Moje i Do odbioru — kod, QR, otwarcie"
     images:
-      - report/assets/app/platnosc.png
-    crop: [0.1, 0.089, 0.566, 0.439]
-  - title: "Bagażomat: przesyłka do odbioru"
-    images:
-      - report/assets/app/przesylka.png
-    crop: [0.1, 0.089, 0.566, 0.361]
+      - report/assets/app/moje-odbior.png
   - title: Harmonogram
     bullets:
       - "Zjazdy 1–2: zespół, SZBD, temat, opcje na 5.0, H1, schemat i diagram ER"
       - "Zjazd 3: te same dane w czterech SZBD"
       - "Zjazd 4: 32 scenariusze, pilotaż na S, pierwsza wersja sprawozdania"
       - "Zjazd 5: pomiary S, M i L oraz weryfikacja H1"
-      - "Zjazd 6: pokaz Bagażomatu i robocza wersja sprawozdania"
+      - "Zjazd 6: pokaz aplikacji Kwit i robocza wersja sprawozdania"
       - "Zjazd 7: sprawozdanie i prezentacja"

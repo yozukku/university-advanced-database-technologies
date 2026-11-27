@@ -357,6 +357,6 @@ Według producenta Neo4j używają tysiące organizacji, od startupów po firmy 
 | Integracje | libpq, FDW, dekodowanie logiczne | sterowniki Connector, X DevAPI | 13 sterowników, strumienie zmian, Kafka | Bolt, 5 sterowników, HTTP, Kafka, Spark |
 | Skalowalność | zapytania równoległe, partycje, repliki do odczytu | partycje, repliki, Group Replication do 9 serwerów | wbudowany sharding, repliki do odczytu | jeden serwer, tylko w pionie |
 | JSON | jsonb z indeksami | JSON z indeksem funkcyjnym i wielowartościowym | natywne dokumenty | brak map we właściwościach |
-| Rola w projekcie | pomiary i aplikacja Bagażomat | pomiary | pomiary | pomiary bez scenariuszy JSON |
+| Rola w projekcie | pomiary i aplikacja Kwit | pomiary | pomiary | pomiary bez scenariuszy JSON |
 
 : Porównanie czterech SZBD. Źródło: opracowanie własne na podstawie źródeł podanych w tym rozdziale. {#tab:porownanie}

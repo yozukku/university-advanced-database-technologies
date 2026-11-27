@@ -13,7 +13,7 @@ from com.sun.star.lang import DisposedException
 from com.sun.star.style.BreakType import NONE as PAGE_NONE
 from com.sun.star.style.ParagraphAdjust import CENTER
 
-WHOLE_ROWS = 6
+WHOLE_ROWS = 10
 CHAPTER_GAP = 900
 GROUPS = ("PostgreSQL", "MySQL", "MongoDB", "Neo4j")
 HEAD_PARAGRAPH = ("CharWeight", "CharColor", "CharFontName", "ParaAdjust", "ParaStyleName")

@@ -4,9 +4,9 @@ Rozdział opisuje stanowisko pomiarowe, ustawienia czterech SZBD, sposób mierze
 
 ## Stanowisko pomiarowe
 
-Pomiary wykonujemy na jednym komputerze Apple z procesorem Apple Silicon (architektura arm64). Kontenery działają w maszynie wirtualnej Linuksa OrbStack. W danej chwili działa tylko jeden kontener SZBD z limitem 6 procesorów i 8 GiB pamięci, a obok niego kontener `runner` z limitem 4 procesorów. Oba kontenery łączy ta sama sieć Dockera. Runner odmawia pomiaru, gdy działa druga baza projektu. Na macOS Makefile uruchamia pomiar pod `caffeinate -ims`, więc komputer nie przechodzi w stan uśpienia. Przez cały pomiar istnieje plik blokady `results/.bench-lock`: w tym czasie na komputerze nie budujemy obrazów i nie uruchamiamy testów.
+Pomiary wykonujemy na jednym komputerze: {{ stand() }}. W danej chwili działa tylko jeden kontener SZBD z limitem {{ limit("cpus") }} procesorów i {{ limit("memory") }} GiB pamięci, a obok niego kontener `runner` z limitem 4 procesorów. Oba kontenery łączy ta sama sieć Dockera. Runner odmawia pomiaru, gdy działa druga baza projektu. Na macOS Makefile uruchamia pomiar pod `caffeinate -ims`, więc komputer nie przechodzi w stan uśpienia. Przez cały pomiar istnieje plik blokady `results/.bench-lock`: w tym czasie na komputerze nie budujemy obrazów i nie uruchamiamy testów.
 
-Obrazy SZBD są wskazane przez digest, a obraz PostgreSQL z PostGIS budujemy z `docker/postgres-postgis/Dockerfile`. Wersje serwerów runner odczytuje z działających baz. Kopie migawek danych powstają poleceniem `cp -a --reflink=auto`. Gdy system plików maszyny wirtualnej obsługuje reflink, kopia współdzieli bloki z oryginałem i trwa krótko.
+Obrazy SZBD są wskazane przez digest, a obraz PostgreSQL z PostGIS budujemy z `docker/postgres-postgis/Dockerfile`. Wersje serwerów runner odczytuje z działających baz. Kopie migawek danych powstają poleceniem `cp -a --reflink=auto`. Gdy system plików woluminów Dockera obsługuje reflink, kopia współdzieli bloki z oryginałem i trwa krótko, a bez reflinku jest pełną kopią. @Tab:env podaje, czy kopie były wykonane jako reflink.
 
 {{ dataset("env", "Stanowisko pomiarowe według results/env.json, kolumna na rozmiar zbioru danych") }}
 

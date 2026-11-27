@@ -14,7 +14,7 @@ Pomiary potwierdzają wybór PostgreSQL dokonany na podstawie funkcji aplikacji 
 
 ## Zagrożenia trafności
 
-- Jedno stanowisko i maszyna wirtualna: przenosimy proporcje między SZBD, a nie czasy bezwzględne. Neo4j startuje przed każdym przebiegiem zapisu na świeżej JVM, co zawyża jego czasy zapisu względem długo działającego serwera.
+- Jedno stanowisko: przenosimy proporcje między SZBD, a nie czasy bezwzględne. Neo4j startuje przed każdym przebiegiem zapisu na świeżej JVM, co zawyża jego czasy zapisu względem długo działającego serwera.
 - Trzy przebiegi bez testu statystycznego: przy ilorazach bliskich 1 kierunek zależy od rozrzutu.
 - Jeden klient: brak pomiaru współbieżności, która może zmienić kolejność w C3 i C4.
 - Dane syntetyczne: inne rozkłady zmienią selektywność, a z nią plany (np. R5 w PostgreSQL).
