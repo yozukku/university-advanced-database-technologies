@@ -1,0 +1,294 @@
+{
+  "config": "idx",
+  "engine": "mysql",
+  "kind": "read",
+  "plan": {
+    "query_block": {
+      "cost_info": {
+        "query_cost": "2.84"
+      },
+      "grouping_operation": {
+        "table": {
+          "access_type": "ALL",
+          "attached_condition": "(`reach`.`lockermat_id_` <> 1691)",
+          "cost_info": {
+            "data_read_per_join": "47",
+            "eval_cost": "0.20",
+            "prefix_cost": "2.84",
+            "read_cost": "2.64"
+          },
+          "filtered": "66.67",
+          "materialized_from_subquery": {
+            "cacheable": true,
+            "dependent": false,
+            "query_block": {
+              "union_result": {
+                "access_type": "ALL",
+                "query_specifications": [
+                  {
+                    "cacheable": true,
+                    "dependent": false,
+                    "query_block": {
+                      "message": "No tables used",
+                      "select_id": 2
+                    }
+                  },
+                  {
+                    "cacheable": true,
+                    "dependent": false,
+                    "query_block": {
+                      "cost_info": {
+                        "query_cost": "250.82"
+                      },
+                      "nested_loop": [
+                        {
+                          "table": {
+                            "access_type": "ALL",
+                            "attached_condition": "((`r`.`hops_` < 3) and (`r`.`lockermat_id_` is not null))",
+                            "cost_info": {
+                              "data_read_per_join": "24",
+                              "eval_cost": "0.10",
+                              "prefix_cost": "2.73",
+                              "read_cost": "2.62"
+                            },
+                            "filtered": "50.00",
+                            "rows_examined_per_scan": 2,
+                            "rows_produced_per_join": 1,
+                            "table_name": "r",
+                            "used_columns": [
+                              "lockermat_id_",
+                              "hops_"
+                            ]
+                          }
+                        },
+                        {
+                          "table": {
+                            "access_type": "ref",
+                            "cost_info": {
+                              "data_read_per_join": "6K",
+                              "eval_cost": "3.95",
+                              "prefix_cost": "7.76",
+                              "read_cost": "1.08"
+                            },
+                            "filtered": "100.00",
+                            "key": "lockermat_cell_number__uq",
+                            "key_length": "8",
+                            "possible_keys": [
+                              "PRIMARY",
+                              "lockermat_cell_number__uq",
+                              "lockermat_cell_id_size__uq"
+                            ],
+                            "ref": [
+                              "r.lockermat_id_"
+                            ],
+                            "rows_examined_per_scan": 39,
+                            "rows_produced_per_join": 39,
+                            "table_name": "oc",
+                            "used_columns": [
+                              "id_",
+                              "lockermat_id_"
+                            ],
+                            "used_key_parts": [
+                              "lockermat_id_"
+                            ],
+                            "using_index": true
+                          }
+                        },
+                        {
+                          "table": {
+                            "access_type": "ref",
+                            "attached_condition": "(`bagazomat`.`ol`.`leg_` = 'ORIGIN')",
+                            "cost_info": {
+                              "data_read_per_join": "14K",
+                              "eval_cost": "3.85",
+                              "prefix_cost": "214.61",
+                              "read_cost": "168.33"
+                            },
+                            "filtered": "10.00",
+                            "key": "reservation_lockermat_cell__fk",
+                            "key_length": "8",
+                            "possible_keys": [
+                              "reservation_order__fk",
+                              "reservation_lockermat_cell__fk",
+                              "reservation_order__idx",
+                              "reservation_cell_from__idx"
+                            ],
+                            "ref": [
+                              "bagazomat.oc.id_"
+                            ],
+                            "rows_examined_per_scan": 9,
+                            "rows_produced_per_join": 38,
+                            "table_name": "ol",
+                            "used_columns": [
+                              "order_id_",
+                              "cell_id_",
+                              "leg_"
+                            ],
+                            "used_key_parts": [
+                              "cell_id_"
+                            ]
+                          }
+                        },
+                        {
+                          "table": {
+                            "access_type": "ref",
+                            "attached_condition": "(`bagazomat`.`dl`.`leg_` = 'DESTINATION')",
+                            "cost_info": {
+                              "data_read_per_join": "1K",
+                              "eval_cost": "0.46",
+                              "prefix_cost": "239.16",
+                              "read_cost": "19.98"
+                            },
+                            "filtered": "10.00",
+                            "key": "reservation_order__idx",
+                            "key_length": "8",
+                            "possible_keys": [
+                              "reservation_order__fk",
+                              "reservation_lockermat_cell__fk",
+                              "reservation_order__idx",
+                              "reservation_cell_from__idx"
+                            ],
+                            "ref": [
+                              "bagazomat.ol.order_id_"
+                            ],
+                            "rows_examined_per_scan": 1,
+                            "rows_produced_per_join": 4,
+                            "table_name": "dl",
+                            "used_columns": [
+                              "order_id_",
+                              "cell_id_",
+                              "leg_"
+                            ],
+                            "used_key_parts": [
+                              "order_id_"
+                            ]
+                          }
+                        },
+                        {
+                          "table": {
+                            "access_type": "eq_ref",
+                            "cost_info": {
+                              "data_read_per_join": "804",
+                              "eval_cost": "0.46",
+                              "prefix_cost": "240.80",
+                              "read_cost": "1.19"
+                            },
+                            "filtered": "100.00",
+                            "key": "PRIMARY",
+                            "key_length": "8",
+                            "possible_keys": [
+                              "PRIMARY",
+                              "lockermat_cell_id_size__uq"
+                            ],
+                            "ref": [
+                              "bagazomat.dl.cell_id_"
+                            ],
+                            "rows_examined_per_scan": 1,
+                            "rows_produced_per_join": 4,
+                            "table_name": "dc",
+                            "used_columns": [
+                              "id_",
+                              "lockermat_id_"
+                            ],
+                            "used_key_parts": [
+                              "id_"
+                            ]
+                          }
+                        },
+                        {
+                          "table": {
+                            "access_type": "eq_ref",
+                            "cost_info": {
+                              "data_read_per_join": "1K",
+                              "eval_cost": "0.46",
+                              "prefix_cost": "245.82",
+                              "read_cost": "4.56"
+                            },
+                            "filtered": "100.00",
+                            "key": "shipment_order__uq",
+                            "key_length": "8",
+                            "possible_keys": [
+                              "shipment_order__uq",
+                              "shipment_order__fk"
+                            ],
+                            "ref": [
+                              "bagazomat.ol.order_id_"
+                            ],
+                            "rows_examined_per_scan": 1,
+                            "rows_produced_per_join": 4,
+                            "table_name": "s",
+                            "used_columns": [
+                              "order_id_"
+                            ],
+                            "used_key_parts": [
+                              "order_id_"
+                            ],
+                            "using_index": true
+                          }
+                        },
+                        {
+                          "table": {
+                            "access_type": "eq_ref",
+                            "attached_condition": "(`bagazomat`.`o`.`created_at_` >= TIMESTAMP'2026-08-03 00:00:00')",
+                            "cost_info": {
+                              "data_read_per_join": "475",
+                              "eval_cost": "0.15",
+                              "prefix_cost": "250.82",
+                              "read_cost": "4.54"
+                            },
+                            "filtered": "33.33",
+                            "key": "PRIMARY",
+                            "key_length": "8",
+                            "possible_keys": [
+                              "PRIMARY",
+                              "order_id_type__uq",
+                              "order_id_type_size__uq"
+                            ],
+                            "ref": [
+                              "bagazomat.ol.order_id_"
+                            ],
+                            "rows_examined_per_scan": 1,
+                            "rows_produced_per_join": 1,
+                            "table_name": "o",
+                            "used_columns": [
+                              "id_",
+                              "created_at_"
+                            ],
+                            "used_key_parts": [
+                              "id_"
+                            ]
+                          }
+                        }
+                      ],
+                      "recursive": true,
+                      "select_id": 3
+                    }
+                  }
+                ],
+                "select_id": 6,
+                "table_name": "<union2,3>",
+                "using_temporary_table": true
+              }
+            },
+            "using_temporary_table": true
+          },
+          "rows_examined_per_scan": 3,
+          "rows_produced_per_join": 1,
+          "table_name": "reach",
+          "used_columns": [
+            "lockermat_id_",
+            "hops_"
+          ]
+        },
+        "using_filesort": false,
+        "using_temporary_table": true
+      },
+      "select_id": 1
+    }
+  },
+  "qhash": "b811509a9f4723999d04dae23e617bf19617ecb1b3acc1a7d0e1bcaf21f5b1f0",
+  "scenario": "R8",
+  "size": "L",
+  "state_id": "5d11cdc591e4340aa984a7d975316c43d2c8e38f4e39154106ee1fafe6a48ab6",
+  "text": "-> Table scan on <temporary>  (actual time=224..224 rows=58 loops=1)\n    -> Aggregate using temporary table  (actual time=224..224 rows=58 loops=1)\n        -> Filter: (reach.lockermat_id_ <> 1691)  (cost=127..2.84 rows=2) (actual time=224..224 rows=58 loops=1)\n            -> Table scan on reach  (cost=252..254 rows=2.52) (actual time=224..224 rows=59 loops=1)\n                -> Materialize recursive CTE reach with deduplication  (cost=251..251 rows=2.52) (actual time=224..224 rows=59 loops=1)\n                    -> Rows fetched before execution  (cost=0..0 rows=1) (actual time=80e-6..130e-6 rows=1 loops=1)\n                    -> Repeat until convergence\n                        -> Nested loop inner join  (cost=251 rows=1.52) (actual time=1.03..112 rows=256 loops=2)\n                            -> Nested loop inner join  (cost=246 rows=4.57) (actual time=0.495..75.3 rows=402 loops=2)\n                                -> Nested loop inner join  (cost=241 rows=4.57) (actual time=0.399..63.6 rows=402 loops=2)\n                                    -> Nested loop inner join  (cost=239 rows=4.57) (actual time=0.395..62.9 rows=402 loops=2)\n                                        -> Nested loop inner join  (cost=215 rows=38.5) (actual time=0.343..48.7 rows=402 loops=2)\n                                            -> Nested loop inner join  (cost=7.76 rows=39.5) (actual time=0.116..0.741 rows=280 loops=2)\n                                                -> Filter: ((r.hops_ < 3) and (r.lockermat_id_ is not null))  (cost=2.73 rows=1) (actual time=0.00151..0.00984 rows=7 loops=2)\n                                                    -> Scan new records on r  (cost=2.73 rows=2) (actual time=772e-6..0.00359 rows=29.5 loops=2)\n                                                -> Covering index lookup on oc using lockermat_cell_number__uq (lockermat_id_=r.lockermat_id_)  (cost=5.03 rows=39.5) (actual time=0.0938..0.101 rows=40 loops=14)\n                                            -> Filter: (ol.leg_ = 'ORIGIN')  (cost=4.26 rows=0.975) (actual time=0.162..0.171 rows=1.44 loops=560)\n                                                -> Index lookup on ol using reservation_lockermat_cell__fk (cell_id_=oc.id_)  (cost=4.26 rows=9.75) (actual time=0.16..0.17 rows=9.29 loops=560)\n                                        -> Filter: (dl.leg_ = 'DESTINATION')  (cost=0.519 rows=0.119) (actual time=0.0345..0.035 rows=1 loops=805)\n                                            -> Index lookup on dl using reservation_order__idx (order_id_=ol.order_id_)  (cost=0.519 rows=1.19) (actual time=0.0341..0.0346 rows=2 loops=805)\n                                    -> Single-row index lookup on dc using PRIMARY (id_=dl.cell_id_)  (cost=0.281 rows=1) (actual time=0.00152..0.00156 rows=1 loops=805)\n                                -> Single-row covering index lookup on s using shipment_order__uq (order_id_=ol.order_id_)  (cost=1.02 rows=1) (actual time=0.0288..0.0289 rows=1 loops=805)\n                            -> Filter: (o.created_at_ >= TIMESTAMP'2026-08-03 00:00:00')  (cost=1 rows=0.333) (actual time=0.0904..0.0904 rows=0.637 loops=805)\n                                -> Single-row index lookup on o using PRIMARY (id_=ol.order_id_)  (cost=1 rows=1) (actual time=0.0901..0.0901 rows=1 loops=805)\n"
+}

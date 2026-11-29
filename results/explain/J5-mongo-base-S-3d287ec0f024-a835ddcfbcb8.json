@@ -354,20 +354,20 @@
     "executionStats": {
       "executionSuccess": true,
       "nReturned": 771,
-      "executionTimeMillis": 40,
+      "executionTimeMillis": 59,
       "totalKeysExamined": 0,
       "totalDocsExamined": 146384,
       "executionStages": {
         "isCached": false,
         "stage": "SUBPLAN",
         "nReturned": 771,
-        "executionTimeMillisEstimate": 37,
+        "executionTimeMillisEstimate": 57,
         "works": 146385,
         "advanced": 771,
         "needTime": 145613,
         "needYield": 0,
-        "saveState": 2,
-        "restoreState": 2,
+        "saveState": 3,
+        "restoreState": 3,
         "isEOF": 1,
         "inputStage": {
           "stage": "COLLSCAN",
@@ -533,13 +533,13 @@
             ]
           },
           "nReturned": 771,
-          "executionTimeMillisEstimate": 37,
+          "executionTimeMillisEstimate": 57,
           "works": 146385,
           "advanced": 771,
           "needTime": 145613,
           "needYield": 0,
-          "saveState": 2,
-          "restoreState": 2,
+          "saveState": 3,
+          "restoreState": 3,
           "isEOF": 1,
           "direction": "forward",
           "docsExamined": 146384
@@ -713,7 +713,7 @@
       "$db": "bagazomat"
     },
     "serverInfo": {
-      "host": "3e937261ce17",
+      "host": "7db5d318b025",
       "port": 27017,
       "version": "8.0.38",
       "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
@@ -734,7 +734,7 @@
     "$clusterTime": {
       "clusterTime": {
         "$timestamp": {
-          "t": 1795295343,
+          "t": 1796441604,
           "i": 2
         }
       },
@@ -750,7 +750,7 @@
     },
     "operationTime": {
       "$timestamp": {
-        "t": 1795295343,
+        "t": 1796441604,
         "i": 2
       }
     }

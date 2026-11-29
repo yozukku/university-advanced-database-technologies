@@ -29,7 +29,7 @@
       "indexFilterSet": false,
       "queryHash": "5597353C",
       "planCacheShapeHash": "5597353C",
-      "planCacheKey": "292BB3C5",
+      "planCacheKey": "A6C71934",
       "optimizationTimeMillis": 0,
       "maxIndexedOrSolutionsReached": false,
       "maxIndexedAndSolutionsReached": false,
@@ -65,33 +65,33 @@
     "executionStats": {
       "executionSuccess": true,
       "nReturned": 24103,
-      "executionTimeMillis": 9,
+      "executionTimeMillis": 17,
       "totalKeysExamined": 24103,
       "totalDocsExamined": 24103,
       "executionStages": {
         "isCached": false,
         "stage": "FETCH",
         "nReturned": 24103,
-        "executionTimeMillisEstimate": 9,
+        "executionTimeMillisEstimate": 13,
         "works": 24104,
         "advanced": 24103,
         "needTime": 0,
         "needYield": 0,
-        "saveState": 0,
-        "restoreState": 0,
+        "saveState": 1,
+        "restoreState": 1,
         "isEOF": 1,
         "docsExamined": 24103,
         "alreadyHasObj": 0,
         "inputStage": {
           "stage": "IXSCAN",
           "nReturned": 24103,
-          "executionTimeMillisEstimate": 0,
+          "executionTimeMillisEstimate": 7,
           "works": 24104,
           "advanced": 24103,
           "needTime": 0,
           "needYield": 0,
-          "saveState": 0,
-          "restoreState": 0,
+          "saveState": 1,
+          "restoreState": 1,
           "isEOF": 1,
           "keyPattern": {
             "paymentDeadline": 1
@@ -132,7 +132,7 @@
       "$db": "bagazomat"
     },
     "serverInfo": {
-      "host": "3e937261ce17",
+      "host": "7db5d318b025",
       "port": 27017,
       "version": "8.0.38",
       "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
@@ -153,7 +153,7 @@
     "$clusterTime": {
       "clusterTime": {
         "$timestamp": {
-          "t": 1795301338,
+          "t": 1796437280,
           "i": 2
         }
       },
@@ -169,7 +169,7 @@
     },
     "operationTime": {
       "$timestamp": {
-        "t": 1795301338,
+        "t": 1796437280,
         "i": 2
       }
     }

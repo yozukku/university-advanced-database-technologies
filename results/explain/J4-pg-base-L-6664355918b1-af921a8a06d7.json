@@ -1,0 +1,213 @@
+{
+  "config": "base",
+  "engine": "pg",
+  "kind": "read",
+  "plan": [
+    {
+      "Execution Time": 117.669,
+      "JIT": {
+        "Functions": 27,
+        "Options": {
+          "Deforming": true,
+          "Expressions": true,
+          "Inlining": false,
+          "Optimization": false
+        },
+        "Timing": {
+          "Emission": 22.609,
+          "Generation": {
+            "Deform": 0.329,
+            "Total": 1.125
+          },
+          "Inlining": 0.0,
+          "Optimization": 0.638,
+          "Total": 24.372
+        }
+      },
+      "Plan": {
+        "Actual Loops": 1,
+        "Actual Rows": 1,
+        "Actual Startup Time": 112.172,
+        "Actual Total Time": 117.279,
+        "Async Capable": false,
+        "Group Key": [
+          "entity_"
+        ],
+        "Local Dirtied Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Written Blocks": 0,
+        "Node Type": "Aggregate",
+        "Parallel Aware": false,
+        "Partial Mode": "Finalize",
+        "Plan Rows": 3,
+        "Plan Width": 15,
+        "Plans": [
+          {
+            "Actual Loops": 1,
+            "Actual Rows": 2,
+            "Actual Startup Time": 112.163,
+            "Actual Total Time": 117.27,
+            "Async Capable": false,
+            "Local Dirtied Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Written Blocks": 0,
+            "Node Type": "Gather Merge",
+            "Parallel Aware": false,
+            "Parent Relationship": "Outer",
+            "Plan Rows": 6,
+            "Plan Width": 15,
+            "Plans": [
+              {
+                "Actual Loops": 3,
+                "Actual Rows": 1,
+                "Actual Startup Time": 98.897,
+                "Actual Total Time": 98.898,
+                "Async Capable": false,
+                "Group Key": [
+                  "entity_"
+                ],
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Node Type": "Aggregate",
+                "Parallel Aware": false,
+                "Parent Relationship": "Outer",
+                "Partial Mode": "Partial",
+                "Plan Rows": 3,
+                "Plan Width": 15,
+                "Plans": [
+                  {
+                    "Actual Loops": 3,
+                    "Actual Rows": 992,
+                    "Actual Startup Time": 98.795,
+                    "Actual Total Time": 98.828,
+                    "Async Capable": false,
+                    "Local Dirtied Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Node Type": "Sort",
+                    "Parallel Aware": false,
+                    "Parent Relationship": "Outer",
+                    "Plan Rows": 864,
+                    "Plan Width": 7,
+                    "Plans": [
+                      {
+                        "Actual Loops": 3,
+                        "Actual Rows": 992,
+                        "Actual Startup Time": 73.091,
+                        "Actual Total Time": 98.624,
+                        "Alias": "audit_event_",
+                        "Async Capable": false,
+                        "Filter": "((at_ >= '2025-11-01 00:00:00+00'::timestamp with time zone) AND (at_ < '2025-12-01 00:00:00+00'::timestamp with time zone) AND (changes_ @> jsonb_build_array(jsonb_build_object('f', 'status_', 'new', 'CANCELLED'::text))))",
+                        "Local Dirtied Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Node Type": "Seq Scan",
+                        "Parallel Aware": true,
+                        "Parent Relationship": "Outer",
+                        "Plan Rows": 864,
+                        "Plan Width": 7,
+                        "Relation Name": "audit_event_",
+                        "Rows Removed by Filter": 974911,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Hit Blocks": 204,
+                        "Shared Read Blocks": 89281,
+                        "Shared Written Blocks": 0,
+                        "Startup Cost": 0.0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0,
+                        "Total Cost": 116919.65,
+                        "Workers": []
+                      }
+                    ],
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Hit Blocks": 280,
+                    "Shared Read Blocks": 89281,
+                    "Shared Written Blocks": 0,
+                    "Sort Key": [
+                      "entity_"
+                    ],
+                    "Sort Method": "quicksort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 61,
+                    "Startup Cost": 116961.79,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Total Cost": 116963.95,
+                    "Workers": [
+                      {
+                        "Sort Method": "quicksort",
+                        "Sort Space Type": "Memory",
+                        "Sort Space Used": 60,
+                        "Worker Number": 0
+                      },
+                      {
+                        "Sort Method": "quicksort",
+                        "Sort Space Type": "Memory",
+                        "Sort Space Used": 25,
+                        "Worker Number": 1
+                      }
+                    ]
+                  }
+                ],
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 280,
+                "Shared Read Blocks": 89281,
+                "Shared Written Blocks": 0,
+                "Startup Cost": 116961.79,
+                "Strategy": "Sorted",
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Total Cost": 116968.3,
+                "Workers": []
+              }
+            ],
+            "Shared Dirtied Blocks": 0,
+            "Shared Hit Blocks": 280,
+            "Shared Read Blocks": 89281,
+            "Shared Written Blocks": 0,
+            "Startup Cost": 117961.82,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Total Cost": 117969.02,
+            "Workers Launched": 2,
+            "Workers Planned": 2
+          }
+        ],
+        "Shared Dirtied Blocks": 0,
+        "Shared Hit Blocks": 280,
+        "Shared Read Blocks": 89281,
+        "Shared Written Blocks": 0,
+        "Startup Cost": 117961.82,
+        "Strategy": "Sorted",
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "Total Cost": 117969.08
+      },
+      "Planning": {
+        "Local Dirtied Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Written Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Hit Blocks": 5,
+        "Shared Read Blocks": 1,
+        "Shared Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      "Planning Time": 0.113,
+      "Triggers": []
+    }
+  ],
+  "qhash": "6664355918b18c0211343f71daea05b998e9642d1fa6dd687fcb8922b80d9822",
+  "scenario": "J4",
+  "size": "L",
+  "state_id": "af921a8a06d7d671d3092b8411265df4c5b3c016381fb744af8979897078611b",
+  "text": "Finalize GroupAggregate  (cost=117961.82..117969.08 rows=3 width=15) (actual time=106.669..111.671 rows=1 loops=1)\n  Group Key: entity_\n  Buffers: shared hit=376 read=89185\n  ->  Gather Merge  (cost=117961.82..117969.02 rows=6 width=15) (actual time=106.661..111.662 rows=2 loops=1)\n        Workers Planned: 2\n        Workers Launched: 2\n        Buffers: shared hit=376 read=89185\n        ->  Partial GroupAggregate  (cost=116961.79..116968.30 rows=3 width=15) (actual time=93.588..93.589 rows=1 loops=3)\n              Group Key: entity_\n              Buffers: shared hit=376 read=89185\n              ->  Sort  (cost=116961.79..116963.95 rows=864 width=7) (actual time=93.485..93.519 rows=992 loops=3)\n                    Sort Key: entity_\n                    Sort Method: quicksort  Memory: 61kB\n                    Buffers: shared hit=376 read=89185\n                    Worker 0:  Sort Method: quicksort  Memory: 25kB\n                    Worker 1:  Sort Method: quicksort  Memory: 60kB\n                    ->  Parallel Seq Scan on audit_event_  (cost=0.00..116919.65 rows=864 width=7) (actual time=68.242..93.315 rows=992 loops=3)\n                          Filter: ((at_ >= '2025-11-01 00:00:00+00'::timestamp with time zone) AND (at_ < '2025-12-01 00:00:00+00'::timestamp with time zone) AND (changes_ @> jsonb_build_array(jsonb_build_object('f', 'status_', 'new', 'CANCELLED'::text))))\n                          Rows Removed by Filter: 974911\n                          Buffers: shared hit=300 read=89185\nPlanning Time: 0.085 ms\nJIT:\n  Functions: 27\n  Options: Inlining false, Optimization false, Expressions true, Deforming true\n  Timing: Generation 1.099 ms (Deform 0.330 ms), Inlining 0.000 ms, Optimization 0.633 ms, Emission 10.556 ms, Total 12.289 ms\nExecution Time: 112.019 ms"
+}

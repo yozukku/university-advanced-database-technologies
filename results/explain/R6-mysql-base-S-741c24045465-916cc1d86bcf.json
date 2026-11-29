@@ -1,0 +1,119 @@
+{
+  "config": "base",
+  "engine": "mysql",
+  "kind": "read",
+  "plan": {
+    "query_block": {
+      "cost_info": {
+        "query_cost": "5824.83"
+      },
+      "grouping_operation": {
+        "nested_loop": [
+          {
+            "table": {
+              "access_type": "ALL",
+              "attached_condition": "((`bagazomat`.`p`.`status_` = 'COMPLETED') and (`bagazomat`.`p`.`created_at_` >= TIMESTAMP'2025-11-01 00:00:00') and (`bagazomat`.`p`.`created_at_` < TIMESTAMP'2025-12-01 00:00:00'))",
+              "cost_info": {
+                "data_read_per_join": "460K",
+                "eval_cost": "55.65",
+                "prefix_cost": "5362.60",
+                "read_cost": "5306.95"
+              },
+              "filtered": "1.11",
+              "possible_keys": [
+                "payment_order__idx"
+              ],
+              "rows_examined_per_scan": 50096,
+              "rows_produced_per_join": 556,
+              "table_name": "p",
+              "used_columns": [
+                "id_",
+                "order_id_",
+                "kind_",
+                "amount_",
+                "status_",
+                "created_at_"
+              ]
+            }
+          },
+          {
+            "table": {
+              "access_type": "ref",
+              "attached_condition": "(`bagazomat`.`r`.`leg_` in ('STORAGE','ORIGIN'))",
+              "cost_info": {
+                "data_read_per_join": "48K",
+                "eval_cost": "13.31",
+                "prefix_cost": "5778.26",
+                "read_cost": "349.13"
+              },
+              "filtered": "20.00",
+              "key": "reservation_order__idx",
+              "key_length": "8",
+              "possible_keys": [
+                "reservation_order__fk",
+                "reservation_lockermat_cell__fk",
+                "reservation_order__idx",
+                "reservation_cell_from__idx"
+              ],
+              "ref": [
+                "bagazomat.p.order_id_"
+              ],
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 133,
+              "table_name": "r",
+              "used_columns": [
+                "id_",
+                "order_id_",
+                "cell_id_",
+                "leg_"
+              ],
+              "used_key_parts": [
+                "order_id_"
+              ]
+            }
+          },
+          {
+            "table": {
+              "access_type": "eq_ref",
+              "cost_info": {
+                "data_read_per_join": "22K",
+                "eval_cost": "13.31",
+                "prefix_cost": "5824.84",
+                "read_cost": "33.27"
+              },
+              "filtered": "100.00",
+              "key": "PRIMARY",
+              "key_length": "8",
+              "possible_keys": [
+                "PRIMARY",
+                "lockermat_cell_number__uq",
+                "lockermat_cell_id_size__uq"
+              ],
+              "ref": [
+                "bagazomat.r.cell_id_"
+              ],
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 133,
+              "table_name": "c",
+              "used_columns": [
+                "id_",
+                "lockermat_id_"
+              ],
+              "used_key_parts": [
+                "id_"
+              ]
+            }
+          }
+        ],
+        "using_filesort": false,
+        "using_temporary_table": true
+      },
+      "select_id": 1
+    }
+  },
+  "qhash": "741c2404546574b7ff18db83b1083b537b647535dc137aa82464cac7727a5fd0",
+  "scenario": "R6",
+  "size": "S",
+  "state_id": "916cc1d86bcf8e8803640634f771b2f5ad8d6bff4599aaf1bbc18c59b3ae22ca",
+  "text": "-> Table scan on <temporary>  (actual time=28.8..28.8 rows=118 loops=1)\n    -> Aggregate using temporary table  (actual time=28.8..28.8 rows=118 loops=1)\n        -> Nested loop inner join  (cost=5825 rows=133) (actual time=8.08..28.5 rows=849 loops=1)\n            -> Nested loop inner join  (cost=5778 rows=133) (actual time=8.07..27.7 rows=849 loops=1)\n                -> Filter: ((p.status_ = 'COMPLETED') and (p.created_at_ >= TIMESTAMP'2025-11-01 00:00:00') and (p.created_at_ < TIMESTAMP'2025-12-01 00:00:00'))  (cost=5363 rows=557) (actual time=7.91..25.5 rows=849 loops=1)\n                    -> Table scan on p  (cost=5363 rows=50096) (actual time=0.505..22.1 rows=50787 loops=1)\n                -> Filter: (r.leg_ in ('STORAGE','ORIGIN'))  (cost=0.627 rows=0.239) (actual time=0.00204..0.00238 rows=1 loops=849)\n                    -> Index lookup on r using reservation_order__idx (order_id_=p.order_id_)  (cost=0.627 rows=1.2) (actual time=0.00191..0.00218 rows=1.23 loops=849)\n            -> Single-row index lookup on c using PRIMARY (id_=r.cell_id_)  (cost=0.251 rows=1) (actual time=794e-6..819e-6 rows=1 loops=849)\n"
+}
