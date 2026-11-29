@@ -11,7 +11,7 @@ Hipoteza jest jakościowa, więc reguła nie ma progu liczbowego. Werdykt dla SZ
 
 ## Wynik
 
-Odczyty potwierdzają hipotezę w {{ h1("H1-S") }} z {{ h1("H1-S", "total") }} komórek, aktualizacje w {{ h1("H1-U") }} z {{ h1("H1-U", "total") }}, a wstawienia w {{ h1("H1-I") }} z {{ h1("H1-I", "total") }} (@fig:h1-L). Ilorazy odczytów leżą wyraźnie poniżej 1, a ilorazy prawie wszystkich zapisów tuż przy 1.
+Odczyty potwierdzają hipotezę w {{ h1("H1-S") }} z {{ h1("H1-S", "total") }} komórek, aktualizacje w {{ h1("H1-U") }} z {{ h1("H1-U", "total") }}, a wstawienia w {{ h1("H1-I") }} z {{ h1("H1-I", "total") }} (@fig:h1-L). Ilorazy odczytów poza R5 w PostgreSQL leżą poniżej 1, a ilorazy wstawień C2–C6 między 0,9 a 1,1.
 
 {{ fig("h1-L", "Iloraz IDX / BASE komórek H1 przy rozmiarze L; poniżej 1 IDX działa szybciej, pusty znacznik: komórka nie potwierdza H1; skala logarytmiczna", "12cm") }}
 
@@ -24,4 +24,4 @@ Według reguły hipoteza jest {{ verdicts() }}. @Tab:failing-L zestawia komórki
 - **MongoDB**: w C4 trzy dodatkowe klucze indeksów w dokumencie zamówienia giną w koszcie transakcji z zapisem dziennika.
 - **Neo4j**: w C3 i C6 różnica średnich jest mniejsza od rozrzutu przebiegów, który zwiększa świeża JVM w każdym przebiegu zapisu.
 
-Wniosek merytoryczny: indeksy znacząco przyspieszają odczyty, które bez nich przeglądają całą tabelę (R4 i J2 ponad dziesięciokrotnie w każdym SZBD), i spowalniają zapisy, które zmieniają wiele kluczy indeksu, najmocniej J1 i U1 w MySQL (ilorazy {{ ratio("J1", "mysql") }} i {{ ratio("U1", "mysql") }}). W części takich komórek spowolnienie wynosi jednak tylko kilka procent (U1 w PostgreSQL, U5 w MongoDB). W krótkich transakcjach biznesowych (C3, C4) koszt dwóch lub trzech wpisów indeksu jest mniejszy od dokładności pomiaru. Analizę dla rozmiarów S i M zawiera rozdz. M10.
+Wniosek merytoryczny: indeksy znacząco przyspieszają odczyty, które bez nich przeglądają całą tabelę (R4 i J2 ponad dziesięciokrotnie w każdym SZBD), i spowalniają zapisy, które zmieniają wiele kluczy indeksu, najmocniej J1 i U1 w MySQL (ilorazy {{ ratio("J1", "mysql") }} i {{ ratio("U1", "mysql") }}). W części takich komórek spowolnienie nie przekracza jednak 10% (U1 w PostgreSQL, U5 w MongoDB). W krótkich transakcjach biznesowych (C3, C4) koszt dwóch lub trzech wpisów indeksu jest mniejszy od dokładności pomiaru. Analizę dla rozmiarów S i M zawiera rozdz. M10.

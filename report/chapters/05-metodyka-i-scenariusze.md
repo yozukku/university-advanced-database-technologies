@@ -33,7 +33,7 @@ BASE to schemat w zaprojektowanej postaci: klucze, ograniczenia i indeksy, któr
 | | Tworzenie (C) | Odczyt (R) | Aktualizacja (U) | Usuwanie (D) | JSON (J) |
 |---|---|---|---|---|---|
 | 1 | **C1** rejestracja 10 000 klientów | **R1** szczegóły zamówienia | **U1**† zamknięcie 5000 zamówień | **D1** 1000 wpisów dziennika otwarć | **J1**† dopisanie 10 000 zdarzeń (C) |
-| 2 | **C2**† 100 000 wpisów dziennika drzwi | **R2** „Moje rezerwacje”, strona 3 | **U2** użycie kodu nadania ×1000 | **D2** 1000 zamówień z zależnymi | **J2**† RODO art. 15: zdarzenia osoby (R) |
+| 2 | **C2**† 100 000 wpisów dziennika drzwi | **R2** lista „Moje”, strona 3 | **U2** użycie kodu nadania ×1000 | **D2** 1000 zamówień z zależnymi | **J2**† RODO art. 15: zdarzenia osoby (R) |
 | 3 | **C3**† rezerwacja skrytki ×1000 | **R3** 10 najbliższych automatów z wolną skrytką | **U3**† wygaszenie nieopłaconych zamówień | **D3** wpisy dziennika starsze niż 540 dni | **J3** istnienie kluczy JSON (R) |
 | 4 | **C4**† nadanie przesyłki ×1000 | **R4**† przesyłki do odbioru według telefonu | **U4** wycofanie 20 automatów | **D4** klienci bez zamówień | **J4**† element tablicy zmian (R) |
 | 5 | **C5** synchronizacja 10 000 klientów | **R5**† ranking automatów z 30 dni | **U5**† telefon odbiorcy 5000 przesyłek | **D5** stare anulowane zamówienia z zależnymi | **J5**† RODO art. 17: pseudonimizacja (U) |
