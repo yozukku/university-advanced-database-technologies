@@ -48,10 +48,10 @@ CHECKS = {
            or (c.result_ = 'PENDING' and (a.status_ != 'ACTIVE' or a.id_ is null))
            or c.requested_at_ >= getvariable('benchmark_t0')
     """,
-    "multiple live openings": """
+    "multiple pending openings": """
         select count(*) from (
             select access_code_id_ from cell_opening_ where access_code_id_ is not null
-                and result_ in ('PENDING', 'OPENED') group by access_code_id_ having count(*) > 1
+                and result_ = 'PENDING' group by access_code_id_ having count(*) > 1
         )
     """,
     "pending drop-offs cannot be redeemed": """

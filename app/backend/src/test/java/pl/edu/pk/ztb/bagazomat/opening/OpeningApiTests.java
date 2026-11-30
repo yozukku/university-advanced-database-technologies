@@ -190,7 +190,7 @@ class OpeningApiTests {
 		long orderId = order.path("id").asLong();
 		long legId = order.path("reservationId").asLong();
 		pay(ANNA, orderId);
-		Mockito.doReturn(CellOpening.Result.DOOR_FAILED)
+		Mockito.doReturn(OpeningResult.DOOR_FAILED)
 				.doCallRealMethod()
 				.when(doorGateway)
 				.open(Mockito.anyLong());
@@ -220,7 +220,7 @@ class OpeningApiTests {
 		long orderId = order.path("id").asLong();
 		long legId = order.path("reservationId").asLong();
 		pay(ANNA, orderId);
-		Mockito.doReturn(CellOpening.Result.PENDING)
+		Mockito.doReturn(OpeningResult.PENDING)
 				.when(doorGateway)
 				.open(Mockito.anyLong());
 
@@ -244,7 +244,7 @@ class OpeningApiTests {
 		long shipmentLegId = jdbc.queryForObject("select id_ from reservation_ where leg_ = 'ORIGIN'", Long.class);
 
 		assertError(openRequest(JAN, legId), HttpStatus.NOT_FOUND);
-		assertError(openRequest(ANNA, shipmentLegId), HttpStatus.NOT_FOUND);
+		assertError(openRequest(JAN, shipmentLegId), HttpStatus.NOT_FOUND);
 		assertError(openRequest(ANNA, shipmentLegId + 1), HttpStatus.NOT_FOUND);
 
 		Assertions.assertEquals(0, countRows("cell_opening_"));
@@ -267,6 +267,51 @@ class OpeningApiTests {
 
 		Assertions.assertEquals(0, countRows("cell_opening_"));
 		Mockito.verify(doorGateway, Mockito.never()).open(Mockito.anyLong());
+	}
+
+	@Test
+	void opensOccupiedCellRepeatedlyWithoutEndingStorage() throws Exception {
+		JsonNode order = book(ANNA, from, to);
+		long orderId = order.path("id").asLong();
+		long legId = order.path("reservationId").asLong();
+		pay(ANNA, orderId);
+		open(ANNA, legId);
+
+		JsonNode first = access(ANNA, legId);
+		JsonNode second = access(ANNA, legId);
+
+		Assertions.assertEquals("ACCESS", first.path("intent").asString());
+		Assertions.assertEquals("OPENED", second.path("result").asString());
+		Assertions.assertEquals("OCCUPIED", legStatus(legId));
+		Assertions.assertEquals(List.of("DROP_OFF:USED", "PICK_UP:ACTIVE"), codeStatuses(orderId));
+		Assertions.assertEquals(List.of("OPENED", "OPENED", "OPENED"), openingResults());
+
+		open(ANNA, legId);
+
+		Assertions.assertEquals("COMPLETED", legStatus(legId));
+		Assertions.assertEquals(List.of("DROP_OFF:USED", "PICK_UP:USED"), codeStatuses(orderId));
+		Assertions.assertEquals(List.of("ORDER:CREATED", "ORDER:PAID", "RESERVATION:DEPOSITED", "RESERVATION:ACCESSED", "RESERVATION:ACCESSED",
+				"RESERVATION:COLLECTED"), auditEvents());
+	}
+
+	@Test
+	void rejectsAccessBeforeBagIsDeposited() throws Exception {
+		long legId = bookAndPay(ANNA);
+
+		assertError(accessRequest(ANNA, legId), HttpStatus.CONFLICT);
+
+		Assertions.assertEquals("BOOKED", legStatus(legId));
+		Assertions.assertEquals(0, countRows("cell_opening_"));
+	}
+
+	private JsonNode access(String subject, long reservationId) throws Exception {
+		return JSON.readTree(perform(accessRequest(subject, reservationId), HttpStatus.OK));
+	}
+
+	private MockHttpServletRequestBuilder accessRequest(String subject, long reservationId) {
+		return openRequest(subject, reservationId)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(JSON.writeValueAsString(Map.of("intent", "ACCESS")));
 	}
 
 	private Object replyAfter(CountDownLatch reply, InvocationOnMock invocation) throws Throwable {

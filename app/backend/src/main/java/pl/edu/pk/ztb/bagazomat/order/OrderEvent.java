@@ -1,7 +1,7 @@
 package pl.edu.pk.ztb.bagazomat.order;
 
 import pl.edu.pk.ztb.bagazomat.audit.AuditActor;
-import pl.edu.pk.ztb.bagazomat.audit.AuditEvent;
+import pl.edu.pk.ztb.bagazomat.audit.AuditEntity;
 
 import java.time.Instant;
 
@@ -12,7 +12,7 @@ public interface OrderEvent {
 
 	Instant getAt();
 
-	AuditEvent.EntityType getEntity();
+	AuditEntity getEntity();
 
 	String getAction();
 

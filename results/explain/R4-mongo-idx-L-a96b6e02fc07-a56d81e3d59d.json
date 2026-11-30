@@ -104,14 +104,14 @@
           "executionStats": {
             "executionSuccess": true,
             "nReturned": 1,
-            "executionTimeMillis": 6,
+            "executionTimeMillis": 2,
             "totalKeysExamined": 4,
             "totalDocsExamined": 4,
             "executionStages": {
               "isCached": false,
               "stage": "PROJECTION_SIMPLE",
               "nReturned": 1,
-              "executionTimeMillisEstimate": 0,
+              "executionTimeMillisEstimate": 1,
               "works": 5,
               "advanced": 1,
               "needTime": 3,
@@ -144,7 +144,7 @@
                   }
                 },
                 "nReturned": 1,
-                "executionTimeMillisEstimate": 0,
+                "executionTimeMillisEstimate": 1,
                 "works": 5,
                 "advanced": 1,
                 "needTime": 3,
@@ -157,7 +157,7 @@
                 "inputStage": {
                   "stage": "IXSCAN",
                   "nReturned": 4,
-                  "executionTimeMillisEstimate": 0,
+                  "executionTimeMillisEstimate": 1,
                   "works": 5,
                   "advanced": 4,
                   "needTime": 0,
@@ -193,14 +193,14 @@
           }
         },
         "nReturned": 1,
-        "executionTimeMillisEstimate": 0
+        "executionTimeMillisEstimate": 1
       },
       {
         "$unwind": {
           "path": "$reservations"
         },
         "nReturned": 2,
-        "executionTimeMillisEstimate": 0
+        "executionTimeMillisEstimate": 1
       },
       {
         "$match": {
@@ -218,7 +218,7 @@
           ]
         },
         "nReturned": 1,
-        "executionTimeMillisEstimate": 0
+        "executionTimeMillisEstimate": 1
       },
       {
         "$lookup": {
@@ -261,7 +261,7 @@
           "_id_"
         ],
         "nReturned": 1,
-        "executionTimeMillisEstimate": 6
+        "executionTimeMillisEstimate": 2
       },
       {
         "$project": {
@@ -275,12 +275,12 @@
           "number": "$locker.cell.number"
         },
         "nReturned": 1,
-        "executionTimeMillisEstimate": 6
+        "executionTimeMillisEstimate": 2
       }
     ],
     "queryShapeHash": "6895DE987547846AD7492116842F5D0E2CB824ECC54C7D5A7815243D83D14DF4",
     "serverInfo": {
-      "host": "3e937261ce17",
+      "host": "7db5d318b025",
       "port": 27017,
       "version": "8.0.38",
       "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
@@ -374,7 +374,7 @@
     "$clusterTime": {
       "clusterTime": {
         "$timestamp": {
-          "t": 1795301329,
+          "t": 1796437267,
           "i": 2
         }
       },
@@ -390,7 +390,7 @@
     },
     "operationTime": {
       "$timestamp": {
-        "t": 1795301329,
+        "t": 1796437267,
         "i": 2
       }
     }

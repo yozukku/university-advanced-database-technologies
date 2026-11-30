@@ -13,6 +13,10 @@ def project():
     return os.environ["COMPOSE_PROJECT_NAME"]
 
 
+def container_platform():
+    return os.environ.get("ZTB_PLATFORM", "linux/arm64")
+
+
 def services(client, **filters):
     labels = [f"com.docker.compose.project={project()}", "com.docker.compose.oneoff=False"]
     return client.containers.list(filters={"label": labels}, **filters)
@@ -54,7 +58,7 @@ def copy(client, source, target):
     client.volumes.get(source)
     client.volumes.create(target)
     client.containers.run(
-        HELPER, ["sh", "-euc", COPY], remove=True, network_mode="none", platform="linux/arm64",
+        HELPER, ["sh", "-euc", COPY], remove=True, network_mode="none", platform=container_platform(),
         mounts=[Mount("/source", source, read_only=True), Mount("/target", target)],
     )
 

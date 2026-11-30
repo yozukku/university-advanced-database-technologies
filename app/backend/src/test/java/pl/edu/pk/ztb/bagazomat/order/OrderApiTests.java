@@ -21,7 +21,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import pl.edu.pk.ztb.bagazomat.PostgresContainerConfiguration;
 import pl.edu.pk.ztb.bagazomat.TestRows;
 import pl.edu.pk.ztb.bagazomat.lockermat.CellSize;
-import pl.edu.pk.ztb.bagazomat.lockermat.LockermatCellRepository;
+import pl.edu.pk.ztb.bagazomat.lockermat.LockerDirectory;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -30,7 +30,9 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -75,7 +77,7 @@ class OrderApiTests {
 	private final Instant to = from.plus(Duration.ofHours(4));
 
 	@MockitoSpyBean
-	private LockermatCellRepository lockermatCellRepository;
+	private LockerDirectory lockerDirectory;
 
 	@Autowired
 	private MockMvc mockMvc;
@@ -104,10 +106,10 @@ class OrderApiTests {
 	@Test
 	void retriesForcedConflictWithNextCell() throws Exception {
 		long janOrder = book(JAN, CellSize.S, from, to).path("id").asLong();
-		Answer<?> realPicker = Mockito.mockingDetails(lockermatCellRepository).getMockCreationSettings().getDefaultAnswer();
+		Answer<?> realPicker = Mockito.mockingDetails(lockerDirectory).getMockCreationSettings().getDefaultAnswer();
 		Mockito.doReturn(Optional.of(cellId(1)))
 				.doAnswer(realPicker)
-				.when(lockermatCellRepository)
+				.when(lockerDirectory)
 				.findFreeCell(Mockito.anyLong(), Mockito.anyString(), Mockito.any(), Mockito.any());
 
 		JsonNode order = book(ANNA, CellSize.S, from, to);
@@ -116,21 +118,21 @@ class OrderApiTests {
 		Assertions.assertEquals(janOrder + 2, order.path("id").asLong());
 		Assertions.assertEquals(List.of(janOrder, janOrder + 2), jdbc.queryForList("select id_ from order_ order by id_", Long.class));
 		Assertions.assertEquals(List.of(janOrder, janOrder + 2), jdbc.queryForList("select entity_id_ from audit_event_ order by entity_id_", Long.class));
-		Mockito.verify(lockermatCellRepository, Mockito.times(3)).findFreeCell(Mockito.anyLong(), Mockito.anyString(), Mockito.any(), Mockito.any());
+		Mockito.verify(lockerDirectory, Mockito.times(3)).findFreeCell(Mockito.anyLong(), Mockito.anyString(), Mockito.any(), Mockito.any());
 	}
 
 	@Test
 	void givesUpAfterThreeConflicts() throws Exception {
 		book(JAN, CellSize.S, from, to);
 		Mockito.doReturn(Optional.of(cellId(1)))
-				.when(lockermatCellRepository)
+				.when(lockerDirectory)
 				.findFreeCell(Mockito.anyLong(), Mockito.anyString(), Mockito.any(), Mockito.any());
 
 		assertError(post(ANNA, CellSize.S, from, to), HttpStatus.CONFLICT, "CONFLICT");
 
 		Assertions.assertEquals(1, countRows("order_"));
 		Assertions.assertEquals(1, countRows("audit_event_"));
-		Mockito.verify(lockermatCellRepository, Mockito.times(4)).findFreeCell(Mockito.anyLong(), Mockito.anyString(), Mockito.any(), Mockito.any());
+		Mockito.verify(lockerDirectory, Mockito.times(4)).findFreeCell(Mockito.anyLong(), Mockito.anyString(), Mockito.any(), Mockito.any());
 	}
 
 	@Test
@@ -163,8 +165,9 @@ class OrderApiTests {
 
 		JsonNode order = book(ANNA, CellSize.S, from, end);
 
-		Assertions.assertEquals(Set.of("id", "number", "status", "size", "price", "paymentDeadline", "createdAt", "reservationId", "reservationStatus",
-				"from", "to", "lockermatName", "lockermatAddress", "cellNumber"), Set.copyOf(order.propertyNames()));
+		Assertions.assertEquals(Set.of("id", "number", "status", "size", "price", "paid", "paidAt", "paymentDeadline", "createdAt", "closedAt", "reservationId",
+				"reservationStatus", "from", "to", "depositedAt", "collectedAt", "lockermatId", "lockermatName", "lockermatAddress", "cellNumber"),
+				Set.copyOf(order.propertyNames()));
 		Assertions.assertEquals("BAG-%010d".formatted(order.path("id").asLong()), order.path("number").asString());
 		Assertions.assertEquals("AWAITING_PAYMENT", order.path("status").asString());
 		Assertions.assertEquals("BOOKED", order.path("reservationStatus").asString());
@@ -185,6 +188,19 @@ class OrderApiTests {
 		JsonNode order = book(ANNA, CellSize.S, start, end);
 
 		Assertions.assertEquals(end, instant(order, "paymentDeadline"));
+	}
+
+	@Test
+	void rejectsWindowOutsideOpeningHours() throws Exception {
+		long rynek = jdbc.queryForObject("select id_ from lockermat_ where code_ = 'KRK-RYNEK'", Long.class);
+		ZonedDateTime tomorrow = ZonedDateTime.now(ZoneId.of("Europe/Warsaw")).plusDays(1).truncatedTo(ChronoUnit.DAYS);
+
+		assertError(post(ANNA, Map.of("lockermatId", rynek, "size", "S", "from", tomorrow.withHour(3).toInstant().toString(), "to",
+				tomorrow.withHour(12).toInstant().toString())), HttpStatus.CONFLICT, "CONFLICT");
+		assertError(post(ANNA, Map.of("lockermatId", rynek, "size", "S", "from", tomorrow.withHour(10).toInstant().toString(), "to",
+				tomorrow.withHour(23).toInstant().toString())), HttpStatus.CONFLICT, "CONFLICT");
+
+		Assertions.assertEquals(0, countRows("order_"));
 	}
 
 	@Test

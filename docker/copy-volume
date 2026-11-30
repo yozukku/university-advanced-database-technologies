@@ -28,7 +28,7 @@ for volume in "$source_volume" "$target_volume"; do
     fi
 done
 
-docker run --rm --network none --platform linux/arm64 \
+docker run --rm --network none --platform "${ZTB_PLATFORM:-linux/arm64}" \
     --mount "type=volume,src=$source_volume,dst=/source,readonly" \
     --mount "type=volume,src=$target_volume,dst=/target" \
     debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc \

@@ -94,14 +94,14 @@
           "rows": 9235
         }
       },
-      "disk_bytes": 47480832,
+      "disk_bytes": 47665152,
       "distance_km": 251.601,
       "load_phases": {
-        "import": 14.3,
-        "index": 1.4,
-        "transform": 2.3
+        "import": 11.8,
+        "index": 2.1,
+        "transform": 2.6
       },
-      "load_seconds": 17.9,
+      "load_seconds": 16.5,
       "problem_count": 0,
       "problems": [],
       "tables": {
@@ -158,7 +158,7 @@
           "rows": 9
         }
       },
-      "verify_seconds": 5.7
+      "verify_seconds": 8.6
     },
     "mysql": {
       "derived": {
@@ -167,15 +167,15 @@
           "rows": 146384
         }
       },
-      "disk_bytes": 211058688,
+      "disk_bytes": 209977344,
       "distance_km": 251.322,
       "load_phases": {
-        "analyze": 0.0,
-        "data": 3.0,
-        "foreign keys": 1.3,
-        "indexes": 2.6
+        "analyze": 0.2,
+        "data": 9.1,
+        "foreign keys": 2.4,
+        "indexes": 7.8
       },
-      "load_seconds": 6.9,
+      "load_seconds": 19.4,
       "problem_count": 0,
       "problems": [],
       "tables": {
@@ -232,7 +232,7 @@
           "rows": 9
         }
       },
-      "verify_seconds": 6.8
+      "verify_seconds": 12.2
     },
     "neo4j": {
       "derived": {
@@ -241,14 +241,14 @@
           "rows": 9235
         }
       },
-      "disk_bytes": 222011392,
+      "disk_bytes": 222019584,
       "distance_km": 251.603,
       "load_phases": {
-        "base": 3.3,
-        "import": 29.8,
-        "transform": 0.4
+        "base": 3.2,
+        "import": 30.3,
+        "transform": 0.5
       },
-      "load_seconds": 33.5,
+      "load_seconds": 34.0,
       "problem_count": 0,
       "problems": [],
       "tables": {
@@ -305,18 +305,18 @@
           "rows": 9
         }
       },
-      "verify_seconds": 23.5
+      "verify_seconds": 26.7
     },
     "pg": {
       "derived": {},
-      "disk_bytes": 159807155,
+      "disk_bytes": 158430899,
       "distance_km": 251.505,
       "load_phases": {
-        "base": 3.9,
-        "copy": 2.1,
-        "vacuum": 0.7
+        "base": 4.3,
+        "copy": 2.6,
+        "vacuum": 0.8
       },
-      "load_seconds": 6.6,
+      "load_seconds": 7.7,
       "problem_count": 0,
       "problems": [],
       "tables": {
@@ -373,7 +373,7 @@
           "rows": 9
         }
       },
-      "verify_seconds": 3.8
+      "verify_seconds": 5.8
     }
   },
   "equal": true,
