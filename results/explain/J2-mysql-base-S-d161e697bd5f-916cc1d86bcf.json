@@ -1,0 +1,47 @@
+{
+  "config": "base",
+  "engine": "mysql",
+  "kind": "read",
+  "plan": {
+    "query_block": {
+      "cost_info": {
+        "query_cost": "162655.40"
+      },
+      "ordering_operation": {
+        "cost_info": {
+          "sort_cost": "145624.00"
+        },
+        "table": {
+          "access_type": "ALL",
+          "attached_condition": "(((cast(json_unquote(json_extract(`bagazomat`.`audit_event_`.`actor_`,'$.email')) as char(320) charset utf8mb4) collate utf8mb4_0900_bin) = 'kornelzlotek.5005103@example.test') or ((cast(json_unquote(json_extract(`bagazomat`.`audit_event_`.`actor_`,'$.phone')) as char(16) charset utf8mb4) collate utf8mb4_0900_bin) = '+48500005103'))",
+          "cost_info": {
+            "data_read_per_join": "39M",
+            "eval_cost": "14562.40",
+            "prefix_cost": "17031.40",
+            "read_cost": "2469.00"
+          },
+          "filtered": "100.00",
+          "rows_examined_per_scan": 145624,
+          "rows_produced_per_join": 145624,
+          "table_name": "audit_event_",
+          "used_columns": [
+            "id_",
+            "at_",
+            "entity_",
+            "entity_id_",
+            "action_",
+            "actor_",
+            "changes_"
+          ]
+        },
+        "using_filesort": true
+      },
+      "select_id": 1
+    }
+  },
+  "qhash": "d161e697bd5f1d021e53f2dd7b31a679f09d9d693d2a9eb5654f6c9334b0842d",
+  "scenario": "J2",
+  "size": "S",
+  "state_id": "916cc1d86bcf8e8803640634f771b2f5ad8d6bff4599aaf1bbc18c59b3ae22ca",
+  "text": "-> Sort: audit_event_.at_, audit_event_.id_  (cost=17031 rows=145624) (actual time=127..127 rows=10 loops=1)\n    -> Filter: (((cast(json_unquote(json_extract(audit_event_.actor_,'$.email')) as char(320) charset utf8mb4) collate utf8mb4_0900_bin) = 'kornelzlotek.5005103@example.test') or ((cast(json_unquote(json_extract(audit_event_.actor_,'$.phone')) as char(16) charset utf8mb4) collate utf8mb4_0900_bin) = '+48500005103'))  (cost=17031 rows=145624) (actual time=17.1..127 rows=10 loops=1)\n        -> Table scan on audit_event_  (cost=17031 rows=145624) (actual time=0.462..92.3 rows=146384 loops=1)\n"
+}

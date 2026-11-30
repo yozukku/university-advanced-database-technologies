@@ -1,0 +1,170 @@
+{
+  "config": "idx",
+  "engine": "mysql",
+  "kind": "read",
+  "plan": {
+    "query_block": {
+      "cost_info": {
+        "query_cost": "3.52"
+      },
+      "ordering_operation": {
+        "cost_info": {
+          "sort_cost": "0.20"
+        },
+        "table": {
+          "access_type": "range",
+          "attached_condition": "((`bagazomat`.`l`.`status_` = 'ACTIVE') and mbrcontains(<cache>(st_geomfromtext('POLYGON((18.439153900271045 54.46233266145005, 18.597328099728955 54.46233266145005, 18.597328099728955 54.55406333854995, 18.439153900271045 54.55406333854995, 18.439153900271045 54.46233266145005))',4326,'axis-order=long-lat')),`bagazomat`.`l`.`location_`) and (st_distance_sphere(`bagazomat`.`l`.`location_`,<cache>(st_geomfromtext('POINT(18.518241 54.508198)',4326,'axis-order=long-lat'))) <= 5000) and exists(/* select#2 */ select 1 from `bagazomat`.`lockermat_cell_` `c` anti join (`bagazomat`.`reservation_` `r`) on(((`bagazomat`.`r`.`cell_id_` = `bagazomat`.`c`.`id_`) and (`bagazomat`.`r`.`status_` in ('BOOKED','OCCUPIED')) and (`bagazomat`.`r`.`from_` < '2026-11-08 04:00:00') and (`bagazomat`.`r`.`to_` > '2026-11-08 00:00:00'))) anti join (`bagazomat`.`reservation_` `r`) on(((`bagazomat`.`r`.`cell_id_` = `bagazomat`.`c`.`id_`) and (`bagazomat`.`r`.`status_` = 'OCCUPIED') and (`bagazomat`.`r`.`to_` <= '2026-11-01 00:00:00'))) where (((case when (`status_` = _utf8mb4'IN_SERVICE') then `lockermat_id_` end) = `bagazomat`.`l`.`id_`) and ((case when (`status_` = _utf8mb4'IN_SERVICE') then `size_` end) = 'M'))))",
+          "attached_subqueries": [
+            {
+              "cacheable": false,
+              "dependent": true,
+              "query_block": {
+                "cost_info": {
+                  "query_cost": "237.40"
+                },
+                "nested_loop": [
+                  {
+                    "table": {
+                      "access_type": "ref",
+                      "cost_info": {
+                        "data_read_per_join": "2K",
+                        "eval_cost": "1.34",
+                        "prefix_cost": "14.68",
+                        "read_cost": "13.34"
+                      },
+                      "filtered": "100.00",
+                      "key": "lockermat_cell_lockermat_size__idx",
+                      "key_length": "52",
+                      "possible_keys": [
+                        "lockermat_cell_lockermat_size__idx"
+                      ],
+                      "ref": [
+                        "bagazomat.l.id_",
+                        "const"
+                      ],
+                      "rows_examined_per_scan": 13,
+                      "rows_produced_per_join": 13,
+                      "table_name": "c",
+                      "used_columns": [
+                        "id_",
+                        "lockermat_id_",
+                        "size_",
+                        "status_",
+                        "(case when (`status_` = _utf8mb4'IN_SERVICE') then `lockermat_id_` end)",
+                        "(case when (`status_` = _utf8mb4'IN_SERVICE') then `size_` end)"
+                      ],
+                      "used_key_parts": [
+                        "(case when (`status_` = _utf8mb4'IN_SERVICE') then `lockermat_id_` end)",
+                        "(case when (`status_` = _utf8mb4'IN_SERVICE') then `size_` end)"
+                      ]
+                    }
+                  },
+                  {
+                    "table": {
+                      "access_type": "ref",
+                      "attached_condition": "(<if>(is_not_null_compl(r), ((`bagazomat`.`r`.`status_` in ('BOOKED','OCCUPIED')) and (`bagazomat`.`r`.`from_` < '2026-11-08 04:00:00') and (`bagazomat`.`r`.`to_` > '2026-11-08 00:00:00')), true) and <if>(is_not_null_compl(r), <if>(found_match(r), false, true), true))",
+                      "cost_info": {
+                        "data_read_per_join": "4K",
+                        "eval_cost": "1.34",
+                        "prefix_cost": "126.04",
+                        "read_cost": "98.32"
+                      },
+                      "filtered": "100.00",
+                      "key": "reservation_lockermat_cell__fk",
+                      "key_length": "8",
+                      "not_exists": true,
+                      "possible_keys": [
+                        "reservation_lockermat_cell__fk",
+                        "reservation_cell_from__idx"
+                      ],
+                      "ref": [
+                        "bagazomat.c.id_"
+                      ],
+                      "rows_examined_per_scan": 9,
+                      "rows_produced_per_join": 13,
+                      "table_name": "r",
+                      "used_columns": [
+                        "cell_id_",
+                        "from_",
+                        "to_",
+                        "status_"
+                      ],
+                      "used_key_parts": [
+                        "cell_id_"
+                      ]
+                    }
+                  },
+                  {
+                    "table": {
+                      "access_type": "ref",
+                      "attached_condition": "(<if>(is_not_null_compl(r), ((`bagazomat`.`r`.`status_` = 'OCCUPIED') and (`bagazomat`.`r`.`to_` <= '2026-11-01 00:00:00')), true) and <if>(is_not_null_compl(r), <if>(found_match(r), false, true), true))",
+                      "cost_info": {
+                        "data_read_per_join": "4K",
+                        "eval_cost": "1.34",
+                        "prefix_cost": "237.40",
+                        "read_cost": "98.32"
+                      },
+                      "filtered": "100.00",
+                      "key": "reservation_lockermat_cell__fk",
+                      "key_length": "8",
+                      "not_exists": true,
+                      "possible_keys": [
+                        "reservation_lockermat_cell__fk",
+                        "reservation_cell_from__idx"
+                      ],
+                      "ref": [
+                        "bagazomat.c.id_"
+                      ],
+                      "rows_examined_per_scan": 9,
+                      "rows_produced_per_join": 13,
+                      "table_name": "r",
+                      "used_columns": [
+                        "cell_id_",
+                        "to_",
+                        "status_"
+                      ],
+                      "used_key_parts": [
+                        "cell_id_"
+                      ]
+                    }
+                  }
+                ],
+                "select_id": 2
+              }
+            }
+          ],
+          "cost_info": {
+            "data_read_per_join": "38",
+            "eval_cost": "0.02",
+            "prefix_cost": "3.32",
+            "read_cost": "3.30"
+          },
+          "filtered": "10.00",
+          "key": "lockermat_location_geog__idx",
+          "key_length": "34",
+          "possible_keys": [
+            "lockermat_location_geog__idx"
+          ],
+          "rows_examined_per_scan": 2,
+          "rows_produced_per_join": 0,
+          "table_name": "l",
+          "used_columns": [
+            "id_",
+            "location_",
+            "status_"
+          ],
+          "used_key_parts": [
+            "location_"
+          ]
+        },
+        "using_filesort": true
+      },
+      "select_id": 1
+    }
+  },
+  "qhash": "12ace1e3f0f140093df27b7ec2c5816a8a5aa10ecc7a16fa8fd67c2e7c520e05",
+  "scenario": "R3",
+  "size": "L",
+  "state_id": "5d11cdc591e4340aa984a7d975316c43d2c8e38f4e39154106ee1fafe6a48ab6",
+  "text": "-> Limit: 10 row(s)  (cost=3.32 rows=2) (actual time=129..129 rows=10 loops=1)\n    -> Sort: distance_, l.id_, limit input to 10 row(s) per chunk  (cost=3.32 rows=2) (actual time=129..129 rows=10 loops=1)\n        -> Filter: ((l.status_ = 'ACTIVE') and mbrcontains(<cache>(st_geomfromtext('POLYGON((18.439153900271045 54.46233266145005, 18.597328099728955 54.46233266145005, 18.597328099728955 54.55406333854995, 18.439153900271045 54.55406333854995, 18.439153900271045 54.46233266145005))',4326,'axis-order=long-lat')),l.location_) and (st_distance_sphere(l.location_,<cache>(st_geomfromtext('POINT(18.518241 54.508198)',4326,'axis-order=long-lat'))) <= 5000) and exists(select #2))  (cost=3.32 rows=2) (actual time=6.2..129 rows=33 loops=1)\n            -> Index range scan on l using lockermat_location_geog__idx over (location_ unprintable_geometry_value)  (cost=3.32 rows=2) (actual time=0.377..2.45 rows=37 loops=1)\n            -> Select #2 (subquery in condition; dependent)\n                -> Limit: 1 row(s)  (cost=352 rows=1) (actual time=3.36..3.36 rows=0.892 loops=37)\n                    -> Nested loop antijoin  (cost=352 rows=1272) (actual time=3.36..3.36 rows=0.892 loops=37)\n                        -> Nested loop antijoin  (cost=126 rows=130) (actual time=1.19..3.29 rows=2.89 loops=37)\n                            -> Index lookup on c using lockermat_cell_lockermat_size__idx ((case when (status_ = _utf8mb4'IN_SERVICE') then lockermat_id_ end)=l.id_, (case when (status_ = _utf8mb4'IN_SERVICE') then size_ end)='M')  (cost=14.7 rows=13.4) (actual time=0.206..0.209 rows=3.92 loops=37)\n                            -> Filter: ((r.status_ in ('BOOKED','OCCUPIED')) and (r.from_ < '2026-11-08 04:00:00') and (r.to_ > '2026-11-08 00:00:00'))  (cost=72.4 rows=9.75) (actual time=0.786..0.786 rows=0.262 loops=145)\n                                -> Index lookup on r using reservation_lockermat_cell__fk (cell_id_=c.id_)  (cost=72.4 rows=9.75) (actual time=0.648..0.785 rows=12 loops=145)\n                        -> Filter: ((r.status_ = 'OCCUPIED') and (r.to_ <= '2026-11-01 00:00:00'))  (cost=72.4 rows=9.75) (actual time=0.0214..0.0214 rows=0.692 loops=107)\n                            -> Index lookup on r using reservation_lockermat_cell__fk (cell_id_=c.id_)  (cost=72.4 rows=9.75) (actual time=0.0152..0.0202 rows=12 loops=107)\n"
+}
