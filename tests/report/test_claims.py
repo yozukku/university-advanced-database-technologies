@@ -14,6 +14,7 @@ def test_claims_hold_for_results():
 def test_claims_report_a_changed_winner(tmp_path):
     shutil.copy(RESULTS / "h1.json", tmp_path / "h1.json")
     shutil.copy(RESULTS / "explain_summary.csv", tmp_path / "explain_summary.csv")
+    shutil.copy(RESULTS / "env.json", tmp_path / "env.json")
     qa = json.loads((RESULTS / "qa.json").read_text())
     for cell in qa["L"]["cells"]:
         if cell["scenario"] == "R8" and cell["engine"] == "mongo":
