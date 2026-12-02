@@ -4,7 +4,7 @@
 
 Każdy scenariusz z flagą BA mierzymy w dwóch konfiguracjach indeksów na tych samych danych. BASE to schemat w zaprojektowanej postaci: klucze główne i obce, ograniczenia unikalności i wykluczające, indeksy, które je obsługują, oraz własne indeksy schematu. IDX to BASE i cztery indeksy pomocnicze IX1–IX4 oraz dwa indeksy JSON, JX1 i JX2. Każdy indeks pomocniczy obsługuje jeden złożony odczyt: IX1 odczyt R4, IX2 odczyt R5, IX3 odczyt R6, a IX4 odczyt R7. Pełną listę indeksów razem z zapisami, które je utrzymują, zawiera rozdz. M10, a polecenia DDL rozdz. M14.
 
-W BASE mierzymy 15 scenariuszy z flagą BA, a w IDX wszystkie 32. Każda para BASE i IDX startuje z migawki tych samych danych (rozdz. M4). Ten rozdział pokazuje scenariusze podstawowe. Scenariusze JSON J1, J2, J4 i J5 pokazuje rozdz. 9.
+W BASE mierzymy 15 scenariuszy z flagą BA, a w IDX wszystkie 32. Każda para BASE i IDX startuje z migawki tych samych danych (rozdz. M4). Ten rozdział pokazuje scenariusze podstawowe. Scenariusze JSON J1, J2, J4 i J5 pokazuje rozdz. M8.
 
 ## Czasy BASE i IDX
 
@@ -59,7 +59,7 @@ W PostgreSQL ilorazy U5 są wyższe niż ilorazy U1 we wszystkich rozmiarach, np
 
 Plany wykonania zapisujemy dla rozmiarów S i L, dla pierwszego zestawu parametrów scenariusza (rozdz. M4). @Tab:access-core-L pokazuje plany BASE i IDX dla rozmiaru L. Dla odczytów R4–R7 to plan całego zapytania. Dla zapisów C6 i U3 to plan zapytania, które wyszukuje wiersze do zmiany.
 
-Kolumna „Ścieżka dostępu” podaje sposoby czytania danych z planu: węzły skanu w PostgreSQL, typ dostępu w MySQL, etap `COLLSCAN` albo `IXSCAN` w MongoDB i operator skanu albo wyszukania w Neo4j. Kolumna „Indeksy” wymienia indeksy użyte w planie. Wiersze przejrzane i zwrócone liczymy według reguł z rozdz. 5. Pełne plany obu rozmiarów są w katalogu `results/explain/`.
+Kolumna „Ścieżka dostępu” podaje sposoby czytania danych z planu: węzły skanu w PostgreSQL, typ dostępu w MySQL, etap `COLLSCAN` albo `IXSCAN` w MongoDB i operator skanu albo wyszukania w Neo4j. Kolumna „Indeksy” wymienia indeksy użyte w planie. Wiersze przejrzane i zwrócone liczymy według reguł z rozdz. M4. Pełne plany obu rozmiarów są w katalogu `results/explain/`.
 
 {{ dataset("access-core-L", "Ścieżki dostępu i przejrzane wiersze w planach BASE i IDX dla rozmiaru L") }}
 
@@ -111,7 +111,7 @@ Werdykt H1, regułę rozstrzygnięcia i analizę według SZBD podaje rozdz. M10.
 
 W trzech komórkach zapisu różnica średnich jest mniejsza od rozrzutu przebiegów. Dwa albo trzy dodatkowe wpisy indeksów na transakcję (C3, C4) i wpisy IX3 dla nowych płatności (C6) są tu małą częścią pracy obok wyszukania wierszy, wstawień z kontrolą ograniczeń i trwałego zatwierdzenia. W Neo4j stałą część czasu zwiększa dodatkowo świeża JVM i kompilacja zapytań w każdym przebiegu zapisu (rozdz. M4).
 
-Ta sama przyczyna dotyczy dwóch komórek, które potwierdzają H1 z ilorazem bliskim 1. W MySQL przebiegi C3 trwają w BASE {{ span("C3", "mysql", "base") }} ms, a w IDX {{ span("C3", "mysql", "idx") }} ms, a w MongoDB przebiegi C4 {{ span("C4", "mongo", "base") }} ms i {{ span("C4", "mongo", "idx") }} ms. Zakresy się nakładają, więc kierunek tych komórek jest równie niepewny jak kierunek komórek, które H1 nie potwierdzają. Wyraźny koszt indeksów w krótkich transakcjach widać tylko w C4 w MySQL: przebiegi BASE trwają {{ span("C4", "mysql", "base") }} ms, a IDX {{ span("C4", "mysql", "idx") }} ms, więc zakresy się nie nakładają (iloraz {{ ratio("C4", "mysql") }}).
+Ta sama przyczyna dotyczy dwóch komórek, które potwierdzają H1 z ilorazem bliskim 1. W MySQL przebiegi C3 trwają w BASE {{ span("C3", "mysql", "base") }} ms, a w IDX {{ span("C3", "mysql", "idx") }} ms, a w MongoDB przebiegi C4 {{ span("C4", "mongo", "base") }} ms i {{ span("C4", "mongo", "idx") }} ms. Zakresy się nakładają, więc kierunek tych komórek jest równie niepewny jak kierunek komórek, które H1 nie potwierdzają. Wyraźny koszt indeksów w krótkich transakcjach widać tylko w C4 w MySQL i C3 w MongoDB. W C4 w MySQL przebiegi BASE trwają {{ span("C4", "mysql", "base") }} ms, a IDX {{ span("C4", "mysql", "idx") }} ms (iloraz {{ ratio("C4", "mysql") }}), a w C3 w MongoDB {{ span("C3", "mongo", "base") }} ms i {{ span("C3", "mongo", "idx") }} ms (iloraz {{ ratio("C3", "mongo") }}). W obu komórkach zakresy się nie nakładają.
 
 ## Koszt budowy indeksów
 

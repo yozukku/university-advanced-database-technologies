@@ -36,7 +36,7 @@ W R8 (zasięg sieci przesyłek, @fig:R8) wygrywa MongoDB ({{ ms("R8", "mongo", "
 
 ## Rozmiar danych i model danych
 
-Scenariusze ze stałą liczbą operacji wyszukiwanych po kluczu lub indeksie (C1–C5, R1, R2, R4, U1, U2, U4, U5, D1, D2) mają czas prawie niezależny od rozmiaru. Odczyty okien czasu R5–R7 i zapisy zbiorowe C6, U3, U6, D3 i D5 rosną prawie liniowo z liczbą rekordów (wykładniki skalowania: rozdz. M6). W scenariuszach z 1000 krótkich transakcji (C3, C4, U2, D2) czas wyznacza głównie trwały zapis dziennika przy zatwierdzeniu, więc zależy od dysku stanowiska, a kolejności SZBD w nich nie uogólniamy (rozdz. M6).
+Scenariusze ze stałą liczbą operacji wyszukiwanych po kluczu lub indeksie (C1–C5, R1, R2, R4, U1, U2, U4, U5, D1, D2) mają czas prawie niezależny od rozmiaru. Odczyty okien czasu R5–R7 i zapisy zbiorowe C6, U3, U6, D3 i D5 rosną prawie liniowo z liczbą rekordów (wykładniki skalowania: rozdz. M6). W scenariuszach z 1000 krótkich transakcji (C3, C4, U2, D2) czas wyznacza głównie trwały zapis dziennika przy zatwierdzeniu, więc zależy od dysku stanowiska. Kolejność SZBD jest w nich taka sama przy S, M i L, więc z nich przenosimy kolejność SZBD, a nie czasy bezwzględne (rozdz. M6).
 
 @Tab:models zestawia trzy scenariusze, w których najwyraźniej działa model danych. W R1 osadzenie nie pomaga MongoDB, bo nazwa i adres automatu leżą w osobnej kolekcji. W D2 jeden dokument zastępuje wiersze sześciu tabel, ale MongoDB i tak przegrywa z PostgreSQL. W R8 modele dokumentowy i grafowy czytają gotowe połączenia, a relacyjny wylicza je złączeniami.
 
