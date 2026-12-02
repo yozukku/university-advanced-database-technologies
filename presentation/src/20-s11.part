@@ -1,5 +1,5 @@
 <section class="slide" id="s-json" data-title="Indeks JSON: 21 zdarzeń zamiast 2,93 mln" data-section="JSON" data-builds="1">
-  <header class="hd"><p class="kicker rise" style="--i:0">Opcja 5.0: dane półstrukturalne · rozmiar L</p><h2 class="rise" style="--i:1">Indeks JSON: 21 zdarzeń zamiast 2,93&nbsp;mln, zapis droższy o 24–82%</h2></header>
+  <header class="hd"><p class="kicker rise" style="--i:0">Opcja 5.0: dane półstrukturalne · rozmiar L</p><h2 class="rise" style="--i:1">Indeks JSON: 21 zdarzeń zamiast 2,93&nbsp;mln, zapis droższy o 14–51%</h2></header>
   <div class="jsonbox panel rise" style="--i:2">
     <h3>audit_event_ · wiersz z wygenerowanych danych</h3>
 <pre><span class="k">entity_</span>  ORDER 17 · CREATED
@@ -12,5 +12,5 @@
   </div>
   <div class="chart" style="left:820px;top:290px;width:972px;height:340px" data-chart="j2"></div>
   <div class="chart" style="left:820px;top:672px;width:972px;height:240px" data-chart="j1" data-b="1"></div>
-  <div class="note"><p>Opcja pierwsza na 5.0: dane półstrukturalne. Tabela audit_event_: kto zmienił i co zmienił, w JSON. J2 to żądanie RODO: wszystkie zdarzenia osoby po e-mailu. Bez indeksu każda baza przegląda 2,93 miliona zdarzeń, z indeksem czyta 21. Od 1200 do 4300 razy szybciej. Neo4j trzyma JSON jako tekst i nie indeksuje ścieżek.</p><p>Dalej: koszt. Zapis 10 tysięcy zdarzeń z indeksami JSON jest wolniejszy o 24 do 82 procent.</p><p>Czas: około 40 s.</p></div>
+  <div class="note"><p>Opcja pierwsza na 5.0: dane półstrukturalne. Tabela audit_event_: kto zmienił i co zmienił, w JSON. J2 to żądanie RODO: wszystkie zdarzenia osoby po e-mailu. Bez indeksu każda baza przegląda 2,93 miliona zdarzeń, z indeksem czyta 21. Od 750 do 2200 razy szybciej. Neo4j trzyma JSON jako tekst i nie indeksuje ścieżek.</p><p>Dalej: koszt. Zapis 10 tysięcy zdarzeń z indeksami JSON jest wolniejszy o 14 do 51 procent.</p><p>Czas: około 40 s.</p></div>
 </section>
