@@ -303,6 +303,8 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
 .jsonbox pre .k{color:var(--ink-3)}
 .jsonbox pre .m{background:var(--cobalt-soft);border-radius:4px}
 .jsonbox p{margin-top:16px;font-size:22px;line-height:32px;color:var(--ink-2)}
+.jcost{position:absolute;left:128px;top:700px;width:640px;font-size:24px;line-height:34px;color:var(--ink-2)}
+.jcost b{display:block;font-size:22px;font-weight:650;color:var(--ink-3);margin-bottom:6px}
 .term{margin-top:40px;font-family:var(--mono);font-size:36px;line-height:48px;font-feature-settings:"calt" 0,"liga" 0;font-variant-ligatures:none;display:flex;gap:16px;align-items:center}
 .term .ps{color:var(--ink-3)}
 .term .cmd{display:inline-block;overflow:hidden;white-space:nowrap;width:0;transition:width 500ms steps(9,end) 100ms}
@@ -400,9 +402,9 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
       <div class="screen">
         <div class="zoom">
         <img data-shot="01-rezerwacja" alt="Przechowaj bagaż: Kraków Główny, skrytka średnia, 3 godziny, 20 zł, przycisk Do płatności" data-k="0">
-        <img data-shot="02-wysylka" alt="Wyślij paczkę: trasa ze skrytki Kraków Główny, rozmiar paczki i odbiorca z numerem telefonu" data-k="1">
-        <img data-shot="03-moje-detail" alt="Moje: rezerwacja w Krakowie Głównym, kod dostępu 726 335 z kodem QR i przycisk Otwórz skrytkę" data-k="2">
-        <img data-shot="04-odbior" alt="Do odbioru: odbiorca widzi paczkę z Krakowa, kod odbioru 620 189 i śledzenie przesyłki" data-k="3">
+        <img data-shot="02-wysylka" alt="Wyślij paczkę: trasa z Krakowa Głównego i rozmiar paczki" data-k="1">
+        <img data-shot="03-moje-detail" alt="Moje: rezerwacja w Krakowie Głównym, kod dostępu 656 549 z kodem QR i przycisk Otwórz skrytkę" data-k="2">
+        <img data-shot="04-odbior" alt="Do odbioru: odbiorca widzi paczkę z Krakowa, kod odbioru 206 740 i śledzenie przesyłki" data-k="3">
         <div class="cursor" aria-hidden="true"><svg viewBox="0 0 34 40"><path d="M4 2v30l8-7 5 12 6-3-5-11h11z" fill="oklch(0.22 0.006 264)" stroke="oklch(0.995 0.001 264)" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="tap"></span></div>
         </div>
       </div>
@@ -455,10 +457,10 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
         </g></svg></div>
       <pre>create index jx1_email__idx
   on audit_event_ ((actor_ -&gt;&gt; 'email'));</pre>
-      <p>Indeks wyrażenia obsługuje żądania RODO.</p>
+      <p>Indeks wyrażenia (JX1 z pomiaru) obsługuje żądania RODO.</p>
     </div>
   </div>
-  <div class="note"><p>Aplikacja powstała na PostgreSQL przed pomiarami, z trzech powodów. Ograniczenie EXCLUDE: dwie rezerwacje tej samej skrytki nie mogą nakładać się w czasie, bazę pilnuje tego sama. PostGIS: wyszukiwanie najbliższych automatów. jsonb: dziennik zdarzeń z migawką wykonawcy, indeksowany pod żądania RODO.</p><p>Czas: około 40 s.</p></div>
+  <div class="note"><p>Aplikacja powstała na PostgreSQL przed pomiarami, z trzech powodów. Ograniczenie EXCLUDE: dwie rezerwacje tej samej skrytki nie mogą nakładać się w czasie, bazę pilnuje tego sama. PostGIS: wyszukiwanie najbliższych automatów. jsonb: dziennik zdarzeń z migawką wykonawcy; indeks wyrażenia na e-mailu (JX1, konfiguracja IDX) obsługuje żądania RODO.</p><p>Czas: około 40 s.</p></div>
 </section>
 <section class="slide" id="s-arch" data-title="Aplikacja nie zależy od SZBD" data-section="Architektura" data-builds="1">
   <header class="hd"><p class="kicker rise" style="--i:0">Architektura</p><h2 class="rise" style="--i:1">Aplikacja nie zależy od SZBD: baza stoi za portami repozytoriów</h2></header>
@@ -535,7 +537,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
     <p class="ok"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="oklch(0.45 0.08 155)"/><path d="M7.5 13.5l3.5 3.5 7.5-8" fill="none" stroke="oklch(0.985 0.002 264)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>13 tabel, ten sam skrót w 4 SZBD</p>
     <p class="small" style="margin-top:6px">km: Kraków Główny – Warszawa Centralna, funkcją każdej bazy; różnice to inne modele Ziemi</p>
   </div>
-  <div class="note"><p>Trzy rozmiary: pół miliona, milion i 10 milionów rekordów w 13 tabelach. Stanowisko: komputer z AMD Ryzen 7 7840HS, Ubuntu i Docker Engine, x86_64, w stałym trybie cichym. W czasie pomiaru działa jedna baza, każda z tymi samymi limitami: 6 CPU i 8 GB. Odczyt: przebieg rozgrzewający i trzy mierzone. Zapis: każdy przebieg od tej samej migawki.</p><p>Dalej: dowód, że dane są identyczne. make verify odtwarza 13 tabel z każdej bazy, skróty SHA-256 są równe.</p><p>Czas: około 35 s.</p></div>
+  <div class="note"><p>Trzy rozmiary: pół miliona, milion i 10 milionów rekordów w 13 tabelach. Stanowisko: komputer z AMD Ryzen 7 7840HS, Ubuntu i Docker Engine, x86_64, w stałym trybie oszczędzania energii (bez turbo). W czasie pomiaru działa jedna baza, każda z tymi samymi limitami: 6 CPU i 8 GB. Odczyt: przebieg rozgrzewający i trzy mierzone. Zapis: każdy przebieg od tej samej migawki.</p><p>Dalej: dowód, że dane są identyczne. make verify odtwarza 13 tabel z każdej bazy, skróty SHA-256 są równe.</p><p>Czas: około 35 s.</p></div>
 </section>
 <section class="slide" id="s-scen" data-title="32 scenariusze" data-section="Scenariusze">
   <header class="hd"><p class="kicker rise" style="--i:0">Scenariusze</p><h2 class="rise" style="--i:1">32 scenariusze: 26 CRUD we wszystkich SZBD i 6 JSON</h2></header>
@@ -588,7 +590,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
   <header class="hd"><p class="kicker rise" style="--i:0">Wyniki CRUD · 10&nbsp;mln rekordów (L) · konfiguracja IDX</p><h2 class="rise" style="--i:1">PostgreSQL najszybszy w 20 z 26 scenariuszy</h2></header>
   <div class="chart hm" style="left:128px;top:236px;width:1664px;height:420px" data-chart="heat"></div>
   <div class="chart gm" style="left:128px;top:680px;width:1664px;height:250px" data-chart="geo" data-b="1"></div>
-  <div class="note"><p>Każda komórka mówi, ile razy dany SZBD jest wolniejszy od najszybszego w tym scenariuszu. Jedynka w ramce to zwycięzca. PostgreSQL wygrywa 20 z 26: wszystkie zapisy C, odczyty R1–R7, większość usunięć. MongoDB wygrywa 4: R8, U3, U4, D5. MySQL 2: U1 i U6. Neo4j nie wygrywa żadnego.</p><p>Dalej: średnia geometryczna tych krotności. PostgreSQL 1,20, Neo4j prawie 6.</p><p>Czas: około 45 s.</p></div>
+  <div class="note"><p>Każda komórka mówi, ile razy dany SZBD jest wolniejszy od najszybszego w tym scenariuszu. Jedynka w ramce to zwycięzca. PostgreSQL wygrywa 20 z 26: wszystkie zapisy C, odczyty R1–R7, większość usunięć. MongoDB wygrywa 4: R8, U3, U4, D5. MySQL 2: U1 i U6. Neo4j nie wygrywa żadnego. U3 i U5 to praktycznie remisy: 1,04 i 1,02.</p><p>Dalej: średnia geometryczna tych krotności. PostgreSQL 1,20, Neo4j prawie 6.</p><p>Czas: około 45 s.</p></div>
 </section>
 <section class="slide" id="s-scale" data-title="Wpływ rozmiaru danych" data-section="Wyniki CRUD">
   <header class="hd"><p class="kicker rise" style="--i:0">Rozmiar danych · S, M, L · konfiguracja IDX</p><h2 class="rise" style="--i:1">20 razy więcej danych: odczyt po kluczu bez zmian, przestrzenny i agregacja wyraźnie wolniejsze</h2></header>
@@ -606,7 +608,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
   <div class="note"><p>R4 to zakładka „Do odbioru”: przesyłki na numer telefonu odbiorcy. Pusty znacznik to BASE, schemat bez dodatkowych indeksów. Pełny to IDX, z indeksem IX1 na numerze telefonu. Oś logarytmiczna: od 30 razy w Neo4j do ponad 700 razy w MongoDB.</p><p>Dalej: EXPLAIN. Bez indeksu SZBD przegląda wszystkie przesyłki, około 185 tysięcy, a MongoDB wszystkie zamówienia. Z indeksem: od 4 do 14 wierszy.</p><p>Czas: około 45 s.</p></div>
 </section>
 <section class="slide" id="s-json" data-title="Indeks JSON: 21 zdarzeń zamiast 2,93 mln" data-section="JSON" data-builds="1">
-  <header class="hd"><p class="kicker rise" style="--i:0">Opcja 5.0: dane półstrukturalne · rozmiar L</p><h2 class="rise" style="--i:1">Indeks JSON: 21 zdarzeń zamiast 2,93&nbsp;mln, zapis droższy o 14–51%</h2></header>
+  <header class="hd"><p class="kicker rise" style="--i:0">Opcja 5.0: dane półstrukturalne · rozmiar L</p><h2 class="rise" style="--i:1">Indeks JSON: 21 zdarzeń zamiast 2,93&nbsp;mln, zapis droższy o 18–51%</h2></header>
   <div class="jsonbox panel rise" style="--i:2">
     <h3>audit_event_ · wiersz z wygenerowanych danych</h3>
 <pre><span class="k">entity_</span>  ORDER 17 · CREATED
@@ -617,9 +619,10 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
            "new": "AWAITING_PAYMENT"}]</pre>
     <p>J2, RODO art. 15: zdarzenia osoby po e-mailu lub telefonie.</p>
   </div>
+  <p class="jcost" data-b="1"><b>Koszt zapisu J1</b>PostgreSQL +18%, MySQL +51%; MongoDB +14%, w&nbsp;granicach rozrzutu.</p>
   <div class="chart" style="left:820px;top:290px;width:972px;height:340px" data-chart="j2"></div>
   <div class="chart" style="left:820px;top:672px;width:972px;height:240px" data-chart="j1" data-b="1"></div>
-  <div class="note"><p>Opcja pierwsza na 5.0: dane półstrukturalne. Tabela audit_event_: kto zmienił i co zmienił, w JSON. J2 to żądanie RODO: wszystkie zdarzenia osoby po e-mailu. Bez indeksu każda baza przegląda 2,93 miliona zdarzeń, z indeksem czyta 21. Od 750 do 2200 razy szybciej. Neo4j trzyma JSON jako tekst i nie indeksuje ścieżek.</p><p>Dalej: koszt. Zapis 10 tysięcy zdarzeń z indeksami JSON jest wolniejszy o 14 do 51 procent.</p><p>Czas: około 40 s.</p></div>
+  <div class="note"><p>Opcja pierwsza na 5.0: dane półstrukturalne. Tabela audit_event_: kto zmienił i co zmienił, w JSON. J2 to żądanie RODO: wszystkie zdarzenia osoby po e-mailu. Bez indeksu każda baza przegląda 2,93 miliona zdarzeń, z indeksem czyta 21. Od 750 do 2200 razy szybciej. Neo4j trzyma JSON jako tekst i nie indeksuje ścieżek.</p><p>Dalej: koszt. Zapis 10 tysięcy zdarzeń z indeksami JSON: PostgreSQL wolniej o 18 procent, MySQL o 51. MongoDB o 14, ale to w granicach rozrzutu.</p><p>Czas: około 40 s.</p></div>
 </section>
 <section class="slide" id="s-auto" data-title="Jedno polecenie make full" data-section="Automatyzacja">
   <header class="hd"><p class="kicker rise" style="--i:0">Opcja 5.0: automatyzacja</p><h2 class="rise" style="--i:1">Jedno polecenie: od pustych baz do sprawozdania</h2></header>
@@ -632,14 +635,14 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
 <section class="slide" id="s-h1" data-title="H1 formalnie obalona: 45 z 49 komórek ją potwierdzają" data-section="Hipoteza H1" data-builds="1">
   <header class="hd"><p class="kicker rise" style="--i:0">Hipoteza H1 · rozmiar L · IDX / BASE</p><h2 class="rise" style="--i:1">H1 formalnie obalona: 45 z 49 komórek ją potwierdzają</h2>
   <p class="hyp rise" style="--i:2"><q>Zastosowanie indeksów znacząco poprawia wydajność operacji SELECT kosztem spadku wydajności operacji INSERT i UPDATE.</q></p></header>
-  <div class="chart" style="left:128px;top:300px;width:1664px;height:540px" data-chart="h1"></div>
+  <div class="chart" style="left:128px;top:300px;width:1664px;height:568px" data-chart="h1"></div>
   <div class="tally rise" style="--i:4">
     <span class="chip">SELECT <b>21 / 22</b></span><span class="chip">UPDATE <b>8 / 8</b></span><span class="chip">INSERT <b>16 / 19</b></span>
     <span class="sep"></span>
     <span class="verd"><b style="color:var(--ink)">Obalona</b>: PostgreSQL, Neo4j · <b style="color:var(--ink)">potwierdzona</b>: MySQL, MongoDB</span>
   </div>
-  <p class="foot" data-b="1" style="bottom:120px;color:var(--ink-2);font-size:22px;line-height:32px"><b>×</b> PostgreSQL R5, C4 · Neo4j C3, C6. Strukturalnie tylko R5: planista pomija indeks. Reszta to różnice w szumie; tak samo przechodzą C3 MySQL i C4 MongoDB. Realny koszt: C4 MySQL z indeksem wolniejszy o 8,5%.</p>
-  <div class="note"><p>Hipoteza z regulaminu, reguła ustalona przed pomiarem: odczyt musi być szybszy i używać nowego indeksu, zapis musi być wolniejszy. Kropka startuje z jedynki i jedzie do zmierzonego ilorazu.</p><p>Odczyty: 21 z 22 potwierdza, czasem tysiąckrotnie. Jedyny wyjątek R5 w PostgreSQL: planista zostaje przy skanie sekwencyjnym. Zapisy: UPDATE 8 z 8, INSERT 16 z 19.</p><p>Dalej: 4 krzyżyki. Strukturalny jest tylko R5 w PostgreSQL. C4 w PostgreSQL oraz C3 i C6 w Neo4j to krótkie transakcje, gdzie różnica mieści się w rozrzucie przebiegów. Uczciwie: MySQL i MongoDB formalnie potwierdzają, ale C3 w MySQL i C4 w MongoDB też są w granicach szumu; ich werdykt to rzut monetą. Jedyny wyraźny koszt indeksu przy zapisie: C4 w MySQL, wolniejszy o 8,5 procent, zakresy rozdzielone. Wniosek: indeksy przyspieszają odczyty, które bez nich skanują tabelę; koszt przy krótkich zapisach jest zwykle w szumie. Formalnie: obalona dla PostgreSQL i Neo4j, więc ogólnie obalona.</p><p>Czas: około 70 s.</p></div>
+  <p class="foot" data-b="1" style="bottom:120px;color:var(--ink-2);font-size:22px;line-height:32px"><b>×</b> PostgreSQL R5, C4 · Neo4j C3, C6. Strukturalnie tylko R5: planista pomija indeks; pozostałe trzy to różnice w szumie. W szumie przechodzą też C3 MySQL i C4 MongoDB; C4 MySQL (+8,5%, zakresy rozdzielone) to realny koszt.</p>
+  <div class="note"><p>Hipoteza z regulaminu, reguła ustalona przed pomiarem: odczyt musi być szybszy i używać nowego indeksu, zapis musi być wolniejszy. Kropka startuje z jedynki i jedzie do zmierzonego ilorazu.</p><p>Odczyty: 21 z 22 potwierdza, czasem tysiąckrotnie. Jedyny wyjątek R5 w PostgreSQL: planista zostaje przy skanie sekwencyjnym. Zapisy: UPDATE 8 z 8, INSERT 16 z 19.</p><p>Dalej: 4 krzyżyki. Strukturalny jest tylko R5 w PostgreSQL. C4 w PostgreSQL oraz C3 i C6 w Neo4j to krótkie transakcje, gdzie różnica mieści się w rozrzucie przebiegów. Uczciwie: MySQL i MongoDB formalnie potwierdzają, ale C3 w MySQL i C4 w MongoDB też są w granicach szumu; ich werdykt to rzut monetą. C4 w MySQL to realny koszt: wolniej o 8,5 procent, zakresy rozdzielone. Wyraźny koszt indeksów widać tam, gdzie zapis aktualizuje wiele indeksów: J1 do +51%, U1 w MySQL +58%, w Neo4j +31%. W krótkich transakcjach C3 i C4 różnica zwykle mieści się w rozrzucie. Wniosek: indeksy przyspieszają odczyty, które bez nich skanują tabelę; koszt przy zapisie jest realny, ale zależy od scenariusza. Formalnie: obalona dla PostgreSQL i Neo4j, więc ogólnie obalona.</p><p>Czas: około 70 s.</p></div>
 </section>
 <section class="slide" id="s-rec" data-title="Rekomendacja: PostgreSQL" data-section="Wnioski" data-builds="1">
   <header class="hd"><p class="kicker rise" style="--i:0">Wnioski</p><h2 class="rise" style="--i:1">Rekomendacja: PostgreSQL, z kosztem w aktualizacjach zbiorczych</h2></header>
@@ -652,7 +655,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
     <div class="rise" style="--i:3">
       <div class="others">
         <div><span class="eng c-pg"><span class="mk"><svg style="fill:var(--c)"><use href="#m-pg"/></svg></span>PostgreSQL</span><span>wolniejszy we wsadowych: wycofanie automatów, unieważnienie kodów</span></div>
-        <div><span class="eng c-mysql"><span class="mk"><svg style="fill:var(--c)"><use href="#m-mysql"/></svg></span>MySQL</span><span>wygrywa 2: zamknięcie zamówień, unieważnienie kodów</span></div>
+        <div><span class="eng c-mysql"><span class="mk"><svg style="fill:var(--c)"><use href="#m-mysql"/></svg></span>MySQL</span><span>wygrywa 2: zamknięcie zamówień, unieważnienie&nbsp;kodów</span></div>
         <div><span class="eng c-mongo"><span class="mk"><svg style="fill:var(--c)"><use href="#m-mongo"/></svg></span>MongoDB</span><span>wygrywa 4 CRUD i 3 z 6 JSON</span></div>
         <div><span class="eng c-neo4j"><span class="mk"><svg style="fill:var(--c)"><use href="#m-neo4j"/></svg></span>Neo4j</span><span>bez wygranej, nie wykonuje serii J</span></div>
       </div>
@@ -660,7 +663,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
     </div>
   </div>
   <p class="thanks" data-b="1">Dziękujemy<small>Pytania?</small></p>
-  <div class="note"><p>Rekomendacja dla Bagażomatu: PostgreSQL, ten sam, na którym aplikacja już działa. Najszybszy w 20 z 26 scenariuszy CRUD, w tym we wszystkich zapisach C i odczytach R1–R7. Reguły rezerwacji pilnuje sama baza, mapa i historia w jednym SZBD.</p><p>Koszt: aktualizacje zbiorcze U4 i U6, czyli zadania wsadowe, nie ścieżka klienta. MySQL wygrywa U1 i U6. MongoDB wygrywa U3, U4, D5, R8 (kolekcja połączeń) oraz J1, J4 i J5; J5 to praktycznie remis z MySQL. Z analizy indeksów: IX2 w PostgreSQL nie jest używany, można go pominąć.</p><p>Ograniczenia: jedno stanowisko, trzy przebiegi, jeden klient, dane syntetyczne. Za kartą „Dziękujemy” są slajdy zapasowe.</p><p>Czas: około 50 s.</p></div>
+  <div class="note"><p>Rekomendacja dla Bagażomatu: PostgreSQL, ten sam, na którym aplikacja już działa. Najszybszy w 20 z 26 scenariuszy CRUD, w tym we wszystkich zapisach C i odczytach R1–R7. Reguły rezerwacji pilnuje sama baza, mapa i historia w jednym SZBD.</p><p>Koszt: aktualizacje zbiorcze U4 i U6, czyli zadania wsadowe, nie ścieżka klienta. MySQL wygrywa U1 i U6. MongoDB wygrywa U3, U4, D5, R8 (kolekcja połączeń) oraz J1, J4 i J5; J5 to praktycznie remis z MySQL. Z analizy indeksów: przy L planista nie używa IX2 (przy S używa), więc przy dużych danych ten indeks nie pomaga.</p><p>Ograniczenia: jedno stanowisko, trzy przebiegi, jeden klient, dane syntetyczne. Za kartą „Dziękujemy” są slajdy zapasowe.</p><p>Czas: około 50 s.</p></div>
 </section>
 <section class="slide bk" id="z-fail" data-title="Zapas: komórki H1 bez potwierdzenia" data-section="Zapas" data-backup>
   <header class="hd"><p class="kicker"><b>Z1</b> Zapas · hipoteza H1 · rozmiar L</p><h2>4 komórki bez potwierdzenia: R5 bez indeksu w planie, reszta w szumie</h2></header>
@@ -670,13 +673,13 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
 <section class="slide bk" id="z-r5" data-title="Zapas: plan R5 w PostgreSQL" data-section="Zapas" data-backup>
   <header class="hd"><p class="kicker"><b>Z2</b> Zapas · EXPLAIN ANALYZE · R5 · PostgreSQL · rozmiar L · IDX</p><h2>R5: planista szacuje 3 razy więcej wierszy i zostaje przy skanie sekwencyjnym</h2></header>
   <pre data-plan></pre>
-  <p class="small" style="margin-top:16px">Plan BASE ma te same węzły; IX2 nie występuje w planie IDX. Wiersze: na jeden proces, ×3 to proces główny i dwa robocze.</p>
+  <p class="small" style="margin-top:16px">Plan BASE ma te same węzły; IX2 nie występuje w planie IDX. Szacunek dla order_: 79 966 wierszy, rzeczywiście 26 982. Wiersze: na jeden proces, ×3 to proces główny i dwa robocze.</p>
   <div class="note"><p>Plan IDX dla R5 w PostgreSQL. Indeks IX2 istnieje, ale optymalizator uznaje skan sekwencyjny za tańszy przy tej selektywności i i tak łączy wynik z całą tabelą rezerwacji.</p></div>
 </section>
 <section class="slide bk" id="z-threats" data-title="Zapas: zagrożenia trafności" data-section="Zapas" data-backup>
   <header class="hd"><p class="kicker"><b>Z3</b> Zapas</p><h2>Zagrożenia trafności</h2></header>
   <ul>
-    <li><b>Jedno stanowisko</b>AMD Ryzen 7 7840HS w stałym trybie cichym; przenosimy proporcje, nie wartości.</li>
+    <li><b>Jedno stanowisko</b>AMD Ryzen 7 7840HS w stałym trybie oszczędzania energii (bez turbo); przenosimy proporcje, nie wartości.</li>
     <li><b>Trzy przebiegi</b>Bez testu statystycznego; przy ilorazach bliskich 1 werdykt zależy od rozrzutu.</li>
     <li><b>Jeden klient</b>Bez pracy równoległej; blokady mogą zmienić kolejność w C3 i C4.</li>
     <li><b>Dane syntetyczne</b>Inna selektywność warunków może zmienić plan, np. w R5.</li>
@@ -1041,7 +1044,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
     const rest = tot - by.bench - by.verify - by.load - by.snapshots;
     const segs = [['bench', by.bench, 'pomiary'], ['verify', by.verify, 'weryfikacja'], ['load', by.load, 'ładowanie'], ['snap', by.snapshots + rest, 'migawki, plany, reszta']];
     const hm = v => { const m = Math.round(v / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
-    tb.innerHTML = `<div class="lbl"><span>Łączny czas dla L, S i M: 3 wywołania</span><b>${hm(tot)}</b></div><div class="track"></div><div class="keys"></div>`;
+    tb.innerHTML = `<div class="lbl"><span>Łączny czas dla L, S i M: 3 wywołania, bez kroku report</span><b>${hm(tot)}</b></div><div class="track"></div><div class="keys"></div>`;
     const tr = tb.querySelector('.track'), ks = tb.querySelector('.keys');
     const shades = ['var(--accent)', 'oklch(0.45 0.006 264)', 'oklch(0.62 0.006 264)', 'oklch(0.76 0.004 264)'];
     segs.forEach(([k, v, t], i) => {
@@ -1060,15 +1063,16 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
     const host = document.querySelector('[data-chart="h1"]');
     const [sv, w, h] = svgIn(host);
     const cells = D.h1.cells.filter(c => c.size === 'L');
-    const off = { pg: -21, mysql: -7, mongo: 7, neo4j: 21 };
+    const off = { pg: -19.5, mysql: -6.5, mongo: 6.5, neo4j: 19.5 };
     const pw = (w - 64) / 2;
     const P = [
       { ox: 0, rows: ['R4', 'R5', 'R6', 'R7', 'J2', 'J4'], t: 'SELECT · skala logarytmiczna', X: logS(0.0001, 2, 96, pw - 20), ticks: [[0.0001, '0,0001'], [0.001, '0,001'], [0.01, '0,01'], [0.1, '0,1'], [1, '1']], hint: '← szybciej z indeksem' },
       { ox: pw + 64, rows: ['C2', 'C3', 'C4', 'C6', 'J1', 'U1', 'U5'], t: 'INSERT i UPDATE · skala liniowa', X: linS(0.9, 1.9, 96, pw - 20), ticks: [[0.9, '0,9'], [1, '1'], [1.2, '1,2'], [1.4, '1,4'], [1.6, '1,6'], [1.8, '1,8']], hint: 'wolniej z indeksem →' }];
-    const rh = 56, y0 = 64;
+    const rh = 60, y0 = 64;
     const lgd = s('g', {}, sv);
-    let lx = w - 4 * 190;
-    E.forEach(e => { engLabel(lgd, e, lx, 24, 20); lx += 190; });
+    let lx = 0;
+    E.forEach(e => { engLabel(lgd, e, lx, 24, 20); lx += lgd.lastChild.getBBox().width + 28 + 40; });
+    lgd.setAttribute('transform', `translate(${w - lx + 40} 0)`);
     s('text', { x: 0, y: 24, class: 'lab' }, sv, 'Iloraz średnich czasów IDX / BASE; 1 = bez zmiany');
     P.forEach((p, pi) => {
       const g = s('g', { transform: `translate(${p.ox} 0)` }, sv);
@@ -1125,7 +1129,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
     const sl = document.getElementById('s-demo');
     sl.querySelectorAll('img[data-shot]').forEach(im => { im.src = window.SHOTS[im.dataset.shot]; im.decoding = 'async'; });
     const targets = [[540, 800], [470, 340], [880, 540], [980, 540]];
-    const zooms = [[0, 900, 1.25], [0, 0, 1.35], [1440, 592, 1.68], [1440, 592, 1.68]];
+    const zooms = [[0, 700, 1.25], [0, 0, 1.35], [1440, 592, 1.68], [1440, 592, 1.68]];
     const k = 1100 / 1440;
     const cur = sl.querySelector('.cursor');
     const zm = sl.querySelector('.zoom');
@@ -1311,7 +1315,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
   function next() {
     finish();
     if (step < builds(slides[cur])) show(cur, step + 1);
-    else if (cur < total - 1) show(cur + 1, 0);
+    else if (cur < total - 1 && (slides[cur].hasAttribute('data-backup') || !slides[cur + 1].hasAttribute('data-backup'))) show(cur + 1, 0);
   }
   function prev() {
     finish();

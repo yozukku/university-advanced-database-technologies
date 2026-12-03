@@ -104,7 +104,7 @@
   function next() {
     finish();
     if (step < builds(slides[cur])) show(cur, step + 1);
-    else if (cur < total - 1) show(cur + 1, 0);
+    else if (cur < total - 1 && (slides[cur].hasAttribute('data-backup') || !slides[cur + 1].hasAttribute('data-backup'))) show(cur + 1, 0);
   }
   function prev() {
     finish();

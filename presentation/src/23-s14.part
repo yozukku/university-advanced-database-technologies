@@ -9,7 +9,7 @@
     <div class="rise" style="--i:3">
       <div class="others">
         <div><span class="eng c-pg"><span class="mk"><svg style="fill:var(--c)"><use href="#m-pg"/></svg></span>PostgreSQL</span><span>wolniejszy we wsadowych: wycofanie automatów, unieważnienie kodów</span></div>
-        <div><span class="eng c-mysql"><span class="mk"><svg style="fill:var(--c)"><use href="#m-mysql"/></svg></span>MySQL</span><span>wygrywa 2: zamknięcie zamówień, unieważnienie kodów</span></div>
+        <div><span class="eng c-mysql"><span class="mk"><svg style="fill:var(--c)"><use href="#m-mysql"/></svg></span>MySQL</span><span>wygrywa 2: zamknięcie zamówień, unieważnienie&nbsp;kodów</span></div>
         <div><span class="eng c-mongo"><span class="mk"><svg style="fill:var(--c)"><use href="#m-mongo"/></svg></span>MongoDB</span><span>wygrywa 4 CRUD i 3 z 6 JSON</span></div>
         <div><span class="eng c-neo4j"><span class="mk"><svg style="fill:var(--c)"><use href="#m-neo4j"/></svg></span>Neo4j</span><span>bez wygranej, nie wykonuje serii J</span></div>
       </div>
@@ -17,5 +17,5 @@
     </div>
   </div>
   <p class="thanks" data-b="1">Dziękujemy<small>Pytania?</small></p>
-  <div class="note"><p>Rekomendacja dla Bagażomatu: PostgreSQL, ten sam, na którym aplikacja już działa. Najszybszy w 20 z 26 scenariuszy CRUD, w tym we wszystkich zapisach C i odczytach R1–R7. Reguły rezerwacji pilnuje sama baza, mapa i historia w jednym SZBD.</p><p>Koszt: aktualizacje zbiorcze U4 i U6, czyli zadania wsadowe, nie ścieżka klienta. MySQL wygrywa U1 i U6. MongoDB wygrywa U3, U4, D5, R8 (kolekcja połączeń) oraz J1, J4 i J5; J5 to praktycznie remis z MySQL. Z analizy indeksów: IX2 w PostgreSQL nie jest używany, można go pominąć.</p><p>Ograniczenia: jedno stanowisko, trzy przebiegi, jeden klient, dane syntetyczne. Za kartą „Dziękujemy” są slajdy zapasowe.</p><p>Czas: około 50 s.</p></div>
+  <div class="note"><p>Rekomendacja dla Bagażomatu: PostgreSQL, ten sam, na którym aplikacja już działa. Najszybszy w 20 z 26 scenariuszy CRUD, w tym we wszystkich zapisach C i odczytach R1–R7. Reguły rezerwacji pilnuje sama baza, mapa i historia w jednym SZBD.</p><p>Koszt: aktualizacje zbiorcze U4 i U6, czyli zadania wsadowe, nie ścieżka klienta. MySQL wygrywa U1 i U6. MongoDB wygrywa U3, U4, D5, R8 (kolekcja połączeń) oraz J1, J4 i J5; J5 to praktycznie remis z MySQL. Z analizy indeksów: przy L planista nie używa IX2 (przy S używa), więc przy dużych danych ten indeks nie pomaga.</p><p>Ograniczenia: jedno stanowisko, trzy przebiegi, jeden klient, dane syntetyczne. Za kartą „Dziękujemy” są slajdy zapasowe.</p><p>Czas: około 50 s.</p></div>
 </section>

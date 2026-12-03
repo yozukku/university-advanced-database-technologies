@@ -15,9 +15,9 @@
       <div class="screen">
         <div class="zoom">
         <img data-shot="01-rezerwacja" alt="Przechowaj bagaż: Kraków Główny, skrytka średnia, 3 godziny, 20 zł, przycisk Do płatności" data-k="0">
-        <img data-shot="02-wysylka" alt="Wyślij paczkę: trasa ze skrytki Kraków Główny, rozmiar paczki i odbiorca z numerem telefonu" data-k="1">
-        <img data-shot="03-moje-detail" alt="Moje: rezerwacja w Krakowie Głównym, kod dostępu 726 335 z kodem QR i przycisk Otwórz skrytkę" data-k="2">
-        <img data-shot="04-odbior" alt="Do odbioru: odbiorca widzi paczkę z Krakowa, kod odbioru 620 189 i śledzenie przesyłki" data-k="3">
+        <img data-shot="02-wysylka" alt="Wyślij paczkę: trasa z Krakowa Głównego i rozmiar paczki" data-k="1">
+        <img data-shot="03-moje-detail" alt="Moje: rezerwacja w Krakowie Głównym, kod dostępu 656 549 z kodem QR i przycisk Otwórz skrytkę" data-k="2">
+        <img data-shot="04-odbior" alt="Do odbioru: odbiorca widzi paczkę z Krakowa, kod odbioru 206 740 i śledzenie przesyłki" data-k="3">
         <div class="cursor" aria-hidden="true"><svg viewBox="0 0 34 40"><path d="M4 2v30l8-7 5 12 6-3-5-11h11z" fill="oklch(0.22 0.006 264)" stroke="oklch(0.995 0.001 264)" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="tap"></span></div>
         </div>
       </div>
