@@ -1,4 +1,5 @@
 import csv
+import math
 from pathlib import Path
 
 from bench.report.compact import cells
@@ -6,6 +7,10 @@ from bench.report.dataset import ENGINES
 from bench.report.indexes import read
 
 CORE = "CRUD"
+STEADY = ("C1", "C2", "C3", "C4", "C5", "R1", "R2", "R4", "U1", "U2", "U4", "U5", "D1", "D2")
+GROWING = ("R5", "R6", "R7", "C6", "U3", "U6", "D3", "D5")
+ACCESS = ("R4", "R5", "R6", "R7", "J2", "J4")
+WRITES = ("C2", "C3", "C4", "C6", "J1", "U1", "U5")
 FAILING_H1 = {("R5", "pg"), ("C3", "mysql"), ("C3", "neo4j"), ("C4", "pg"), ("C4", "mysql"), ("C4", "mongo"),
               ("C6", "neo4j")}
 
@@ -13,13 +18,17 @@ FAILING_H1 = {("R5", "pg"), ("C3", "mysql"), ("C3", "neo4j"), ("C4", "pg"), ("C4
 class Results:
     def __init__(self, results):
         self.found = cells(results, "L")
+        self.small = cells(results, "S")
         self.h1 = read(results, "h1.json") or {}
+        self.ranges = {(cell["scenario"], cell["engine"], cell["config"]): (cell["min"], cell["max"])
+                       for cell in (read(results, "qa.json") or {}).get("L", {}).get("cells", [])
+                       if cell["state"] == "complete"}
         self.plans = {}
         path = Path(results) / "explain_summary.csv"
         if path.is_file():
             with path.open(newline="", encoding="utf-8") as source:
-                self.plans = {(row["scenario"], row["engine"], row["config"]): row for row in csv.DictReader(source)
-                              if row["size"] == "L"}
+                self.plans = {(row["size"], row["scenario"], row["engine"], row["config"]): row
+                              for row in csv.DictReader(source)}
 
     def times(self, scenario, config="idx"):
         return {engine: self.found[scenario, engine, config] for engine in ENGINES
@@ -48,13 +57,50 @@ class Results:
         return {(cell["scenario"], cell["engine"]) for cell in self.h1.get("cells", [])
                 if cell["size"] == "L" and not cell["holds"]}
 
-    def uses(self, scenario, engine, index):
-        return index in self.plans[scenario, engine, "idx"]["index"]
+    def uses(self, scenario, engine, index, size="L"):
+        return index in self.plans[size, scenario, engine, "idx"]["index"]
+
+    def added(self, scenario, engine):
+        names = self.plans["L", scenario, engine, "idx"]["index"].split(";")
+        return any(name.strip().startswith(("ix", "jx")) for name in names)
+
+    def spread(self, scenario):
+        found = self.times(scenario).values()
+        return max(found) / min(found)
+
+    def growth(self, scenario):
+        return [self.found[scenario, engine, "idx"] / self.small[scenario, engine, "idx"] for engine in ENGINES]
+
+    def multiple(self, engine):
+        names = {key[0] for key in self.found if key[0][0] in CORE}
+        return math.exp(sum(math.log(self.times(scenario)[engine] / min(self.times(scenario).values()))
+                            for scenario in names) / len(names))
+
+    def overlap(self, scenario, engine):
+        (base_low, base_high), (idx_low, idx_high) = (self.ranges[scenario, engine, "base"],
+                                                      self.ranges[scenario, engine, "idx"])
+        return base_low <= idx_high and idx_low <= base_high
+
+    def pairs(self, scenarios):
+        return [(scenario, engine) for scenario in scenarios for engine in ENGINES
+                if (scenario, engine, "base") in self.found and (scenario, engine, "idx") in self.found]
 
 
 CLAIMS = [
     ("rozdz. 6, 11: PostgreSQL wygrywa najwięcej scenariuszy podstawowych",
      lambda r: max(ENGINES, key=lambda engine: len(r.won(engine))) == "pg"),
+    ("rozdz. 6, 11: PostgreSQL wygrywa większość scenariuszy podstawowych",
+     lambda r: len(r.won("pg")) * 2 > len({key[0] for key in r.found if key[0][0] in CORE})),
+    ("rozdz. 6, 11: PostgreSQL ma najmniejszą średnią krotność czasu względem najszybszego",
+     lambda r: min(ENGINES, key=r.multiple) == "pg"),
+    ("rozdz. 6: R3 ma największą rozpiętość czasów wśród odczytów",
+     lambda r: max((key[0] for key in r.found if key[0][0] == "R"), key=r.spread) == "R3"),
+    ("rozdz. 6: scenariusze stałej liczby operacji rosną od S do L najwyżej 3 razy",
+     lambda r: all(max(r.growth(scenario)) < 3 for scenario in STEADY)),
+    ("rozdz. 6: odczyty okien czasu i zapisy zbiorowe rosną od S do L ponad 3,5 raza",
+     lambda r: all(min(r.growth(scenario)) > 3.5 for scenario in GROWING)),
+    ("rozdz. 6: D2 — MongoDB wolniejszy od PostgreSQL", lambda r: r.times("D2")["mongo"] > r.times("D2")["pg"]),
+    ("rozdz. 11: D3 — MongoDB wolniejszy od PostgreSQL", lambda r: r.times("D3")["mongo"] > r.times("D3")["pg"]),
     ("rozdz. 6, 11: Neo4j nie wygrywa żadnego scenariusza podstawowego", lambda r: not r.won("neo4j")),
     ("rozdz. 6: R3 — PostgreSQL najszybszy, co najmniej 5 razy przed drugim SZBD",
      lambda r: r.fastest("R3") == "pg" and r.gap("R3") >= 5),
@@ -69,10 +115,42 @@ CLAIMS = [
     ("rozdz. 7: R4–R7 szybsze w IDX we wszystkich SZBD poza R5 w PostgreSQL",
      lambda r: all((r.ratio(scenario, engine) < 1) != ((scenario, engine) == ("R5", "pg"))
                    for scenario in ("R4", "R5", "R6", "R7") for engine in ENGINES)),
-    ("rozdz. 7: R5 — plan IDX PostgreSQL przy L nie używa IX2", lambda r: not r.uses("R5", "pg", "ix2")),
+    ("rozdz. 7, 11: R4 zyskuje w IDX więcej niż R5–R7 w każdym SZBD",
+     lambda r: all(r.ratio("R4", engine) < min(r.ratio(scenario, engine) for scenario in ("R5", "R6", "R7"))
+                   for engine in ENGINES)),
+    ("rozdz. 7: R5 — plan IDX PostgreSQL przy L nie używa IX2, a przy S używa", lambda r: not r.uses("R5", "pg", "ix2")
+     and r.uses("R5", "pg", "ix2", "S")),
+    ("rozdz. 7: w IDX każdy plan R4–R7, J2 i J4 używa dodanego indeksu poza R5 w PostgreSQL",
+     lambda r: all(r.added(scenario, engine) != ((scenario, engine) == ("R5", "pg"))
+                   for scenario in ACCESS for engine in ENGINES if ("L", scenario, engine, "idx") in r.plans)),
+    ("rozdz. 7: U3 — plan IDX PostgreSQL, MySQL i Neo4j nie używa IX2",
+     lambda r: not any(r.uses("U3", engine, "ix2") for engine in ("pg", "mysql", "neo4j"))),
+    ("rozdz. 7: C3 i C4 — średnie BASE i IDX różnią się najwyżej o 10%",
+     lambda r: all(abs(r.ratio(scenario, engine) - 1) < 0.1 for scenario, engine in r.pairs(("C3", "C4")))),
+    ("rozdz. 7: U1 — największy iloraz IDX / BASE ma MySQL",
+     lambda r: max(ENGINES, key=lambda engine: r.ratio("U1", engine)) == "mysql"),
     ("rozdz. 7, 9: R4 i J2 w IDX ponad dziesięciokrotnie szybsze w każdym SZBD",
      lambda r: all(r.ratio(scenario, engine) < 0.1 for scenario in ("R4", "J2") for engine in ENGINES
                    if (scenario, engine, "base") in r.found)),
+    ("rozdz. 8, 11: J2 ma najmniejszy iloraz IDX / BASE w projekcie",
+     lambda r: min(r.pairs({key[0] for key in r.found}), key=lambda pair: r.ratio(*pair))[0] == "J2"),
+    ("rozdz. 8: J4 zyskuje mniej niż J2 w każdym SZBD",
+     lambda r: all(r.ratio("J4", engine) > r.ratio("J2", engine) for engine in ("pg", "mysql", "mongo"))),
+    ("rozdz. 8, 11: J1 w MySQL ma największy iloraz IDX / BASE wśród zapisów",
+     lambda r: max(r.pairs(WRITES), key=lambda pair: r.ratio(*pair)) == ("J1", "mysql")),
+    ("rozdz. 9: dwa największe ilorazy zapisów to J1 i U1 w MySQL",
+     lambda r: set(sorted(r.pairs(WRITES), key=lambda pair: r.ratio(*pair))[-2:]) == {("J1", "mysql"), ("U1", "mysql")}),
+    ("rozdz. 9: U1 w PostgreSQL i U5 w MongoDB spowalniają najwyżej o 10%",
+     lambda r: r.ratio("U1", "pg") < 1.1 and r.ratio("U5", "mongo") < 1.1),
+    ("rozdz. 9: ilorazy odczytów H1-S poza R5 w PostgreSQL leżą poniżej 1",
+     lambda r: all((r.ratio(*pair) < 1) != (pair == ("R5", "pg")) for pair in r.pairs(ACCESS))),
+    ("rozdz. 9: ilorazy wstawień C2–C6 leżą między 0,9 a 1,1",
+     lambda r: all(0.9 <= r.ratio(*pair) <= 1.1 for pair in r.pairs(("C2", "C3", "C4", "C6")))),
+    ("rozdz. 9: w większości zapisów bez potwierdzenia H1 zakresy min–max BASE i IDX się nakładają",
+     lambda r: sum(r.overlap(*pair) for pair in r.failing() if pair != ("R5", "pg")) * 2
+     > len(r.failing() - {("R5", "pg")})),
+    ("rozdz. 9: C3 i C6 w Neo4j — zakresy min–max BASE i IDX się nakładają",
+     lambda r: r.overlap("C3", "neo4j") and r.overlap("C6", "neo4j")),
     ("rozdz. 8: J2 — iloraz IDX / BASE poniżej 0,01 w każdym SZBD",
      lambda r: all(r.ratio("J2", engine) < 0.01 for engine in ("pg", "mysql", "mongo"))),
     ("rozdz. 7: U1 i U5 wolniejsze w IDX we wszystkich SZBD",

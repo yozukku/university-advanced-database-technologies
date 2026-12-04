@@ -49,4 +49,4 @@ Kwit ma cztery sekcje: Przechowaj, Wyślij, Do odbioru i Moje. W sekcji Przechow
 
 ![Sekcja Przechowaj: wybór automatu, rozmiaru skrytki i czasu z ceną (konto anna)](report/assets/app/przechowaj.png){#fig:app-przechowaj width=13cm}
 
-![Sekcja Moje: bagaż w skrytce, kod dostępu z QR, przyciski Otwórz skrytkę i Przedłuż (konto anna, komputer); sekcja Do odbioru: kod odbioru paczki (konto jan, telefon)](report/assets/app/moje-odbior.png){#fig:app-moje-odbior width=13cm}
+![Sekcja Moje: bagaż w skrytce, kod dostępu z QR, przyciski Otwórz skrytkę i Przedłuż (konto anna, komputer); sekcja Do odbioru: kod odbioru paczki (konto jan, telefon)](report/assets/app/moje-odbior.png){#fig:app-moje-odbior width=16cm}
