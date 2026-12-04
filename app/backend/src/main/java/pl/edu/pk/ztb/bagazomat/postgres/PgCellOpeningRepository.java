@@ -116,6 +116,11 @@ public interface PgCellOpeningRepository extends JpaRepository<CellOpening, Long
 
 	@Override
 	@Modifying
+	@NativeQuery("update cell_opening_ set result_ = 'OPENED' where id_ = :id and result_ = 'PENDING'")
+	int markAccessed(long id);
+
+	@Override
+	@Modifying
 	@NativeQuery("update cell_opening_ set result_ = 'DOOR_FAILED' where id_ = :id and result_ = 'PENDING'")
 	void markDoorFailed(long id);
 }

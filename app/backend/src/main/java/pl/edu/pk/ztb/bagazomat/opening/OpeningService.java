@@ -22,8 +22,10 @@ class OpeningService {
 
 	private static final String DEPOSITED = "DEPOSITED";
 	private static final String COLLECTED = "COLLECTED";
+	private static final String ACCESSED = "ACCESSED";
 	private static final String DOOR_PENDING = "Skrytka czeka na potwierdzenie poprzedniego otwarcia.";
 	private static final String NOT_OPENABLE = "Tej skrytki nie można teraz otworzyć.";
+	private static final String NO_BAG_INSIDE = "Bez kończenia przechowania otworzysz tylko skrytkę, w której jest Twój bagaż.";
 	private static final String NOT_CONFIRMED = "Nie udało się potwierdzić otwarcia skrytki.";
 
 	private final OrderStore orderStore;
@@ -41,21 +43,31 @@ class OpeningService {
 		this.transactionTemplate = transactionTemplate;
 	}
 
-	OpeningView open(Jwt jwt, long reservationId) {
-		PendingOpening opening = transactionTemplate.execute(status -> request(jwt, reservationId));
+	OpeningView open(Jwt jwt, long reservationId, OpeningIntent intent) {
+		PendingOpening opening = transactionTemplate.execute(status -> request(jwt, reservationId, intent));
 		OpeningResult result = doorGateway.open(opening.id());
 		if (result != OpeningResult.PENDING) {
 			transactionTemplate.executeWithoutResult(status -> recordReply(opening, result));
 		}
-		return new OpeningView(opening.id(), opening.purpose(), result);
+		return new OpeningView(opening.id(), opening.purpose(), opening.intent(), result);
 	}
 
-	private PendingOpening request(Jwt jwt, long reservationId) {
+	private PendingOpening request(Jwt jwt, long reservationId, OpeningIntent intent) {
 		OpenableLeg leg = lockOrder(jwt, reservationId);
 		rejectPendingOpening(leg.getOrderId());
-		CodePurpose purpose = purposeOf(doorJournal.lockCell(reservationId));
+		LegStatus legStatus = doorJournal.lockCell(reservationId);
+		if (intent == OpeningIntent.ACCESS) {
+			rejectAccessWithoutBag(leg, legStatus);
+		}
+		CodePurpose purpose = purposeOf(legStatus);
 		long openingId = insertOpening(jwt, reservationId, purpose);
-		return new PendingOpening(openingId, leg.getOrderId(), reservationId, purpose, actorOf(jwt, leg));
+		return new PendingOpening(openingId, leg.getOrderId(), reservationId, purpose, intent, actorOf(jwt, leg));
+	}
+
+	private void rejectAccessWithoutBag(OpenableLeg leg, LegStatus legStatus) {
+		if (leg.getLeg() != Leg.STORAGE || legStatus != LegStatus.OCCUPIED) {
+			throw new ConflictException(NO_BAG_INSIDE);
+		}
 	}
 
 	private OpenableLeg lockOrder(Jwt jwt, long reservationId) {
@@ -95,7 +107,18 @@ class OpeningService {
 			doorJournal.markDoorFailed(opening.id());
 			return;
 		}
+		if (opening.intent() == OpeningIntent.ACCESS) {
+			confirmAccessed(opening);
+			return;
+		}
 		confirmOpened(opening);
+	}
+
+	private void confirmAccessed(PendingOpening opening) {
+		if (doorJournal.markAccessed(opening.id()) == 0) {
+			throw new ConflictException(NOT_CONFIRMED);
+		}
+		auditWriter.write(opening.actor(), AuditEntity.RESERVATION, opening.reservationId(), ACCESSED);
 	}
 
 	private void confirmOpened(PendingOpening opening) {
