@@ -10,6 +10,10 @@ import uno
 from com.sun.star.beans import PropertyValue
 from com.sun.star.connection import NoConnectException
 from com.sun.star.lang import DisposedException
+from com.sun.star.style.BreakType import NONE as PAGE_NONE
+
+WHOLE_ROWS = 30
+CHAPTER_GAP = 900
 
 
 def option(name, value):
@@ -33,24 +37,47 @@ def connect(pipe):
             time.sleep(0.2)
 
 
-def convert(desktop, source, docx, pdf):
+def chapters(document):
+    found = document.getText().createEnumeration()
+    first = True
+    while found.hasMoreElements():
+        paragraph = found.nextElement()
+        if paragraph.supportsService("com.sun.star.text.Paragraph") and paragraph.ParaStyleName == "Heading 1":
+            if not first:
+                paragraph.setPropertyValue("BreakType", PAGE_NONE)
+                paragraph.setPropertyValue("ParaTopMargin", CHAPTER_GAP)
+            first = False
+
+
+def convert(desktop, source, docx, pdf, size, wide_size, wide, flow):
     document = desktop.loadComponentFromURL(Path(source).as_uri(), "_blank", 0, (option("Hidden", True),))
+    if flow:
+        chapters(document)
     indexes = document.getDocumentIndexes()
     if indexes.getCount() == 0:
         sys.exit("Dokument nie ma spisu treści")
-    for position in range(indexes.getCount()):
-        indexes.getByIndex(position).update()
     tables = document.getTextTables()
     for position in range(tables.getCount()):
-        rows = tables.getByIndex(position).getRows()
+        table = tables.getByIndex(position)
+        rows = table.getRows()
+        table.setPropertyValue("Split", rows.getCount() > WHOLE_ROWS)
+        table.setPropertyValue("RepeatHeadline", True)
         for row in range(rows.getCount()):
             rows.getByIndex(row).setPropertyValue("IsSplitAllowed", False)
+        height = wide_size if table.getColumns().getCount() >= wide else size
+        for name in table.getCellNames():
+            paragraphs = table.getCellByName(name).getText().createEnumeration()
+            while paragraphs.hasMoreElements():
+                paragraphs.nextElement().setPropertyValue("CharHeight", height)
+    document.refresh()
+    for position in range(indexes.getCount()):
+        indexes.getByIndex(position).update()
     document.storeToURL(Path(docx).as_uri(), (option("FilterName", "MS Word 2007 XML"),))
     document.storeToURL(Path(pdf).as_uri(), (option("FilterName", "writer_pdf_Export"),))
     document.close(True)
 
 
-def main(source, docx, pdf):
+def main(source, docx, pdf, size, wide_size, wide, flow):
     pipe = f"ztb-report-{os.getpid()}"
     with tempfile.TemporaryDirectory() as profile:
         office = subprocess.Popen(["soffice", "--headless", "--invisible", "--nologo", "--norestore", "--nodefault",
@@ -58,7 +85,7 @@ def main(source, docx, pdf):
         try:
             desktop = connect(pipe)
             try:
-                convert(desktop, source, docx, pdf)
+                convert(desktop, source, docx, pdf, float(size), float(wide_size), int(wide), flow == "flow")
             finally:
                 with contextlib.suppress(DisposedException):
                     desktop.terminate()

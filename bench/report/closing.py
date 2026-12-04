@@ -98,13 +98,17 @@ def catalogue():
     return "\n".join(lines)
 
 
-def sources():
+def entries():
     found = []
     for path in sorted(CHAPTERS.glob("*.md")):
         for entry in FOOTNOTE.findall(path.read_text(encoding="utf-8")):
             if entry not in found:
                 found.append(entry)
-    return "\n".join(f"{index}. {entry}" for index, entry in enumerate(found, 1))
+    return found
+
+
+def sources():
+    return "\n".join(f"{index}. {entry}" for index, entry in enumerate(entries(), 1))
 
 
 TABLES = {

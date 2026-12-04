@@ -1,36 +1,35 @@
-# Cel i zakres pracy
+# Cel, zakres i przypadek biznesowy
 
-## Cel pracy
+## Bagażomat i wybór SZBD dla aplikacji
 
-Według regulaminu przedmiotu temat projektu dotyczy porównania dwóch relacyjnych i dwóch nierelacyjnych SZBD na dużych zbiorach danych, testów wydajności i analizy wyników[^regulamin]. Porównujemy więc operacje CRUD w czterech systemach: relacyjnych PostgreSQL 17 i MySQL 8.4 LTS, dokumentowym MongoDB 8.0 i grafowym Neo4j 5.26 Community. Wszystkie dostają te same dane z jednego przypadku biznesowego, sieci przechowalni bagażu Bagażomat. Sprawdzamy, jak czas operacji zależy od rozmiaru danych, modelu danych i indeksów. Na końcu rekomendujemy SZBD dla Bagażomatu (rozdz. 12).
+Bagażomat to wymyślona sieć automatów ze skrytkami bagażowymi na dworcach, lotniskach i w centrach miast. Najpierw określiliśmy funkcje aplikacji. Klient znajduje automat na mapie i rezerwuje skrytkę rozmiaru S, M lub L na wybrany czas. Płaci, dostaje PIN i otwiera skrytkę zdalnie z telefonu. Może też nadać bagaż do innego automatu. Każde otwarcie drzwiczek trafia do dziennika otwarć, a każda zmiana zamówienia do historii zdarzeń.
 
-## Zakres pracy
+Z tych funkcji wynikają wymagania wobec bazy. Rezerwacje jednej skrytki nie mogą nakładać się w czasie. Wyszukiwanie najbliższych automatów potrzebuje danych przestrzennych. Historia zdarzeń ma zmienną strukturę, więc pasuje do JSON. Dlatego aplikację zbudowaliśmy na PostgreSQL: ograniczenie EXCLUDE blokuje podwójną rezerwację, PostGIS przechowuje położenie automatu, a `jsonb` historię zdarzeń.
 
-- Opis czterech SZBD według wspólnej siatki: zalety, wady, udogodnienia, ograniczenia, awaryjność, bezpieczeństwo, migracje, integracje, skalowalność i obszary biznesowe (rozdz. 2).
-- Jeden deterministyczny zbiór danych w 13 tabelach relacyjnych, w trzech rozmiarach: 500 000, 1 000 000 i 10 000 000 rekordów łącznie. Te same dane trafiają do modelu relacyjnego, dokumentowego i grafowego, a zgodność kopii potwierdzają sumy kontrolne tabel (rozdz. 3).
-- Aplikacja testowa, która generuje i ładuje dane, wykonuje scenariusze i rysuje wykresy, oraz aplikacja Bagażomat działająca na PostgreSQL (rozdz. 4).
-- 26 scenariuszy CRUD (6 C, 8 R, 6 U, 6 D) we wszystkich czterech SZBD i 6 scenariuszy JSON w PostgreSQL, MySQL i MongoDB. Każdy scenariusz mierzymy trzy razy i podajemy średnią (rozdz. 5–7).
-- Indeksy przed i po: konfiguracja BASE, czyli schemat w zaprojektowanej postaci z kluczami, ograniczeniami i ich indeksami, oraz IDX, czyli BASE z czterema indeksami pomocniczymi i dwoma indeksami JSON. Porównanie obejmuje plany zapytań (EXPLAIN) (rozdz. 8).
-- Dwie opcje na ocenę 5.0: dane półstrukturalne JSON w tabeli `audit_event_` (rozdz. 9) oraz automatyzacja testów i generowania wyników jednym poleceniem `make full` (rozdz. 10).
-- Hipoteza H1 z regulaminu: „Zastosowanie indeksów znacząco poprawia wydajność operacji SELECT kosztem spadku wydajności operacji INSERT i UPDATE”[^regulamin]. Weryfikujemy ją porównaniem średnich czasów BASE i IDX oraz planów zapytań (rozdz. 11).
+Logika aplikacji nie zależy od SZBD. Dostęp do danych przechodzi przez interfejsy repozytoriów domeny (porty), a implementację ma tylko adapter PostgreSQL. Do porównania czterech SZBD wybraliśmy więc te przypadki użycia aplikacji i raporty sieci, które wszystkie cztery systemy wykonują na tych samych danych. Scenariusze JSON wykonują trzy z nich, bo Neo4j nie przechowuje zagnieżdżonych map (rozdz. 8).
 
-Poza zakresem pomiarów są testy wielu równoczesnych użytkowników, wpływ ról i szyfrowania na operacje CRUD, replikacja i sharding. Te tematy opisujemy tylko teoretycznie (rozdz. 2).
+## Cel i zakres pracy
 
-## Przypadek biznesowy: Bagażomat
+Celem jest porównanie operacji CRUD w dwóch relacyjnych SZBD (PostgreSQL 17, MySQL 8.4 LTS) i dwóch nierelacyjnych (dokumentowy MongoDB 8.0, grafowy Neo4j 5.26 Community) na jednym zbiorze danych w trzech rozmiarach oraz rekomendacja SZBD dla Bagażomatu. Testy wielu równoczesnych klientów, replikacja i sharding są poza zakresem pomiarów. @Tab:zakres wskazuje, gdzie sprawozdanie realizuje każde wymaganie regulaminu[^regulamin].
 
-Bagażomat to wymyślona sieć automatów do przechowywania bagażu na dworcach, lotniskach i w centrach miast. Każdy automat ma skrytki w trzech rozmiarach: S, M i L. Klient znajduje automat na mapie, rezerwuje skrytkę wybranego rozmiaru na określony czas i płaci. Dostaje kod dostępu (PIN). Skrytkę otwiera zdalnie z aplikacji: najpierw zostawia bagaż, potem go odbiera. Dopóki bagaż nie trafi do skrytki, klient może anulować rezerwację z pełnym zwrotem.
+| Ocena | Wymaganie regulaminu | Realizacja | Rozdz. |
+|---|---|---|---|
+| 3.0 | Opis SZBD, zalety i wady, udogodnienia i ograniczenia, obszary biznesowe | 4 SZBD, dwie tabele porównawcze | 2 |
+| 3.0 | Awaryjność, bezpieczeństwo, migracje, integracje, skalowalność | tabela teoretyczna | 2 |
+| 3.0, 4.0 | Zbiór danych, co najmniej 10 tabel relacyjnych | 13 tabel, diagram ER | 3 |
+| 3.0 | Aplikacja testowa: wymagania, technologie, działanie | harness i aplikacja Bagażomat | 4 |
+| 3.0, 4.0 | Co najmniej 24 scenariusze, po 6 na operację CRUD, średnia z 3 prób | 26 scenariuszy CRUD i 6 JSON, 1 + 3 przebiegi | 5 |
+| 3.0, 4.0 | Cztery SZBD, rozmiary 500 tys., 1 mln i 10 mln rekordów | rozmiary S, M i L | 3, 6 |
+| 4.0 | Co najmniej dwa modele danych | relacyjny, dokumentowy, grafowy | 3 |
+| 4.0 | Indeksy, porównanie przed i po, analiza EXPLAIN | konfiguracje BASE i IDX, plany | 7 |
+| 4.0 | Rozszerzona analiza wyników i wnioski | mechanizm każdego wyniku | 6–9, 11 |
+| 5.0 | Dane półstrukturalne (JSON) | dziennik `audit_event_` | 8 |
+| 5.0 | Hipoteza badawcza | H1 o indeksach | 9 |
+| 5.0 | Automatyzacja testów i generowania wyników | jedno polecenie `make full` | 10 |
+| — | Harmonogram i podział prac | zjazdy i zadania autorów | 12 |
 
-Bagażomat przewozi też bagaż między automatami. Kurier odbiera przesyłkę z automatu nadania i zostawia ją w automacie docelowym. Odbiorcę wskazuje numer telefonu, a przesyłkę odbiera on w aplikacji. Każde otwarcie drzwiczek trafia do dziennika otwarć. Każda zmiana zamówienia, rezerwacji i płatności trafia do historii zdarzeń w formacie JSON. Z tej historii aplikacja pokazuje przebieg zamówienia, a operator odpowiada na żądanie dostępu do danych osobowych[^rodo].
+: Wymagania regulaminu i ich realizacja w sprawozdaniu {#tab:zakres}
 
-Przypadek stawia bazie typowe wymagania systemu rezerwacji (rozdz. 3):
-
-- rezerwacje jednej skrytki nie mogą nakładać się w czasie;
-- suma zwrotów nie może przekroczyć wpłaty;
-- wyszukiwanie najbliższych automatów z wolną skrytką wymaga danych przestrzennych;
-- historia zdarzeń ma zmienną strukturę, więc pasuje do JSON;
-- przesyłki między automatami tworzą sieć, czyli graf.
-
-Każdy z czterech SZBD spełnia te wymagania inaczej. PostgreSQL ma ograniczenia wykluczające i PostGIS, a MySQL zastępuje wykluczenia wyzwalaczami. MongoDB trzyma zamówienie w jednym dokumencie, a Neo4j zapisuje sieć przesyłek jako relacje (rozdz. 2 i 3).
+Szczegóły, pełne tabele wyników, wszystkie wykresy i teksty zapytań zawiera osobny dokument „Materiały dodatkowe” (rozdz. M1–M14). Kod źródłowy jest w repozytorium projektu.
 
 [^regulamin]: Politechnika Krakowska, „Zaawansowane technologie baz danych – Regulamin zajęć”, rok akademicki 2026/27, studia niestacjonarne, §3.
-[^rodo]: Rozporządzenie Parlamentu Europejskiego i Rady (UE) 2016/679 z dnia 27 kwietnia 2016 r. (RODO), art. 15, Dz.Urz. UE L 119 z 4.5.2016, s. 1.

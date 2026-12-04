@@ -1,18 +1,18 @@
 # Wyniki CRUD
 
-Rozdział pokazuje wyniki 26 scenariuszy podstawowych w konfiguracji IDX, w której mierzymy wszystkie scenariusze (rozdz. 6). Każda wartość to średnia z trzech mierzonych przebiegów (rozdz. 5). Tabele i wykresy powstają z katalogu `results/` przy budowaniu sprawozdania, a czasy podane w tekście pochodzą z tych samych plików. Minimum, maksimum i współczynnik zmienności każdej komórki podaje dodatek A.
+Rozdział pokazuje wyniki 26 scenariuszy podstawowych w konfiguracji IDX, w której mierzymy wszystkie scenariusze (rozdz. M5). Każda wartość to średnia z trzech mierzonych przebiegów (rozdz. M4). Tabele i wykresy powstają z katalogu `results/` przy budowaniu sprawozdania, a czasy podane w tekście pochodzą z tych samych plików. Minimum, maksimum i współczynnik zmienności każdej komórki podaje rozdz. M12.
 
 ## Średnie czasy według operacji i rozmiaru
 
-@Tab:C, @tab:R, @tab:U i @tab:D podają średni czas każdego scenariusza dla rozmiarów S, M i L w czterech SZBD. Czas obejmuje cały przebieg: wszystkie zestawy parametrów odczytu albo wszystkie partie zapisu. Liczba operacji jest taka sama dla wszystkich rozmiarów (rozdz. 6).
+@Tab:C, @tab:R, @tab:U i @tab:D podają średni czas każdego scenariusza dla rozmiarów S, M i L w czterech SZBD. Czas obejmuje cały przebieg: wszystkie zestawy parametrów odczytu albo wszystkie partie zapisu. Liczba operacji jest taka sama dla wszystkich rozmiarów (rozdz. M5).
 
 ### Tworzenie (C)
 
 {{ table("C", "Średnie czasy scenariuszy tworzenia (C) w konfiguracji IDX") }}
 
-Scenariusze C1–C5 wykonują stałą liczbę operacji, więc ich czasy nie rosną z rozmiarem danych (@tab:C); wahania między rozmiarami omawiają akapit o C2 i podrozdz. „Zapisy w wielu krótkich transakcjach”. C6 nalicza opłaty dla wszystkich zaległych rezerwacji, a ich liczba rośnie razem ze zbiorem danych. Neo4j jest najwolniejszy we wszystkich scenariuszach tworzenia. W C1 przy rozmiarze L potrzebuje {{ mean("C1", "neo4j", "idx") }} ms, a PostgreSQL {{ mean("C1", "pg", "idx") }} ms. Czas każdego zapisu w Neo4j obejmuje pierwszą kompilację zapytań Cypher na świeżo uruchomionej JVM (rozdz. 5).
+Scenariusze C1–C5 wykonują stałą liczbę operacji, więc ich czasy nie rosną z rozmiarem danych (@tab:C); wahania między rozmiarami omawiają akapit o C2 i podrozdz. „Zapisy w wielu krótkich transakcjach”. C6 nalicza opłaty dla wszystkich zaległych rezerwacji, a ich liczba rośnie razem ze zbiorem danych. Neo4j jest najwolniejszy we wszystkich scenariuszach tworzenia. W C1 przy rozmiarze L potrzebuje {{ mean("C1", "neo4j", "idx") }} ms, a PostgreSQL {{ mean("C1", "pg", "idx") }} ms. Czas każdego zapisu w Neo4j obejmuje pierwszą kompilację zapytań Cypher na świeżo uruchomionej JVM (rozdz. M4).
 
-W C2 MongoDB potrzebuje {{ mean("C2", "mongo", "idx") }} ms, a PostgreSQL {{ mean("C2", "pg", "idx") }} ms. W modelu dokumentowym wpis dziennika drzwi jest osadzony w dokumencie zamówienia, w tablicy otwarć kodu dostępu (rozdz. 3). C2 nie wstawia więc w MongoDB małych wierszy, tylko zmienia dokumenty zamówień operacją `$push` z filtrami tablic. Selektor rozkłada 100 000 wpisów po kolei na aktywne kody ważne w chwili T0: 3 763 przy S, 5 530 przy M i 37 303 przy L, czyli około 27, 18 i 3 wpisów na kod (rozdz. 6). Przy S te same dokumenty zamówień są więc zmieniane wielokrotnie i rosną. Prawdopodobnie dlatego czas C2 w MongoDB maleje z rozmiarem danych ({{ mean("C2", "mongo", "idx", "S") }}, {{ mean("C2", "mongo", "idx", "M") }} i {{ mean("C2", "mongo", "idx") }} ms), a w PostgreSQL i MySQL, które wstawiają osobne wiersze, takiego spadku nie ma.
+W C2 MongoDB potrzebuje {{ mean("C2", "mongo", "idx") }} ms, a PostgreSQL {{ mean("C2", "pg", "idx") }} ms. W modelu dokumentowym wpis dziennika drzwi jest osadzony w dokumencie zamówienia, w tablicy otwarć kodu dostępu (rozdz. M2). C2 nie wstawia więc w MongoDB małych wierszy, tylko zmienia dokumenty zamówień operacją `$push` z filtrami tablic. Selektor rozkłada 100 000 wpisów po kolei na aktywne kody ważne w chwili T0: 3 763 przy S, 5 530 przy M i 37 303 przy L, czyli około 27, 18 i 3 wpisów na kod (rozdz. M5). Przy S te same dokumenty zamówień są więc zmieniane wielokrotnie i rosną. Prawdopodobnie dlatego czas C2 w MongoDB maleje z rozmiarem danych ({{ mean("C2", "mongo", "idx", "S") }}, {{ mean("C2", "mongo", "idx", "M") }} i {{ mean("C2", "mongo", "idx") }} ms), a w PostgreSQL i MySQL, które wstawiają osobne wiersze, takiego spadku nie ma.
 
 ### Odczyt (R)
 
@@ -60,15 +60,15 @@ R8 wyznacza punkty osiągalne z punktu startowego po połączeniach przesyłek z
 
 {{ fig("R8", "Czas odczytu R8 (punkty osiągalne po połączeniach przesyłek) w czterech SZBD") }}
 
-MongoDB i Neo4j czytają gotowe połączenia między punktami: kolekcję `shipLinks` z indeksem `(from, at)` i relacje `SHIPS_TO` z datą przesyłki (rozdz. 3). PostgreSQL i MySQL wyznaczają połączenia w kolejnych krokach rekurencyjnego CTE ze złączenia sześciu tabel: przesyłki, zamówienia, dwóch nóg rezerwacji i dwóch skrytek. Model grafowy nie daje tu Neo4j przewagi nad MongoDB. Plan Neo4j składa się z wyszukania punktu startowego w indeksie unikalnym i jednego operatora najkrótszej ścieżki `SHORTEST 1`. Z planów nie wynika, dlaczego ten operator działa wolniej niż `$graphLookup` w MongoDB.
+MongoDB i Neo4j czytają gotowe połączenia między punktami: kolekcję `shipLinks` z indeksem `(from, at)` i relacje `SHIPS_TO` z datą przesyłki (rozdz. M2). PostgreSQL i MySQL wyznaczają połączenia w kolejnych krokach rekurencyjnego CTE ze złączenia sześciu tabel: przesyłki, zamówienia, dwóch nóg rezerwacji i dwóch skrytek. Model grafowy nie daje tu Neo4j przewagi nad MongoDB. Plan Neo4j składa się z wyszukania punktu startowego w indeksie unikalnym i jednego operatora najkrótszej ścieżki `SHORTEST 1`. Z planów nie wynika, dlaczego ten operator działa wolniej niż `$graphLookup` w MongoDB.
 
 ### Zapisy w wielu krótkich transakcjach (C3, C4, U2, D2)
 
-C3, C4, U2 i D2 wykonują po 1000 transakcji, każda z trwałym zatwierdzeniem (rozdz. 5). W tych scenariuszach różnice między SZBD są najmniejsze w całym zestawie (@fig:heatmap-L), a czasy nie rosną z rozmiarem danych (@tab:scaling). Każda transakcja dotyka kilku wierszy znalezionych przez indeksy, więc jej koszt nie rośnie z liczbą rekordów. SZBD różnią się liczbą wywołań w transakcji (dodatek C). W PostgreSQL rezerwacja C3 to jedno polecenie z wyrażeniami `with`, w MySQL pięć poleceń, w MongoDB sześć wywołań, a w Neo4j jedno zapytanie Cypher. Mimo to przy rozmiarze L MySQL ma w C3 krótszy czas niż PostgreSQL: {{ mean("C3", "mysql", "idx") }} ms wobec {{ mean("C3", "pg", "idx") }} ms (@fig:C3). Sama liczba wywołań nie wyznacza więc kolejności SZBD.
+C3, C4, U2 i D2 wykonują po 1000 transakcji, każda z trwałym zatwierdzeniem (rozdz. M4). W tych scenariuszach różnice między SZBD są najmniejsze w całym zestawie (@fig:heatmap-L), a czasy nie rosną z rozmiarem danych (@tab:scaling). Każda transakcja dotyka kilku wierszy znalezionych przez indeksy, więc jej koszt nie rośnie z liczbą rekordów. SZBD różnią się liczbą wywołań w transakcji (rozdz. M14). W PostgreSQL rezerwacja C3 to jedno polecenie z wyrażeniami `with`, w MySQL pięć poleceń, w MongoDB sześć wywołań, a w Neo4j jedno zapytanie Cypher. Mimo to przy rozmiarze L MySQL ma w C3 krótszy czas niż PostgreSQL: {{ mean("C3", "mysql", "idx") }} ms wobec {{ mean("C3", "pg", "idx") }} ms (@fig:C3). Sama liczba wywołań nie wyznacza więc kolejności SZBD.
 
 {{ fig("C3", "Czas zapisu C3 (rezerwacja skrytki, 1000 transakcji) w czterech SZBD") }}
 
-Czasy tych scenariuszy różnią się jednak między rozmiarami niemonotonicznie. U2 w MySQL trwa {{ mean("U2", "mysql", "idx", "S") }} ms przy S, {{ mean("U2", "mysql", "idx", "M") }} ms przy M i {{ mean("U2", "mysql", "idx") }} ms przy L, a D2 w PostgreSQL {{ mean("D2", "pg", "idx", "S") }}, {{ mean("D2", "pg", "idx", "M") }} i {{ mean("D2", "pg", "idx") }} ms. C3 i C4 w MySQL są przy S o ponad połowę wolniejsze niż przy M i L. Rozrzut trzech przebiegów jednej komórki jest przy tym zwykle dużo mniejszy (dodatek A). Kolejność SZBD też się zmienia: w C3 i C4 przy S najszybszy jest PostgreSQL, a przy M i L MySQL; w U2 i D2 przy M najszybszy jest MySQL, a przy S i L PostgreSQL.
+Czasy tych scenariuszy różnią się jednak między rozmiarami niemonotonicznie. U2 w MySQL trwa {{ mean("U2", "mysql", "idx", "S") }} ms przy S, {{ mean("U2", "mysql", "idx", "M") }} ms przy M i {{ mean("U2", "mysql", "idx") }} ms przy L, a D2 w PostgreSQL {{ mean("D2", "pg", "idx", "S") }}, {{ mean("D2", "pg", "idx", "M") }} i {{ mean("D2", "pg", "idx") }} ms. C3 i C4 w MySQL są przy S o ponad połowę wolniejsze niż przy M i L. Rozrzut trzech przebiegów jednej komórki jest przy tym zwykle dużo mniejszy (rozdz. M12). Kolejność SZBD też się zmienia: w C3 i C4 przy S najszybszy jest PostgreSQL, a przy M i L MySQL; w U2 i D2 przy M najszybszy jest MySQL, a przy S i L PostgreSQL.
 
 Te odwrócenia sprawdziliśmy po pomiarach w osobnej sesji diagnostycznej. Jej dane i skrypt leżą w katalogu `results/diag-g3/` i nie wchodzą do tabel sprawozdania. Komputer był w niej bardziej obciążony niż podczas pomiarów, więc jej czasy bezwzględne są wyższe i porównujemy tylko czasy z tej samej sesji. Wyniki są następujące:
 
@@ -80,11 +80,11 @@ Czas tych scenariuszy zależy więc w dużej mierze od opóźnienia trwałego za
 
 ### U6 w PostgreSQL
 
-U6 zmienia status wszystkich przeterminowanych aktywnych kodów dostępu na REVOKED. Przy rozmiarze L PostgreSQL potrzebuje {{ mean("U6", "pg", "idx") }} ms, a MySQL {{ mean("U6", "mysql", "idx") }} ms (@fig:U6). Liczba zmienianych wierszy i liczba partii są we wszystkich SZBD równe, co sprawdza porównanie zapisów (rozdz. 5).
+U6 zmienia status wszystkich przeterminowanych aktywnych kodów dostępu na REVOKED. Przy rozmiarze L PostgreSQL potrzebuje {{ mean("U6", "pg", "idx") }} ms, a MySQL {{ mean("U6", "mysql", "idx") }} ms (@fig:U6). Liczba zmienianych wierszy i liczba partii są we wszystkich SZBD równe, co sprawdza porównanie zapisów (rozdz. M4).
 
 {{ fig("U6", "Czas aktualizacji U6 (unieważnienie przeterminowanych kodów) w czterech SZBD; skala logarytmiczna") }}
 
-PostgreSQL przy każdej aktualizacji zapisuje nową wersję wiersza. Jeśli zmieniona kolumna występuje w jakimkolwiek indeksie tabeli, także w predykacie indeksu częściowego, aktualizacja nie może być typu HOT i dopisuje nowe wpisy do wszystkich indeksów tabeli. Kolumna `status_` występuje w predykacie ograniczenia wykluczającego `access_code_active_purpose__ex`. Tabela `access_code_` ma cztery indeksy: klucz główny, indeks kolumny `reservation_id_` i dwa indeksy GiST ograniczeń wykluczających. W MySQL ograniczenia wykluczające zastępują wyzwalacze, a żaden indeks pomocniczy `access_code_` nie zawiera kolumny `status_`. InnoDB zmienia więc tylko wiersz w indeksie klastrowym. Planów aktualizacji U6 nie zapisujemy (rozdz. 5), więc to wyjaśnienie wynika ze schematu, a nie z planu.
+PostgreSQL przy każdej aktualizacji zapisuje nową wersję wiersza. Jeśli zmieniona kolumna występuje w jakimkolwiek indeksie tabeli, także w predykacie indeksu częściowego, aktualizacja nie może być typu HOT i dopisuje nowe wpisy do wszystkich indeksów tabeli. Kolumna `status_` występuje w predykacie ograniczenia wykluczającego `access_code_active_purpose__ex`. Tabela `access_code_` ma cztery indeksy: klucz główny, indeks kolumny `reservation_id_` i dwa indeksy GiST ograniczeń wykluczających. W MySQL ograniczenia wykluczające zastępują wyzwalacze, a żaden indeks pomocniczy `access_code_` nie zawiera kolumny `status_`. InnoDB zmienia więc tylko wiersz w indeksie klastrowym. Planów aktualizacji U6 nie zapisujemy (rozdz. M4), więc to wyjaśnienie wynika ze schematu, a nie z planu.
 
 ### Usuwanie zbiorowe D3 i D5
 
@@ -98,7 +98,7 @@ W D5 kolejność jest inna: najszybszy jest MongoDB ({{ mean("D5", "mongo", "idx
 
 ## Skalowanie z rozmiarem danych
 
-@Tab:scaling podaje wykładnik *b* zależności *t* ≈ *a* · *n*^*b*^, gdzie *t* to średni czas scenariusza, a *n* to liczba rekordów zbioru (500 000, 1 000 000 i 10 000 000). Wykładnik to nachylenie prostej dopasowanej metodą najmniejszych kwadratów do punktów (log *n*, log *t*) dla rozmiarów S, M i L. Wartość bliska 0 oznacza czas niezależny od rozmiaru danych, a wartość bliska 1 czas proporcjonalny do liczby rekordów. Liczba operacji jest stała, ale w zapisach zbiorowych (rozdz. 5) liczba zmienianych wierszy zależy od rozmiaru danych.
+@Tab:scaling podaje wykładnik *b* zależności *t* ≈ *a* · *n*^*b*^, gdzie *t* to średni czas scenariusza, a *n* to liczba rekordów zbioru (500 000, 1 000 000 i 10 000 000). Wykładnik to nachylenie prostej dopasowanej metodą najmniejszych kwadratów do punktów (log *n*, log *t*) dla rozmiarów S, M i L. Wartość bliska 0 oznacza czas niezależny od rozmiaru danych, a wartość bliska 1 czas proporcjonalny do liczby rekordów. Liczba operacji jest stała, ale w zapisach zbiorowych (rozdz. M4) liczba zmienianych wierszy zależy od rozmiaru danych.
 
 {{ dataset("scaling", "Wykładnik skalowania b czasu względem liczby rekordów (S, M, L), konfiguracja IDX") }}
 
@@ -119,3 +119,49 @@ W R1 model dokumentowy nie daje MongoDB przewagi. Zamówienie z rezerwacjami, ko
 W D2 MongoDB ({{ mean("D2", "mongo", "idx") }} ms) jest szybszy od MySQL ({{ mean("D2", "mysql", "idx") }} ms) i Neo4j ({{ mean("D2", "neo4j", "idx") }} ms), ale wolniejszy od PostgreSQL ({{ mean("D2", "pg", "idx") }} ms). Osadzenie zastępuje usuwanie wierszy z sześciu tabel usunięciem jednego dokumentu. Zgłoszenia `incidents` i pochodne połączenia `shipLinks` są jednak osobnymi kolekcjami, więc wymagają dodatkowych wywołań w tej samej transakcji. Przy M kolejność jest inna (@tab:D), a w sesji diagnostycznej PostgreSQL i MongoDB różniły się w D2 o najwyżej 11% (podrozdz. „Zapisy w wielu krótkich transakcjach”), więc D2 nie rozstrzyga o przewadze modelu.
 
 W R8 model danych decyduje o wyniku najwyraźniej: MongoDB i Neo4j czytają gotowe połączenia między punktami, a model relacyjny wyznacza je złączeniami w każdym kroku rekurencji (podrozdz. „Wybrane przypadki”). W C2, D3 i D5 o wyniku decyduje osadzenie w MongoDB. Przyspiesza usuwanie całych zamówień (D5), ale spowalnia dopisywanie i usuwanie pojedynczych wpisów dziennika drzwi (C2, D3), bo każda taka zmiana jest aktualizacją dokumentu zamówienia, a nie wstawieniem lub usunięciem małego wiersza.
+
+## Wykresy pozostałych scenariuszy
+
+Rysunki od @fig:C1 do @fig:heatmap-M pokazują średnie czasy pozostałych scenariuszy podstawowych w konfiguracji IDX dla rozmiarów S, M i L, z wąsami min–max, oraz mapy cieplne dla rozmiarów S i M.
+
+{{ fig("C1", "C1: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max") }}
+
+{{ fig("C2", "C2: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max") }}
+
+{{ fig("C4", "C4: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max") }}
+
+{{ fig("C5", "C5: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max") }}
+
+{{ fig("C6", "C6: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max; skala logarytmiczna") }}
+
+{{ fig("R2", "R2: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max") }}
+
+{{ fig("R4", "R4: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max") }}
+
+{{ fig("R5", "R5: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max; skala logarytmiczna") }}
+
+{{ fig("R6", "R6: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max; skala logarytmiczna") }}
+
+{{ fig("R7", "R7: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max") }}
+
+{{ fig("U1", "U1: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max") }}
+
+{{ fig("U2", "U2: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max") }}
+
+{{ fig("U3", "U3: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max; skala logarytmiczna") }}
+
+{{ fig("U4", "U4: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max") }}
+
+{{ fig("U5", "U5: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max") }}
+
+{{ fig("D1", "D1: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max") }}
+
+{{ fig("D2", "D2: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max") }}
+
+{{ fig("D4", "D4: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max; skala logarytmiczna") }}
+
+{{ fig("D6", "D6: średni czas trzech przebiegów w konfiguracji IDX według SZBD i rozmiaru danych, wąsy: min–max; skala logarytmiczna") }}
+
+{{ fig("heatmap-S", "Średni czas scenariuszy CRUD w konfiguracji IDX przy rozmiarze S jako krotność czasu najszybszego SZBD w danym scenariuszu; skala logarytmiczna") }}
+
+{{ fig("heatmap-M", "Średni czas scenariuszy CRUD w konfiguracji IDX przy rozmiarze M jako krotność czasu najszybszego SZBD w danym scenariuszu; skala logarytmiczna") }}
