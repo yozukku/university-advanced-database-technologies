@@ -111,6 +111,7 @@ class ShipmentSendTests {
 		long destinationId = incoming.getFirst().path("reservationId").asLong();
 		open(ANNA, destinationId, HttpStatus.NOT_FOUND);
 		Assertions.assertEquals(List.of(), list(ANNA, "/api/shipments/incoming/" + orderId + "/codes"));
+		Assertions.assertEquals(List.of(), list(ANNA, "/api/orders/" + orderId + "/codes"));
 		List<JsonNode> codes = list(JAN, "/api/shipments/incoming/" + orderId + "/codes");
 		Assertions.assertEquals(List.of("PICK_UP"), codes.stream().map(code -> code.path("purpose").asString()).toList());
 		Assertions.assertEquals(6, codes.getFirst().path("pin").asString().length());
