@@ -4,6 +4,7 @@ export COMPOSE_PROJECT_NAME ?= ztb
 export ZTB_HOST_MACOS = $(shell sw_vers -productVersion 2>/dev/null || echo unknown)
 export ZTB_HOST_MODEL = $(shell sysctl -n hw.model 2>/dev/null || echo unknown)
 export ZTB_HOST_ORBSTACK = $(shell orb version 2>/dev/null || echo unknown)
+export ZTB_PLATFORM ?= linux/$(shell uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
 
 SIZE ?= S
 SIZES ?= S M L
@@ -78,7 +79,7 @@ ping: require-engine
 	    mongo) $(BENCH) exec -T mongo mongosh --quiet --norc --eval 'print(db.version()); if (rs.status().ok !== 1) quit(1)';; \
 	    neo4j) $(BENCH) exec -T neo4j sh -ec 'cypher-shell -u neo4j -p "$${NEO4J_AUTH#*/}" "CALL dbms.components() YIELD versions RETURN versions"';; \
 	esac
-	@arch=$$($(BENCH) exec -T "$(ENGINE)" uname -m) && printf '%s\n' "$$arch" && test "$$arch" = aarch64
+	@arch=$$($(BENCH) exec -T "$(ENGINE)" uname -m) && printf '%s\n' "$$arch" && test "$$arch" = "$$(echo '$(ZTB_PLATFORM)' | sed 's|linux/||;s/amd64/x86_64/;s/arm64/aarch64/')"
 
 down: require-engine
 	@$(BENCH) stop "$(ENGINE)"
