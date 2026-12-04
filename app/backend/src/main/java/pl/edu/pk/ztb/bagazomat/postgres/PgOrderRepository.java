@@ -19,9 +19,14 @@ public interface PgOrderRepository extends JpaRepository<Order, Long>, OrderStor
 
 	String STORAGE_ORDERS = """
 			select o.id_ as id, o.number_ as number, o.status_ as status, o.size_ as size, o.price_ as price,
-			       o.payment_deadline_ as "paymentDeadline", o.created_at_ as "createdAt",
+			       (select coalesce(sum(p.amount_), 0) from payment_ p
+			        where p.order_id_ = o.id_ and p.refundable_id_ is not null) as paid,
+			       (select min(p.completed_at_) from payment_ p
+			        where p.order_id_ = o.id_ and p.kind_ = 'CHARGE' and p.status_ = 'COMPLETED') as "paidAt",
+			       o.payment_deadline_ as "paymentDeadline", o.created_at_ as "createdAt", o.closed_at_ as "closedAt",
 			       r.id_ as "reservationId", r.status_ as "reservationStatus", r.from_ as "from", r.to_ as "to",
-			       l.name_ as "lockermatName", l.address_ as "lockermatAddress", c.number_ as "cellNumber"
+			       r.deposited_at_ as "depositedAt", r.collected_at_ as "collectedAt",
+			       l.id_ as "lockermatId", l.name_ as "lockermatName", l.address_ as "lockermatAddress", c.number_ as "cellNumber"
 			from order_ o
 			         join customer_ u on u.id_ = o.customer_id_
 			         join reservation_ r on r.order_id_ = o.id_

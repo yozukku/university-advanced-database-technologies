@@ -12,4 +12,6 @@ public interface AccessCodeStore {
 	List<ActiveCode> findActiveByOrderId(long orderId);
 
 	void revokeActiveCodes(long orderId);
+
+	void extendValidity(long reservationId, Instant validTo);
 }
