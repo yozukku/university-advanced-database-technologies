@@ -229,12 +229,14 @@ def test_payment_pending_charge_unique(db):
     assert_duplicate(rejected(payment, db, 4, 1, "PENDING"), "payment_.payment_pending_charge__uq")
 
 
-def test_cell_opening_code_live_unique(db):
+def test_cell_opening_code_pending_unique(db):
     reservation(db, 1, 1, 1, 10, 12)
     access_code(db, 1, 1, "DROP_OFF", 1, 10, 12)
     opening(db, 1, 1, "DOOR_FAILED")
-    opening(db, 2, 1, "PENDING")
-    assert_duplicate(rejected(opening, db, 3, 1, "OPENED"), "cell_opening_.cell_opening_code_live__uq")
+    opening(db, 2, 1, "OPENED")
+    opening(db, 3, 1, "OPENED")
+    opening(db, 4, 1, "PENDING")
+    assert_duplicate(rejected(opening, db, 5, 1, "PENDING"), "cell_opening_.cell_opening_code_pending__uq")
 
 
 def test_adjacent_intervals_are_accepted(db):
