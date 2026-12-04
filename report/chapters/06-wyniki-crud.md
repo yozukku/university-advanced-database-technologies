@@ -14,9 +14,13 @@ PostgreSQL jest najszybszy w większości scenariuszy i ma najmniejszą średni�
 
 ## Wyniki według operacji
 
+@Tab:winners wskazuje najszybszy SZBD w każdym scenariuszu podstawowym przy rozmiarze L.
+
+{{ dataset("winners", "Najszybszy SZBD według operacji: scenariusze, które wygrywa, rozmiar L, konfiguracja IDX") }}
+
 **Tworzenie (C).** C1–C5 wykonują stałą liczbę operacji, więc ich czas nie rośnie z rozmiarem danych. C6 nalicza opłaty wszystkim zaległym rezerwacjom, których przybywa z rozmiarem. W C2 MongoDB ({{ ms("C2", "mongo", "idx") }} ms) jest wolniejszy od PostgreSQL ({{ ms("C2", "pg", "idx") }} ms), bo wpis dziennika drzwi jest osadzony w dokumencie zamówienia: zamiast wstawić mały wiersz, MongoDB zmienia dokument operacją `$push`.
 
-**Odczyt (R).** PostgreSQL wygrywa siedem z ośmiu odczytów. Największą rozpiętość ma odczyt przestrzenny R3 (@fig:R3): wszystkie SZBD znajdują automaty w promieniu przez indeks przestrzenny, ale tylko PostgreSQL sprawdza wolną skrytkę indeksem GiST ograniczenia EXCLUDE i czyta wyłącznie rezerwacje nakładające się na okno. MySQL czyta wszystkie rezerwacje skrytki przez B-drzewo, a Neo4j filtruje rozmiar skrytki dopiero po przejściu relacji. Przy L daje to {{ ms("R3", "pg", "idx") }} ms w PostgreSQL wobec {{ ms("R3", "mysql", "idx") }} ms w MySQL.
+**Odczyt (R).** Największą rozpiętość ma odczyt przestrzenny R3 (@fig:R3): wszystkie SZBD znajdują automaty w promieniu przez indeks przestrzenny, ale tylko PostgreSQL sprawdza wolną skrytkę indeksem GiST ograniczenia EXCLUDE i czyta wyłącznie rezerwacje nakładające się na okno. MySQL czyta wszystkie rezerwacje skrytki przez B-drzewo, a Neo4j filtruje rozmiar skrytki dopiero po przejściu relacji. Przy L daje to {{ ms("R3", "pg", "idx") }} ms w PostgreSQL wobec {{ ms("R3", "mysql", "idx") }} ms w MySQL.
 
 {{ fig("R3", "R3 (10 najbliższych automatów z wolną skrytką): średni czas z 3 przebiegów, konfiguracja IDX, S, M i L, wąsy min–max; skala logarytmiczna", "12cm") }}
 
@@ -26,7 +30,7 @@ W R8 (zasięg sieci przesyłek, @fig:R8) wygrywa MongoDB ({{ ms("R8", "mongo", "
 
 **Aktualizacja (U).** Żaden SZBD nie wygrywa wszystkich aktualizacji. MySQL jest najszybszy w U1, U5 i U6, bo InnoDB zmienia tylko wiersz w indeksie klastrowym. W U6 PostgreSQL ({{ ms("U6", "pg", "idx") }} ms wobec {{ ms("U6", "mysql", "idx") }} ms w MySQL) zapisuje nową wersję wiersza i nowe wpisy we wszystkich indeksach tabeli, bo zmieniana kolumna `status_` występuje w predykacie ograniczenia EXCLUDE, co wyklucza aktualizację HOT. MongoDB wygrywa U3 i U4, w których jedna operacja na dokumencie zmienia razem z nim dane osadzone.
 
-**Usuwanie (D).** PostgreSQL wygrywa pięć z sześciu usunięć. W D5 najszybszy jest MongoDB ({{ ms("D5", "mongo", "idx") }} ms): usunięcie dokumentu zamówienia usuwa od razu jego rezerwacje, kody i płatności, a PostgreSQL ({{ ms("D5", "pg", "idx") }} ms) i MySQL usuwają wiersze z siedmiu tabel (@fig:D5). W D4 MongoDB jest najwolniejszy, bo `$lookup` szuka zamówień osobno dla każdego klienta zamiast jednego antyzłączenia.
+**Usuwanie (D).** W D5 najszybszy jest MongoDB ({{ ms("D5", "mongo", "idx") }} ms): usunięcie dokumentu zamówienia usuwa od razu jego rezerwacje, kody i płatności, a PostgreSQL ({{ ms("D5", "pg", "idx") }} ms) i MySQL usuwają wiersze z siedmiu tabel (@fig:D5). W D4 MongoDB jest najwolniejszy, bo `$lookup` szuka zamówień osobno dla każdego klienta zamiast jednego antyzłączenia.
 
 {{ fig("D5", "D5 (stare anulowane zamówienia z zależnymi wierszami): średni czas z 3 przebiegów, konfiguracja IDX, S, M i L, wąsy min–max; skala logarytmiczna", "12cm") }}
 

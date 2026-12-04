@@ -69,7 +69,7 @@ Z analizy indeksów wynika wniosek dla schematu Bagażomatu: w PostgreSQL żaden
 
 ## Zagrożenia trafności
 
-- Jedno stanowisko. Wszystkie pomiary pochodzą z jednego komputera Apple Silicon i maszyny wirtualnej OrbStack (rozdz. M4). Czasy bezwzględne zależą od dysku, systemu plików i wirtualizacji, więc przenosimy na inne środowiska tylko proporcje między SZBD, a nie wartości.
+- Jedno stanowisko. Wszystkie pomiary pochodzą z jednego komputera (rozdz. M4). Czasy bezwzględne zależą od procesora, dysku, systemu plików i warstwy Dockera, więc przenosimy na inne środowiska tylko proporcje między SZBD, a nie wartości.
 - Trzy przebiegi. Średnia z trzech przebiegów nie pozwala na test statystyczny. Kilka komórek ma współczynnik zmienności powyżej 15% (rozdz. M12). Przy ilorazach bliskich 1 rozstrzygnięcie H1 zależy od rozrzutu, co pokazuje @tab:failing-L.
 - Jeden klient. Nie mierzymy pracy wielu równoczesnych klientów. Blokady, konflikty transakcji i rywalizacja o zasoby mogą zmienić kolejność SZBD, zwłaszcza w zapisach C3 i C4 i w MySQL, który zastępuje ograniczenia wykluczające wyzwalaczami z blokadą.
 - Dane syntetyczne. Generator tworzy dane według rozkładów, które przyjęliśmy (rozdz. M2). Inne udziały statusów albo dat zmienią selektywność warunków, a od selektywności zależy plan, na przykład wybór skanu sekwencyjnego w R5 w PostgreSQL.

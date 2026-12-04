@@ -23,7 +23,7 @@ Kolumna „Indeks IDX” podaje dla odczytu indeks dodany w IDX, który go obsł
 
 ## Scenariusze podstawowe
 
-@Tab:scenarios-core zawiera 26 scenariuszy podstawowych. Odczyty R1–R8 odpowiadają zapytaniom aplikacji Bagażomat i raportom sieci przechowalni. Zapisy obejmują rejestrację, rezerwację, nadanie przesyłki, zmiany statusów i usuwanie danych z zależnościami.
+@Tab:scenarios-core zawiera 26 scenariuszy podstawowych. Odczyty R1–R8 odpowiadają zapytaniom aplikacji Kwit i raportom sieci przechowalni. Zapisy obejmują rejestrację, rezerwację, nadanie przesyłki, zmiany statusów i usuwanie danych z zależnościami.
 
 {{ dataset("scenarios-core", "Scenariusze podstawowe we wszystkich czterech SZBD") }}
 

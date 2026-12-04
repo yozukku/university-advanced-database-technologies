@@ -2,7 +2,7 @@
 
 ## Stanowisko i zasady pomiaru
 
-Pomiary wykonaliśmy na jednym komputerze Apple Silicon w maszynie wirtualnej OrbStack. W danej chwili działa tylko jeden kontener SZBD z limitem 6 procesorów i 8 GiB pamięci, obok niego kontener `runner` z aplikacją testową. Ustawienia SZBD są wspólne: około połowy pamięci na pamięć podręczną danych, w pełni trwałe zatwierdzenie transakcji i zamrożone statystyki optymalizatora (rozdz. M4).
+Pomiary wykonaliśmy na jednym komputerze: {{ stand() }}. W danej chwili działa tylko jeden kontener SZBD z limitem {{ limit("cpus") }} procesorów i {{ limit("memory") }} GiB pamięci, obok niego kontener `runner` z aplikacją testową. Ustawienia SZBD są wspólne: około połowy pamięci na pamięć podręczną danych, w pełni trwałe zatwierdzenie transakcji i zamrożone statystyki optymalizatora (rozdz. M4).
 
 - **Rozmiary.** S, M i L to łącznie 500 000, 1 000 000 i 10 000 000 rekordów w 13 tabelach.
 - **Przebiegi.** Odczyt ma jeden przebieg odrzucany i trzy mierzone. Przed każdym z trzech przebiegów zapisu runner odtwarza migawkę danych, więc każdy zapis startuje z tego samego stanu.

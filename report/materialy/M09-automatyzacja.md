@@ -28,7 +28,7 @@ Każde wykonane wywołanie kroku dopisuje swój czas do `results/full-run.jsonl`
 
 {{ dataset("steps", "Czas kroków make full według rozmiaru, suma czterech SZBD") }}
 
-Najwięcej czasu zajmuje pomiar (`bench`). Przy L kolejne są weryfikacja i ładowanie, bo obie przetwarzają 10 milionów rekordów w każdym SZBD. Migawki powstają szybko, bo kopia wolumenu przez reflink współdzieli bloki z oryginałem (rozdz. M4). Kroki końcowe trwają sekundy, więc przebudowanie wykresów i dokumentów po zmianie tekstu nie wymaga ponownych pomiarów.
+Najwięcej czasu zajmuje pomiar (`bench`). Przy L kolejne są weryfikacja i ładowanie, bo obie przetwarzają 10 milionów rekordów w każdym SZBD. Czas migawek zależy od tego, czy kopia woluminu współdzieli bloki z oryginałem przez reflink (rozdz. M4). Kroki końcowe trwają sekundy, więc przebudowanie wykresów i dokumentów po zmianie tekstu nie wymaga ponownych pomiarów.
 
 ## Uruchomienie z czystego klonu
 

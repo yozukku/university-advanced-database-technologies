@@ -13,7 +13,7 @@ from bench.report import document, slides
 from bench.report.document import MISSING, ReportError
 
 FIXTURE = Path(__file__).with_name("results-S")
-MAIN_MISSING = 16
+MAIN_MISSING = 17
 EXTRA_MISSING = 83
 
 

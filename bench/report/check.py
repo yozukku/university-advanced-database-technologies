@@ -12,6 +12,8 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
 
+from bench.report.claims import claims
+
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 MISSING = "brak danych"
 LEFTOVER = re.compile(r"\{\{\s*\w+\(|@(?:fig|tab):|\bTODO\b", re.IGNORECASE)
@@ -161,7 +163,8 @@ def main():
     files = {name: arguments.out / name for name in ("sprawozdanie.docx", "sprawozdanie.pdf", "materialy-dodatkowe.docx",
                                                      "materialy-dodatkowe.pdf", "prezentacja.pptx")}
     missing = [path for path in files.values() if not path.is_file()]
-    problems = clean_clone(arguments.results) + [f"{path}: brak pliku, uruchom make report" for path in missing]
+    problems = (clean_clone(arguments.results) + claims(arguments.results)
+                + [f"{path}: brak pliku, uruchom make report" for path in missing])
     if not missing:
         problems += (document_problems(files["sprawozdanie.docx"]) + document_problems(files["materialy-dodatkowe.docx"])
                      + deck_problems(files["prezentacja.pptx"]))

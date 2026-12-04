@@ -8,6 +8,7 @@ from bench.report.indexes import position, read
 
 SIZES = ("S", "M", "L")
 OPS = "CRUD"
+NAMES = {"C": "Tworzenie", "R": "Odczyt", "U": "Aktualizacja", "D": "Usuwanie"}
 CORE_PAIRS = ("R4", "R5", "R6", "R7", "C2", "C3", "C4", "C6", "U1", "U3", "U5")
 JSON_ENGINES = ("pg", "mysql", "mongo")
 ADDED = {"R4": "IX1", "R5": "IX2", "R6": "IX3", "R7": "IX4", "C2": "IX4", "C3": "IX2, IX3", "C4": "IX1–IX3",
@@ -98,20 +99,32 @@ def access(results):
     return markdown(["Scen.", *ENGINES.values()], rows, ["---"] + ["---"] * 4) if rows else None
 
 
-TABLES = {
-    "crud-means": crud_means,
-    "ba-core": lambda results: pairs(results, CORE_PAIRS, tuple(ENGINES)),
-    "ba-json": lambda results: pairs(results, ("J1", "J2", "J3", "J4", "J5", "J6"), JSON_ENGINES),
-    "access-L": access,
-}
-
-
 def h1_count(results, group, kind="holds"):
     found = [cell for cell in (read(results, "h1.json") or {}).get("cells", [])
              if cell["size"] == "L" and cell["set"] == group]
     if not found:
         return None
     return number(sum(1 for cell in found if cell["holds"]) if kind == "holds" else len(found))
+
+
+def fastest(results, operation):
+    found = cells(results, "L")
+    names = sorted({key[0] for key in found if key[0][0] == operation and key[2] == "idx"}, key=order)
+    winners = {}
+    for scenario in names:
+        times = {engine: found[scenario, engine, "idx"] for engine in ENGINES if (scenario, engine, "idx") in found}
+        winners[scenario] = min(times, key=times.get)
+    return winners
+
+
+def winners(results):
+    found = {operation: fastest(results, operation) for operation in OPS}
+    if not any(found.values()):
+        return None
+    rows = [[f"{NAMES[operation]} ({operation})",
+             *(", ".join(scenario for scenario, winner in found[operation].items() if winner == engine) or "—"
+               for engine in ENGINES)] for operation in OPS]
+    return markdown(["Operacja", *ENGINES.values()], rows, ["---"] * (len(ENGINES) + 1))
 
 
 def ms(results, scenario, engine, config, size="L"):
@@ -138,6 +151,15 @@ def duration(results):
         return None
     minutes = round(sum(summed([json.loads(raw) for raw in path.read_text().splitlines() if raw.strip()]).values()) / 60)
     return f"{minutes // 60}\u00a0h {minutes % 60}\u00a0min"
+
+
+TABLES = {
+    "crud-means": crud_means,
+    "ba-core": lambda results: pairs(results, CORE_PAIRS, tuple(ENGINES)),
+    "ba-json": lambda results: pairs(results, ("J1", "J2", "J3", "J4", "J5", "J6"), JSON_ENGINES),
+    "access-L": access,
+    "winners": winners,
+}
 
 
 VALUES = {"h1": h1_count, "ms": ms, "verdicts": verdicts, "duration": duration}

@@ -4,10 +4,10 @@ Dodatek opisuje, jak odtworzyć pomiary i dokumenty jednym poleceniem `make full
 
 ## Wymagania wstępne
 
-- Komputer z procesorem ARM64, na którym działa Docker z Docker Compose v2. Pomiary w tym sprawozdaniu wykonaliśmy na komputerze Apple Silicon z OrbStack (rozdz. M4). `make ping` sprawdza, że baza działa w architekturze `aarch64`.
+- Komputer z procesorem ARM64, na którym działa Docker z Docker Compose v2. Pomiary w tym sprawozdaniu wykonaliśmy na komputerze: {{ stand() }} (rozdz. M4). `make ping` sprawdza, że baza działa w architekturze `aarch64`.
 - Maszyna wirtualna Dockera z co najmniej 16 GB pamięci RAM. Kontener SZBD ma limit 8 GB pamięci, a obok niego działają kontenery `runner` i `report`.
 - Wolne miejsce na dysku maszyny wirtualnej Dockera, według zajętości zmierzonej przy ładowaniu: około 15 GB dla rozmiaru S lub M i około 30 GB dla rozmiaru L, do tego około 6,5 GB na obrazy. Najwięcej zajmuje MySQL: każda kopia jego woluminu, czyli wolumin roboczy i migawki BASE i IDX, zawiera własny dziennik redo o rozmiarze 4 GB. `make clean SIZE=…` usuwa dane i migawki rozmiaru, a wyniki w `results/` zostawia.
-- System plików maszyny wirtualnej z obsługą kopii reflink. Migawki kopiujemy poleceniem `cp -a --reflink=auto` (rozdz. M4). Przy rozmiarach S, M i L kopie były wykonane jako reflink (@tab:env). Bez reflinku kopia jest pełna: zajmuje więcej miejsca, a odtworzenie migawki przed każdym przebiegiem zapisu trwa dłużej. Odtworzenie migawki odbywa się poza mierzonym czasem scenariusza, więc reflink zmienia czasy kroków w @tab:steps, a nie czasy scenariuszy.
+- Najlepiej system plików Dockera z obsługą kopii reflink. Migawki kopiujemy poleceniem `cp -a --reflink=auto` (rozdz. M4), a @tab:env podaje, czy kopie przy naszym pomiarze były wykonane jako reflink. Bez reflinku kopia jest pełna: zajmuje więcej miejsca, a odtworzenie migawki przed każdym przebiegiem zapisu trwa dłużej. Odtworzenie migawki odbywa się poza mierzonym czasem scenariusza, więc reflink zmienia czasy kroków w @tab:steps, a nie czasy scenariuszy.
 - Git, GNU Make i Python 3. Python na hoście uruchamia tylko kontrole `make check`. Generator, ładowanie, pomiary, wykresy i dokumenty działają w kontenerach.
 
 ## Uruchomienie
@@ -33,6 +33,6 @@ Wyniki trafiają do katalogu `results/`, a dokumenty do `out/`: `out/sprawozdani
 - `make report` buduje sprawozdanie i prezentację z istniejących wyników, bez pomiarów.
 - `make help` wypisuje wszystkie polecenia z opisem.
 
-## Aplikacja Bagażomat
+## Aplikacja Kwit
 
-`make app-up` uruchamia aplikację Bagażomat z bazą PostgreSQL, serwerem Keycloak, backendem i frontendem (rozdz. M3). Konta demonstracyjne to `anna` i `jan`. `make app-down` zatrzymuje aplikację.
+`make app-up` uruchamia aplikację Kwit z bazą PostgreSQL, serwerem Keycloak, backendem i frontendem (rozdz. M3), a `http://localhost:5173` otwiera aplikację. Konta demonstracyjne to `anna` i `jan` z hasłem `demo`. Wolumin bazy z wcześniejszej wersji aplikacji nie przejdzie walidacji Flyway, bo migracje się zmieniły; usuwa go polecenie `docker compose -p ztb-app -f compose.app.yaml down -v`. `make app-down` zatrzymuje aplikację.

@@ -247,6 +247,37 @@ def orbstack(value):
     return found.group(1) if found else value
 
 
+def present(value):
+    return bool(value) and value != "—"
+
+
+def stand(results):
+    found = environments(results)
+    if not found:
+        return None
+    entry = found.get("L") or list(found.values())[-1]
+    host, docker = entry["host"], entry["docker"]
+    parts = [host["model"]]
+    if present(host.get("macos")):
+        parts.append(f"macOS {host['macos']}")
+    if present(host.get("orbstack")):
+        parts.append(f"maszyna wirtualna OrbStack {orbstack(host['orbstack'])}")
+        parts.append(f"Docker Engine {docker['server_version']} ({docker['architecture']})")
+    else:
+        parts.append(f"Docker Engine {docker['server_version']} na {docker['operating_system']} ({docker['architecture']})")
+    return ", ".join(parts)
+
+
+def limit(results, kind):
+    found = environments(results)
+    services = {entry["engines"][engine]["service"]["cpus" if kind == "cpus" else "mem_limit"]
+                for entry in found.values() for engine in ENGINES}
+    if len(services) != 1:
+        return None
+    value = services.pop()
+    return str(value) if kind == "cpus" else number(int(value) / 2 ** 30)
+
+
 def env(results):
     found = environments(results)
     if not found:
@@ -256,7 +287,7 @@ def env(results):
         ("macOS", lambda e: e["host"]["macos"]),
         ("OrbStack", lambda e: orbstack(e["host"]["orbstack"])),
         ("Docker Engine", lambda e: e["docker"]["server_version"]),
-        ("Maszyna wirtualna", lambda e: f"{e['docker']['operating_system']}, {e['docker']['architecture']}"),
+        ("System Dockera", lambda e: f"{e['docker']['operating_system']}, {e['docker']['architecture']}"),
         ("Jądro Linuksa", lambda e: e["docker"]["kernel"]),
         ("Procesory maszyny wirtualnej", lambda e: str(e["docker"]["cpus"])),
         ("Pamięć maszyny wirtualnej [GiB]", lambda e: gibibytes(e["docker"]["memory_bytes"])),
@@ -276,7 +307,8 @@ def env(results):
             (f"{name}: limit pamięci [GiB]",
              lambda e, engine=engine: gibibytes(e["engines"][engine]["service"]["mem_limit"])),
         ]
-    body = [[label, *(read(entry) for entry in found.values())] for label, read in rows]
+    body = [[label, *values] for label, values in ((label, [read(entry) for entry in found.values()])
+                                                     for label, read in rows) if any(map(present, values))]
     return markdown(["Parametr", *found], body, ["---"] * (len(found) + 1))
 
 
@@ -286,5 +318,6 @@ def scenarios(json_series):
     return "\n".join([lines[0], "|----|--------|--------------------------------------|----------|--------|", *rows])
 
 
+VALUES = {"stand": stand, "limit": limit}
 TABLES = {"volume": volume, "parity": parity, "load": loading, "types": types, "objects": objects, "env": env,
           "scenarios-core": lambda results: scenarios(False), "scenarios-json": lambda results: scenarios(True)}

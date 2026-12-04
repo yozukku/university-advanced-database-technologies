@@ -2,11 +2,11 @@
 
 ## Bagażomat i wybór SZBD dla aplikacji
 
-Bagażomat to wymyślona sieć automatów ze skrytkami bagażowymi na dworcach, lotniskach i w centrach miast. Najpierw określiliśmy funkcje aplikacji. Klient znajduje automat na mapie i rezerwuje skrytkę rozmiaru S, M lub L na wybrany czas. Płaci, dostaje PIN i otwiera skrytkę zdalnie z telefonu. Może też nadać bagaż do innego automatu. Każde otwarcie drzwiczek trafia do dziennika otwarć, a każda zmiana zamówienia do historii zdarzeń.
+Bagażomat to wymyślona sieć automatów ze skrytkami bagażowymi na dworcach, lotniskach i w centrach miast. Najpierw określiliśmy funkcje aplikacji. Klient znajduje automat na mapie i rezerwuje skrytkę rozmiaru S, M lub L na wybrany czas. Płaci, dostaje kod dostępu i otwiera skrytkę zdalnie z telefonu, także w trakcie przechowania, a przechowanie może przedłużyć o pełne doby. Może też wysłać paczkę do innego automatu, a odbiorca wskazany numerem telefonu odbiera ją własnym kodem. Każde otwarcie drzwiczek trafia do dziennika otwarć, a każda zmiana zamówienia do historii zdarzeń.
 
 Z tych funkcji wynikają wymagania wobec bazy. Rezerwacje jednej skrytki nie mogą nakładać się w czasie. Wyszukiwanie najbliższych automatów potrzebuje danych przestrzennych. Historia zdarzeń ma zmienną strukturę, więc pasuje do JSON. Dlatego aplikację zbudowaliśmy na PostgreSQL: ograniczenie EXCLUDE blokuje podwójną rezerwację, PostGIS przechowuje położenie automatu, a `jsonb` historię zdarzeń.
 
-Logika aplikacji nie zależy od SZBD. Dostęp do danych przechodzi przez interfejsy repozytoriów domeny (porty), a implementację ma tylko adapter PostgreSQL. Do porównania czterech SZBD wybraliśmy więc te przypadki użycia aplikacji i raporty sieci, które wszystkie cztery systemy wykonują na tych samych danych. Scenariusze JSON wykonują trzy z nich, bo Neo4j nie przechowuje zagnieżdżonych map (rozdz. 8).
+Funkcje te realizuje Kwit — aplikacja kliencka sieci Bagażomat (rozdz. 4). Jej logika nie zależy od SZBD: kod aplikacji zna tylko porty operacji dziedziny, więc inny SZBD wymaga implementacji tych samych portów. Zaimplementowaliśmy tylko adapter PostgreSQL. Do porównania czterech SZBD wybraliśmy więc te przypadki użycia aplikacji i raporty sieci, które wszystkie cztery systemy wykonują na tych samych danych. Scenariusze JSON wykonują trzy z nich, bo Neo4j nie przechowuje zagnieżdżonych map (rozdz. 8).
 
 ## Cel i zakres pracy
 
@@ -17,7 +17,7 @@ Celem jest porównanie operacji CRUD w dwóch relacyjnych SZBD (PostgreSQL 17, M
 | 3.0 | Opis SZBD, zalety i wady, udogodnienia i ograniczenia, obszary biznesowe | 4 SZBD, dwie tabele porównawcze | 2 |
 | 3.0 | Awaryjność, bezpieczeństwo, migracje, integracje, skalowalność | tabela teoretyczna | 2 |
 | 3.0, 4.0 | Zbiór danych, co najmniej 10 tabel relacyjnych | 13 tabel, diagram ER | 3 |
-| 3.0 | Aplikacja testowa: wymagania, technologie, działanie | aplikacja testowa i aplikacja Bagażomat | 4 |
+| 3.0 | Aplikacja testowa: wymagania, technologie, działanie | aplikacja testowa i aplikacja Kwit | 4 |
 | 3.0, 4.0 | Co najmniej 24 scenariusze, po 6 na operację CRUD, średnia z 3 prób | 26 scenariuszy CRUD i 6 JSON, średnia z 3 przebiegów | 5 |
 | 3.0, 4.0 | Cztery SZBD, rozmiary 500 tys., 1 mln i 10 mln rekordów | rozmiary S, M i L | 3, 6 |
 | 4.0 | Co najmniej dwa modele danych | relacyjny, dokumentowy, grafowy | 3 |

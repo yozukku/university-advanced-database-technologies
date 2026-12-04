@@ -73,7 +73,7 @@ def inline(function):
 
 
 MARKERS = {"fig": figure, "table": table, "dataset": data, "sample": sample, "insert": insert, "plan": cite.plan,
-           **{name: inline(function) for name, function in (indexes.VALUES | cite.VALUES | compact.VALUES).items()}}
+           **{name: inline(function) for name, function in (indexes.VALUES | cite.VALUES | compact.VALUES | dataset.VALUES).items()}}
 
 
 def resolve(text, results, source, markers=MARKERS):

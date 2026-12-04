@@ -1,6 +1,6 @@
 # Dane półstrukturalne JSON (opcja 5.0)
 
-Historia zdarzeń `audit_event_` ma dwie kolumny JSON: `actor_` to migawka wykonawcy z polem `kind` i danymi znanymi w chwili zdarzenia (np. e-mail klienta, telefon odbiorcy), a `changes_` to tablica zmienionych pól `{f, old, new}`. Struktura zależy od rodzaju zdarzenia, więc nie pasuje do stałych kolumn. Aplikacja zapisuje zdarzenie w tej samej transakcji co zmianę i czyta je w historii zamówienia. Scenariusze J1–J6 odpowiadają obowiązkom RODO (dostęp do danych osoby, pseudonimizacja) i retencji dziennika.
+Historia zdarzeń `audit_event_` ma dwie kolumny JSON: `actor_` to migawka wykonawcy z polem `kind` i danymi znanymi w chwili zdarzenia (np. e-mail klienta, telefon odbiorcy), a `changes_` to tablica zmienionych pól `{f, old, new}`. Struktura zależy od rodzaju zdarzenia, więc nie pasuje do stałych kolumn. Kwit zapisuje zdarzenie w tej samej transakcji co zmianę, a jego API udostępnia historię zamówienia. Scenariusze J1–J6 odpowiadają obowiązkom RODO (dostęp do danych osoby, pseudonimizacja) i retencji dziennika.
 
 - **PostgreSQL**: typ `jsonb`; JX1 to indeksy B-drzewa na wyrażeniach `actor_ ->> 'email'` i `'phone'`, a JX2 indeks GIN `jsonb_path_ops` dla operatora zawierania `@>`.
 - **MySQL**: typ `JSON`; JX1 to indeksy funkcyjne, które działają tylko z identycznym wyrażeniem (`CAST`, `COLLATE`), a JX2 indeks wielowartościowy dla `MEMBER OF`.
