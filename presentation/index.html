@@ -70,8 +70,9 @@ h1,h2,h3,p{margin:0}
 .lede{margin-top:16px;font-size:28px;line-height:40px;color:var(--ink-2);max-width:1240px;text-wrap:pretty}
 .body{font-size:28px;line-height:40px;color:var(--ink-2)}
 .small{font-size:22px;line-height:32px;color:var(--ink-3)}
-.mono{font-family:var(--mono);font-feature-settings:normal;letter-spacing:-.01em}
-code,.code{font-family:var(--mono);font-size:.82em;background:var(--sunken);border-radius:6px;padding:2px 8px;color:var(--ink);font-feature-settings:normal}
+.stage pre,.stage code,.stage .tb,[font-family*="Mono"]{font-feature-settings:"calt" 0,"liga" 0;font-variant-ligatures:none}
+.mono{font-family:var(--mono);font-feature-settings:"calt" 0,"liga" 0;font-variant-ligatures:none;letter-spacing:-.01em}
+code,.code{font-family:var(--mono);font-size:.82em;background:var(--sunken);border-radius:6px;padding:2px 8px;color:var(--ink);font-feature-settings:"calt" 0,"liga" 0;font-variant-ligatures:none}
 .chrome{position:absolute;left:128px;right:128px;bottom:40px;height:40px;display:flex;align-items:center;justify-content:space-between;font-size:20px;line-height:28px;color:var(--ink-3);pointer-events:none}
 .chrome b{font-weight:600;color:var(--ink-2)}
 .chrome [data-ui="counter"]{font-weight:600;color:var(--ink-2)}
@@ -119,6 +120,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
   .stage *{transition-duration:0s!important;transition-delay:0s!important;animation-duration:0s!important;animation-delay:0s!important}
   .stage [data-b],.stage .slide{transition-duration:160ms!important}
   .zoom{transition:none!important}
+  .stage *::before,.stage *::after{transition-duration:0s!important;transition-delay:0s!important;animation-duration:0s!important;animation-delay:0s!important}
 }
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .s-title{padding-top:120px}
@@ -162,7 +164,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
 .screen img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform:scale(1.012);transition:opacity 360ms var(--ease),transform 520ms var(--ease)}
 .screen img.cur{opacity:1;transform:none}
 .zoom{position:absolute;inset:0;transform-origin:var(--ox,50%) var(--oy,50%);transition:transform 700ms var(--ease-io)}
-.zoom.z{transform:scale(1.7)}
+.zoom.z{transform:scale(var(--zs,1.7))}
 .cursor{position:absolute;left:0;top:0;width:0;height:0;transition:transform 760ms var(--ease-io);z-index:3}
 .cursor svg{position:absolute;left:-4px;top:-2px;width:34px;height:40px;filter:drop-shadow(0 2px 4px oklch(0.2 0.01 264 / .3))}
 .cursor .tap{position:absolute;left:-28px;top:-28px;width:56px;height:56px;border-radius:50%;border:3px solid var(--cobalt);opacity:0;transform:scale(.3)}
@@ -176,7 +178,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
 .mech .col h3 small{display:block;font-size:22px;line-height:30px;font-weight:600;color:var(--ink-3)}
 .mech .viz{margin-top:20px;height:300px;position:relative;overflow:hidden}
 .mech .viz svg{position:absolute;inset:0;width:100%;height:100%}
-.mech pre{margin:20px 0 0;font-family:var(--mono);font-size:19px;line-height:28px;color:var(--ink);background:var(--sunken);border-radius:var(--r12);padding:14px 18px;white-space:pre;font-feature-settings:normal}
+.mech pre{margin:20px 0 0;font-family:var(--mono);font-size:19px;line-height:28px;color:var(--ink);background:var(--sunken);border-radius:var(--r12);padding:14px 18px;white-space:pre;font-feature-settings:"calt" 0,"liga" 0;font-variant-ligatures:none}
 .mech p{margin-top:16px;font-size:24px;line-height:34px;color:var(--ink-2)}
 .ex .b2{transform:translateX(120px);opacity:0;transition:transform 700ms var(--ease) 200ms,opacity 300ms var(--ease) 200ms}
 .ex .ov{opacity:0;transition:opacity 260ms var(--ease) 900ms}
@@ -217,7 +219,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
 .erd .zone{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
 .erd .zl{font-size:20px;font-weight:650;fill:var(--ink-3)}
 .erd .tb rect{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5}
-.erd .tb text{font-family:var(--mono);font-size:20px;letter-spacing:-.03em;fill:var(--ink);font-feature-settings:normal}
+.erd .tb text{font-family:var(--mono);font-size:20px;letter-spacing:-.03em;fill:var(--ink);font-feature-settings:"calt" 0,"liga" 0;font-variant-ligatures:none}
 .erd .tb.json rect{stroke:var(--ink-2);stroke-dasharray:5 5}
 .erd .fk{fill:none;stroke:var(--ink-3);stroke-width:1.75;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 500ms var(--ease);transition-delay:calc(var(--d)*1ms)}
 .erd .crow{fill:none;stroke:var(--ink-3);stroke-width:1.75;opacity:0;transition:opacity 200ms var(--ease);transition-delay:calc(var(--d)*1ms + 380ms)}
@@ -249,7 +251,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
 .parity h3 small{display:block;font-size:20px;color:var(--ink-3);font-weight:500}
 .parity table{margin-top:16px;width:100%;border-collapse:collapse;font-size:22px}
 .parity td{padding:10px 0;border-top:1px solid var(--line)}
-.parity td.h{font-family:var(--mono);font-feature-settings:normal;text-align:right;color:var(--ink)}
+.parity td.h{font-family:var(--mono);font-feature-settings:"calt" 0,"liga" 0;font-variant-ligatures:none;text-align:right;color:var(--ink)}
 .parity td.km{text-align:right;color:var(--ink-3);width:120px}
 .parity .ok{margin-top:16px;display:flex;align-items:center;gap:12px;font-size:24px;font-weight:650;color:var(--ok)}
 
@@ -292,16 +294,16 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
 .plans{position:absolute;left:128px;top:668px;width:1664px;border-collapse:collapse;font-size:22px;line-height:30px}
 .plans th{text-align:left;font-size:20px;font-weight:600;color:var(--ink-3);padding:0 0 8px}
 .plans td{padding:10px 0;border-top:1px solid var(--line);color:var(--ink-2)}
-.plans td.p{font-family:var(--mono);font-size:19px;color:var(--ink);font-feature-settings:normal}
+.plans td.p{font-family:var(--mono);font-size:19px;color:var(--ink);font-feature-settings:"calt" 0,"liga" 0;font-variant-ligatures:none}
 .plans td.r{text-align:right;font-weight:650;color:var(--ink);padding-right:40px;width:160px}
 .plans td.arrow{width:48px;text-align:center;color:var(--ink-3)}
 .jsonbox{position:absolute;left:128px;top:300px;width:640px;padding:24px 28px}
 .jsonbox h3{font-size:22px;color:var(--ink-3);font-weight:600}
-.jsonbox pre{margin:12px 0 0;font-family:var(--mono);font-size:18px;line-height:28px;color:var(--ink);white-space:pre;font-feature-settings:normal}
+.jsonbox pre{margin:12px 0 0;font-family:var(--mono);font-size:18px;line-height:28px;color:var(--ink);white-space:pre;font-feature-settings:"calt" 0,"liga" 0;font-variant-ligatures:none}
 .jsonbox pre .k{color:var(--ink-3)}
 .jsonbox pre .m{background:var(--cobalt-soft);border-radius:4px}
 .jsonbox p{margin-top:16px;font-size:22px;line-height:32px;color:var(--ink-2)}
-.term{margin-top:40px;font-family:var(--mono);font-size:36px;line-height:48px;font-feature-settings:normal;display:flex;gap:16px;align-items:center}
+.term{margin-top:40px;font-family:var(--mono);font-size:36px;line-height:48px;font-feature-settings:"calt" 0,"liga" 0;font-variant-ligatures:none;display:flex;gap:16px;align-items:center}
 .term .ps{color:var(--ink-3)}
 .term .cmd{display:inline-block;overflow:hidden;white-space:nowrap;width:0;transition:width 500ms steps(9,end) 100ms}
 .go .term .cmd{width:9ch}
@@ -311,7 +313,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
 .pipe .grp{position:absolute;border:1px solid var(--line-strong);border-radius:var(--r24);background:var(--surface)}
 .pipe .grp b{position:absolute;left:24px;top:16px;font-size:20px;font-weight:600;color:var(--ink-3)}
 .pipe .st{position:absolute;height:72px;width:160px;border-radius:var(--r12);border:1.5px solid var(--line-strong);background:var(--bg);display:flex;flex-direction:column;justify-content:center;align-items:center;transition:background-color 300ms var(--ease),border-color 300ms var(--ease),color 300ms var(--ease);transition-delay:calc(var(--d)*1ms)}
-.pipe .st span{font-family:var(--mono);font-size:22px;font-weight:600;font-feature-settings:normal}
+.pipe .st span{font-family:var(--mono);font-size:22px;font-weight:600;font-feature-settings:"calt" 0,"liga" 0;font-variant-ligatures:none}
 .pipe .st small{font-size:20px;color:var(--ink-3);transition:color 300ms var(--ease);transition-delay:calc(var(--d)*1ms)}
 .go .pipe .st{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .go .pipe .st small{color:oklch(0.80 0.004 264)}
@@ -351,7 +353,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
 .bk ul{margin:40px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:20px 56px}
 .bk li{font-size:23px;line-height:33px;color:var(--ink-2);padding-top:14px;border-top:1px solid var(--line)}
 .bk li b{display:block;color:var(--ink);font-weight:650;font-size:25px}
-.bk pre{margin-top:28px;font-family:var(--mono);font-size:20px;line-height:30px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r16);padding:24px 28px;color:var(--ink);font-feature-settings:normal;white-space:pre}
+.bk pre{margin-top:28px;font-family:var(--mono);font-size:20px;line-height:30px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r16);padding:24px 28px;color:var(--ink);font-feature-settings:"calt" 0,"liga" 0;font-variant-ligatures:none;white-space:pre}
 </style>
 </head>
 <body>
@@ -386,10 +388,10 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
       <p class="kicker rise" style="--i:0">Aplikacja</p>
       <h2 class="rise" style="--i:1">Najpierw funkcje, potem baza</h2>
       <ol class="steps rise" style="--i:2">
-        <li data-k="0"><span class="n">1</span><h3>Rezerwacja skrytki</h3><p>Automat, rozmiar i czas. Po płatności 6&#8209;cyfrowy kod.</p><p class="tb">order_ · reservation_ · payment_ · access_code_</p></li>
-        <li data-k="1"><span class="n">2</span><h3>Przesyłka</h3><p>Trasa między automatami, odbiorca po numerze telefonu.</p><p class="tb">shipment_ · reservation_ ×2</p></li>
+        <li data-k="0"><span class="n">1</span><h3>Rezerwacja skrytki</h3><p>Automat, rozmiar i czas. Po płatności 6&#8209;cyfrowy kod.</p><p class="tb">order_&nbsp;· reservation_&nbsp;· payment_&nbsp;· access_code_</p></li>
+        <li data-k="1"><span class="n">2</span><h3>Przesyłka</h3><p>Trasa między automatami, odbiorca po numerze telefonu.</p><p class="tb">shipment_&nbsp;· reservation_ ×2</p></li>
         <li data-k="2"><span class="n">3</span><h3>Zdalne otwarcie</h3><p>Przycisk w aplikacji otwiera drzwi. Każde otwarcie trafia do dziennika.</p><p class="tb">cell_opening_: PENDING → OPENED</p></li>
-        <li data-k="3"><span class="n">4</span><h3>Historia</h3><p>Przebieg zamówienia z dziennika zdarzeń w JSON.</p><p class="tb">audit_event_ (jsonb)</p></li>
+        <li data-k="3"><span class="n">4</span><h3>Historia</h3><p>Status przesyłki; historia zamówienia z dziennika zdarzeń.</p><p class="tb">audit_event_ (jsonb)</p></li>
       </ol>
     </div>
     <div class="browser rise" style="--i:2" data-noadvance>
@@ -413,7 +415,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
   <header class="hd"><p class="kicker rise" style="--i:0">Dlaczego PostgreSQL</p><h2 class="rise" style="--i:1">PostgreSQL wybrany przed pomiarami: EXCLUDE, PostGIS i jsonb w jednym SZBD</h2></header>
   <div class="mech">
     <div class="col rise" style="--i:2">
-      <h3><small>Rezerwacje</small>Bez podwójnej rezerwacji</h3>
+      <h3>Bez podwójnej rezerwacji</h3>
       <div class="viz panel ex first">
         <svg viewBox="0 0 520 300" aria-label="Oś czasu skrytki 14: rezerwacja 10–14 zajęta, nowa rezerwacja 12–16 odrzucona">
           <g class="tick" text-anchor="middle"><text x="60" y="266">10:00</text><text x="192" y="266">12:00</text><text x="324" y="266">14:00</text><text x="456" y="266">16:00</text></g>
@@ -432,18 +434,18 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
       <p>Baza sama odrzuca nakładające się rezerwacje.</p>
     </div>
     <div class="col" data-b="1">
-      <h3><small>Mapa automatów</small>Najbliższe automaty</h3>
+      <h3>Najbliższe automaty</h3>
       <div class="viz panel geo"><svg viewBox="0 0 520 300" data-geo aria-label="Automaty w promieniu 5 km od Krakowa Głównego"></svg></div>
       <pre>ST_DWithin(location_::geography,
           :punkt, 5000)</pre>
       <p>Indeks GiST: 10 najbliższych automatów w 5&nbsp;km.</p>
     </div>
     <div class="col" data-b="2">
-      <h3><small>Historia i RODO</small>Dziennik zdarzeń w jsonb</h3>
+      <h3>Dziennik zdarzeń w jsonb</h3>
       <div class="viz panel js"><svg viewBox="0 0 520 300" aria-label="Kolumna actor_ w formacie JSON z kluczem email">
         <text x="28" y="50" class="tick">audit_event_.actor_</text>
         <rect class="hl" x="44" y="104" width="436" height="34" rx="6"/>
-        <g font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="20" fill="oklch(0.22 0.006 264)">
+        <g font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="18" letter-spacing="-0.4" fill="oklch(0.22 0.006 264)">
           <text x="28" y="94">{"kind": "CUSTOMER",</text>
           <text x="44" y="128">"email": "wojtynaalbert.50022@…",</text>
           <text x="44" y="162">"keycloak_id": "7f73bb26-…"}</text>
@@ -585,7 +587,6 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
   <header class="hd"><p class="kicker rise" style="--i:0">Wyniki CRUD · 10&nbsp;mln rekordów (L) · konfiguracja IDX</p><h2 class="rise" style="--i:1">PostgreSQL najszybszy w 17 z 26 scenariuszy</h2></header>
   <div class="chart hm" style="left:128px;top:236px;width:1664px;height:420px" data-chart="heat"></div>
   <div class="chart gm" style="left:128px;top:680px;width:1664px;height:250px" data-chart="geo" data-b="1"></div>
-  <p class="foot" data-b="0,1">Komórka: krotność średniego czasu względem najszybszego SZBD w scenariuszu (×1 = najszybszy, w ramce). Kolor: skala logarytmiczna.</p>
   <div class="note"><p>Każda komórka mówi, ile razy dany SZBD jest wolniejszy od najszybszego w tym scenariuszu. Jedynka w ramce to zwycięzca. PostgreSQL wygrywa 17 z 26: odczyty ze złączeniami, zapytanie przestrzenne, większość usunięć. MySQL wygrywa aktualizacje po kluczu. MongoDB: operacje na całym dokumencie. Neo4j nie wygrywa żadnego.</p><p>Dalej: średnia geometryczna tych krotności. PostgreSQL 1,29, Neo4j ponad 6.</p><p>Czas: około 45 s.</p></div>
 </section>
 <section class="slide" id="s-scale" data-title="Wpływ rozmiaru danych" data-section="Wyniki CRUD">
@@ -613,7 +614,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
           "keycloak_id": "7f73bb26-b6df-…"}
 <span class="k">changes_</span> [{"f": "status_", "old": null,
            "new": "AWAITING_PAYMENT"}]</pre>
-    <p>J2, RODO art. 15: wszystkie zdarzenia osoby po e-mailu lub telefonie, 100 osób.</p>
+    <p>J2, RODO art. 15: zdarzenia osoby po e-mailu lub telefonie.</p>
   </div>
   <div class="chart" style="left:820px;top:290px;width:972px;height:340px" data-chart="j2"></div>
   <div class="chart" style="left:820px;top:672px;width:972px;height:240px" data-chart="j1" data-b="1"></div>
@@ -636,7 +637,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
     <span class="sep"></span>
     <span class="verd">Werdykt dla każdego z 4 SZBD: <b style="color:var(--ink)">obalona</b> (co najmniej jedno ×)</span>
   </div>
-  <p class="foot" data-b="1" style="bottom:120px;color:var(--ink-2);font-size:22px;line-height:32px"><b>×</b> PostgreSQL R5, C4 · MySQL C3, C4 · MongoDB C4 · Neo4j C3, C6. R5: planista pomija indeks. C3, C4, C6: zapis z indeksem nie wolniejszy (0,92–0,995).</p>
+  <p class="foot" data-b="1" style="bottom:120px;color:var(--ink-2);font-size:22px;line-height:32px"><b>×</b> PostgreSQL R5, C4 · MySQL C3, C4 · MongoDB C4 · Neo4j C3, C6. R5: planista pomija indeks; C3, C4, C6: zapis z indeksem nie wolniejszy.</p>
   <div class="note"><p>Hipoteza z regulaminu, reguła ustalona przed pomiarem: odczyt musi być szybszy i używać nowego indeksu, zapis musi być wolniejszy. Kropka startuje z jedynki i jedzie do zmierzonego ilorazu.</p><p>Odczyty: 21 z 22 potwierdza, czasem tysiąckrotnie. Jedyny wyjątek R5 w PostgreSQL: planista zostaje przy skanie sekwencyjnym. Zapisy: UPDATE 8 z 8, INSERT 13 z 19.</p><p>Dalej: 7 krzyżyków. Krótkie transakcje C3, C4, C6: z indeksem zapis nie jest wolniejszy. Poza MySQL różnica mieści się w rozrzucie przebiegów; w MySQL C3 i C4 są o kilka procent szybsze z indeksem. Wniosek: indeksy przyspieszają odczyty, które bez nich skanują tabelę, i spowalniają zapisy z wieloma kluczami indeksu. Formalnie: obalona dla każdego SZBD.</p><p>Czas: około 70 s.</p></div>
 </section>
 <section class="slide" id="s-rec" data-title="Rekomendacja: PostgreSQL" data-section="Wnioski" data-builds="1">
@@ -870,7 +871,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
       });
     });
     const ly = y0 + 4 * (rh + 6) + 18, lx = w - 480;
-    s('text', { x: lx - 16, y: ly + 18, 'text-anchor': 'end', class: 'tick' }, sv, 'krotność najszybszego');
+    s('text', { x: lx - 16, y: ly + 18, 'text-anchor': 'end', class: 'tick' }, sv, 'krotność czasu najszybszego SZBD, ×1 w ramce; kolor logarytmicznie');
     const grad = s('linearGradient', { id: 'hmg' }, s('defs', {}, sv));
     for (let i = 0; i <= 10; i++) s('stop', { offset: i / 10, 'stop-color': `oklch(${(0.975 - i / 10 * 0.66).toFixed(3)} 0.006 264)` }, grad);
     s('rect', { x: lx, y: ly, width: 480, height: 16, rx: 4, fill: 'url(#hmg)' }, sv);
@@ -1001,9 +1002,9 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
 
   function json() {
     const rows = ['pg', 'mysql', 'mongo'].map(e => ({ e, base: T.J2[e].base.L.mean, idx: T.J2[e].idx.L.mean }));
-    dumbbell(document.querySelector('[data-chart="j2"]'), { rows, missing: 'neo4j', min: 1, max: 100000, unit: ' ms', title: 'J2 · czas przebiegu · 2,93 mln → 21 zdarzeń przejrzanych', ticks: [[1, '1 ms'], [10, '10 ms'], [100, '100 ms'], [1000, '1 s'], [10000, '10 s'], [100000, '100 s']], rh: 62, y0: 62 });
+    dumbbell(document.querySelector('[data-chart="j2"]'), { rows, missing: 'neo4j', min: 1, max: 100000, unit: ' ms', title: 'J2 · 2,93 mln → 21 zdarzeń', ticks: [[1, '1 ms'], [10, '10 ms'], [100, '100 ms'], [1000, '1 s'], [10000, '10 s'], [100000, '100 s']], rh: 62, y0: 62 });
     const rows1 = ['pg', 'mysql', 'mongo'].map(e => ({ e, base: T.J1[e].base.L.mean, idx: T.J1[e].idx.L.mean }));
-    dumbbell(document.querySelector('[data-chart="j1"]'), { rows: rows1, dir: 'slower', min: 50, max: 2000, unit: ' ms', title: 'J1 · zapis 10 000 zdarzeń · indeksy JSON kosztują', ticks: [[50, '50 ms'], [100, '100 ms'], [200, '200 ms'], [500, '500 ms'], [1000, '1 s'], [2000, '2 s']], rh: 52, y0: 60 });
+    dumbbell(document.querySelector('[data-chart="j1"]'), { rows: rows1, dir: 'slower', min: 50, max: 2000, unit: ' ms', title: 'J1 · zapis 10 000 zdarzeń', ticks: [[50, '50 ms'], [100, '100 ms'], [200, '200 ms'], [500, '500 ms'], [1000, '1 s'], [2000, '2 s']], rh: 52, y0: 60 });
   }
 
   function pipe() {
@@ -1121,8 +1122,8 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
   function demo() {
     const sl = document.getElementById('s-demo');
     sl.querySelectorAll('img[data-shot]').forEach(im => { im.src = window.SHOTS[im.dataset.shot]; im.decoding = 'async'; });
-    const targets = [[447, 792], [447, 855], [720, 486], [636, 678]];
-    const zooms = [[0, 900], [0, 900], [720, 486], [1440, 900]];
+    const targets = [[540, 806], [447, 855], [830, 482], [690, 694]];
+    const zooms = [[0, 900, 1.7], [0, 0, 1.35], [720, 486, 1.7], [1440, 900, 1.7]];
     const k = 1100 / 1440;
     const cur = sl.querySelector('.cursor');
     const zm = sl.querySelector('.zoom');
@@ -1136,6 +1137,7 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
       const go = () => { cur.style.transform = `translate(${(tx * k).toFixed(1)}px,${(ty * k).toFixed(1)}px)`; };
       zm.style.setProperty('--ox', `${(zooms[n][0] * k).toFixed(0)}px`);
       zm.style.setProperty('--oy', `${(zooms[n][1] * k).toFixed(0)}px`);
+      zm.style.setProperty('--zs', zooms[n][2]);
       zm.style.transition = 'none';
       zm.classList.toggle('z', !!instant);
       void zm.offsetWidth;

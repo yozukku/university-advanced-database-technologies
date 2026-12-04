@@ -7,6 +7,6 @@
     <span class="sep"></span>
     <span class="verd">Werdykt dla każdego z 4 SZBD: <b style="color:var(--ink)">obalona</b> (co najmniej jedno ×)</span>
   </div>
-  <p class="foot" data-b="1" style="bottom:120px;color:var(--ink-2);font-size:22px;line-height:32px"><b>×</b> PostgreSQL R5, C4 · MySQL C3, C4 · MongoDB C4 · Neo4j C3, C6. R5: planista pomija indeks. C3, C4, C6: zapis z indeksem nie wolniejszy (0,92–0,995).</p>
+  <p class="foot" data-b="1" style="bottom:120px;color:var(--ink-2);font-size:22px;line-height:32px"><b>×</b> PostgreSQL R5, C4 · MySQL C3, C4 · MongoDB C4 · Neo4j C3, C6. R5: planista pomija indeks; C3, C4, C6: zapis z indeksem nie wolniejszy.</p>
   <div class="note"><p>Hipoteza z regulaminu, reguła ustalona przed pomiarem: odczyt musi być szybszy i używać nowego indeksu, zapis musi być wolniejszy. Kropka startuje z jedynki i jedzie do zmierzonego ilorazu.</p><p>Odczyty: 21 z 22 potwierdza, czasem tysiąckrotnie. Jedyny wyjątek R5 w PostgreSQL: planista zostaje przy skanie sekwencyjnym. Zapisy: UPDATE 8 z 8, INSERT 13 z 19.</p><p>Dalej: 7 krzyżyków. Krótkie transakcje C3, C4, C6: z indeksem zapis nie jest wolniejszy. Poza MySQL różnica mieści się w rozrzucie przebiegów; w MySQL C3 i C4 są o kilka procent szybsze z indeksem. Wniosek: indeksy przyspieszają odczyty, które bez nich skanują tabelę, i spowalniają zapisy z wieloma kluczami indeksu. Formalnie: obalona dla każdego SZBD.</p><p>Czas: około 70 s.</p></div>
 </section>
