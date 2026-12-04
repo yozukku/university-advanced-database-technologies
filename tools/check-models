@@ -1,0 +1,394 @@
+#!/usr/bin/env python3
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ENGINES = ("pg", "mysql", "mongo", "neo4j")
+SQL_TOKENS = re.compile(r"""'(?:[^']|'')*'|"(?:[^"]|"")*"|[(),]""")
+TABLE = re.compile(r"^create table\s+(\w+)\s*\(", re.IGNORECASE | re.MULTILINE)
+INDEX = re.compile(r"^create\s+(unique\s+)?index\s+(\w+)\s+on\s+(\w+)\s*(?:using\s+(\w+)\s*)?\(", re.I | re.M)
+CONSTRAINT = re.compile(r"\bconstraint\s+(\w+)\s+(foreign key|references|unique|check|exclude)\b", re.I)
+INDEX_KINDS = {"primary", "unique", "btree", "range", "multikey", "functional", "multi_valued",
+               "gist", "gin", "spatial", "point", "2dsphere", "fulltext", "exclude", "lookup"}
+KINDS = INDEX_KINDS | {"check", "foreign key", "validator", "edge", "label", "table", "column", "trigger"}
+BA_READS = {"IX1": "R4", "IX2": "R5", "IX3": "R6", "IX4": "R7", "JX1": "J2", "JX2": "J4"}
+H1_WRITES = {"C2", "C3", "C4", "C6", "U1", "U5", "J1"}
+EXCLUSION_LOCKS = {
+    "tariff_no_overlap__ex": "excl_guard_",
+    "reservation_no_double_booking__ex": "lockermat_cell_",
+    "reservation_actual_occupancy__ex": "lockermat_cell_",
+    "access_code_hmac_window__ex": "excl_guard_",
+    "access_code_active_purpose__ex": "reservation_",
+}
+TRIGGER_EVENTS = {"before insert": "__bi", "before update": "__bu"}
+MYSQL_EMAIL = "CAST(actor_->>'$.email' AS CHAR(320) CHARACTER SET utf8mb4) COLLATE utf8mb4_0900_bin"
+MYSQL_PHONE = "CAST(actor_->>'$.phone' AS CHAR(16) CHARACTER SET utf8mb4) COLLATE utf8mb4_0900_bin"
+READ_KEYS = {
+    "R4": {"pg": [("shipment_", ["recipient_phone_"])], "mysql": [("shipment_", ["recipient_phone_"])],
+           "mongo": [("orders", ["shipment.recipientPhone"])], "neo4j": [("Shipment", ["recipientPhone"])]},
+    "R5": {"pg": [("order_", ["status_", "created_at_"])], "mysql": [("order_", ["status_", "created_at_"])],
+           "mongo": [("orders", ["status", "createdAt"])], "neo4j": [("Order", ["status", "createdAt"])]},
+    "R6": {"pg": [("payment_", ["created_at_"])], "mysql": [("payment_", ["created_at_"])],
+           "mongo": [("orders", ["payments.createdAt"])], "neo4j": [("Payment", ["createdAt"])]},
+    "R7": {"pg": [("cell_opening_", ["requested_at_"])], "mysql": [("cell_opening_", ["requested_at_"])],
+           "mongo": [("orders", ["reservations.accessCodes.openings.requestedAt"])],
+           "neo4j": [("CellOpening", ["requestedAt"])]},
+    "J2": {"pg": [("audit_event_", ["actor_->>'email'"]), ("audit_event_", ["actor_->>'phone'"])],
+           "mysql": [("audit_event_", [MYSQL_EMAIL]), ("audit_event_", [MYSQL_PHONE])],
+           "mongo": [("auditEvents", ["actor.email"]), ("auditEvents", ["actor.phone"])], "neo4j": []},
+    "J4": {"pg": [("audit_event_", ["changes_"])], "mysql": [("audit_event_", ["CAST(changes_new_ AS CHAR(32) ARRAY)"])],
+           "mongo": [("auditEvents", ["changes.f", "changes.new"])], "neo4j": []},
+}
+ROW = "*"
+NEW = "+"
+STORAGE = {"order_": ROW, "reservation_": ROW, "access_code_": ROW, "payment_": ROW}
+STORAGE_MONGO = [NEW, "status", "createdAt", "reservations.id", "reservations.cellId", "reservations.from",
+                 "reservations.accessCodes.id", "payments.id", "payments.createdAt"]
+STORAGE_GRAPH = {"Order": ROW, "Reservation": ROW, "AccessCode": ROW, "Payment": ROW, "Cell": ["_guard"]}
+WRITES = {
+    "C2": {"pg": {"cell_opening_": ROW}, "mysql": {"cell_opening_": ROW},
+           "mongo": {"orders": ["reservations.accessCodes.openings.id", "reservations.accessCodes.openings.requestedAt"]},
+           "neo4j": {"CellOpening": ROW}},
+    "C3": {"pg": STORAGE, "mysql": STORAGE,
+           "mongo": {"orders": STORAGE_MONGO, "lockermats": ["cells.guardSeq"]}, "neo4j": STORAGE_GRAPH},
+    "C4": {"pg": {**STORAGE, "shipment_": ROW}, "mysql": {**STORAGE, "shipment_": ROW},
+           "mongo": {"orders": [*STORAGE_MONGO, "shipment.recipientPhone"], "shipLinks": [NEW], "lockermats": ["cells.guardSeq"]},
+           "neo4j": {**STORAGE_GRAPH, "Shipment": ROW, "SHIPS_TO": ROW}},
+    "C6": {"pg": {"payment_": ROW}, "mysql": {"payment_": ROW},
+           "mongo": {"orders": ["payments.id", "payments.createdAt"]}, "neo4j": {"Payment": ROW}},
+    "U1": {"pg": {"order_": ["status_", "closed_at_"]}, "mysql": {"order_": ["status_", "closed_at_"]},
+           "mongo": {"orders": ["status", "closedAt"]}, "neo4j": {"Order": ["status", "closedAt"]}},
+    "U3": {"pg": {"order_": ["status_", "closed_at_"], "reservation_": ["status_"]},
+           "mysql": {"order_": ["status_", "closed_at_"], "reservation_": ["status_"]},
+           "mongo": {"orders": ["status", "closedAt", "reservations.status"]},
+           "neo4j": {"Order": ["status", "closedAt"], "Reservation": ["status"]}},
+    "U4": {"pg": {"lockermat_": ["status_"], "lockermat_cell_": ["status_"], "reservation_": ["status_"],
+                  "access_code_": ["status_"]},
+           "mysql": {"lockermat_": ["status_"], "lockermat_cell_": ["status_"], "reservation_": ["status_"],
+                     "access_code_": ["status_"]},
+           "mongo": {"lockermats": ["status", "cells.status"], "orders": ["reservations.status",
+                                                                         "reservations.accessCodes.status"]},
+           "neo4j": {"Lockermat": ["status"], "Cell": ["status"], "Reservation": ["status"], "AccessCode": ["status"]}},
+    "U5": {"pg": {"shipment_": ["recipient_phone_"]}, "mysql": {"shipment_": ["recipient_phone_"]},
+           "mongo": {"orders": ["shipment.recipientPhone"]}, "neo4j": {"Shipment": ["recipientPhone"]}},
+    "J1": {"pg": {"audit_event_": ROW}, "mysql": {"audit_event_": ROW},
+           "mongo": {"auditEvents": [NEW, "actor.email", "actor.phone", "changes.f", "changes.new"]}},
+    "J5": {"pg": {"audit_event_": ["actor_"]}, "mysql": {"audit_event_": ["actor_"]},
+           "mongo": {"auditEvents": ["actor.email", "actor.name", "actor.phone"]}},
+}
+GRAPH_LABELS = ("Lockermat", "OpeningHours", "Cell", "Tariff", "Customer", "Order", "Reservation", "AccessCode",
+                "Incident", "CellOpening", "Payment", "AuditEvent")
+REQUIRED_BASE = {
+    "mongo": [
+        *((scope, "primary", ["_id"], False) for scope in
+          ("lockermats", "tariffs", "customers", "orders", "incidents", "auditEvents", "shipLinks")),
+        ("lockermats", "unique", ["code"], False), ("customers", "unique", ["keycloakId"], False),
+        ("orders", "unique", ["number"], False), ("lockermats", "2dsphere", ["location"], False),
+        ("orders", "btree", ["customerId", "createdAt desc"], False),
+        ("orders", "btree", ["paymentDeadline"], True), ("incidents", "btree", ["createdAt"], True),
+        ("orders", "btree", ["shipment.courierKeycloakId"], True),
+        ("incidents", "btree", ["orderId"], False), ("incidents", "btree", ["cellId"], False),
+        ("orders", "btree", ["tariffId"], False),
+        ("orders", "multikey", ["reservations.cellId", "reservations.from"], False),
+        ("orders", "multikey", ["reservations.id"], False), ("orders", "multikey", ["reservations.accessCodes.id"], False),
+        ("orders", "multikey", ["reservations.accessCodes.openings.id"], False), ("orders", "multikey", ["payments.id"], False),
+        ("shipLinks", "btree", ["orderId"], False), ("shipLinks", "btree", ["from", "at"], False),
+        ("auditEvents", "btree", ["entity", "entityId", "at"], False),
+    ],
+    "neo4j": [
+        *((label, "unique", ["id"], False) for label in GRAPH_LABELS), ("Shipment", "unique", ["shipmentId"], False),
+        ("Lockermat", "unique", ["code"], False), ("Customer", "unique", ["keycloakId"], False),
+        ("Order", "unique", ["number"], False), ("Lockermat", "point", ["location"], False),
+        ("Order", "range", ["customerId", "createdAt"], False),
+        ("Order", "range", ["paymentDeadline"], False), ("Incident", "range", ["createdAt"], False),
+        ("Shipment", "range", ["courierKeycloakId"], False),
+        ("Incident", "range", ["orderId"], False), ("Incident", "range", ["cellId"], False),
+        ("Order", "range", ["tariffId"], False), ("SHIPS_TO", "range", ["orderId"], False),
+        ("AuditEvent", "range", ["entity", "entityId", "at"], False),
+    ],
+}
+
+
+def require(condition, problem):
+    if not condition:
+        raise ValueError(problem)
+
+
+def split_body(source, start):
+    parts = []
+    beginning = start
+    depth = 0
+    for token in SQL_TOKENS.finditer(source, start):
+        kind = token.group()
+        if kind == ")" and depth == 0:
+            parts.append(source[beginning:token.start()].strip())
+            return parts, token.end()
+        if kind == "," and depth == 0:
+            parts.append(source[beginning:token.start()].strip())
+            beginning = token.end()
+        depth += (kind == "(") - (kind == ")")
+    raise ValueError("Unclosed parentheses in schema")
+
+
+def read_schema(source):
+    columns = {}
+    objects = {}
+    foreign_keys = {}
+    for table in TABLE.finditer(source):
+        scope = table[1]
+        fields, _ = split_body(source, table.end())
+        for field in fields:
+            name = field.split()[0]
+            column = not field.lower().startswith("constraint ")
+            if column:
+                columns[f"{scope}.{name}"] = "required" if re.search(r"\b(?:not null|primary key)\b", field, re.I) else "nullable"
+                if re.search(r"\bprimary key\b", field, re.I):
+                    objects[f"{scope}.{scope}_pkey"] = {"kind": "primary", "keys": [name]}
+
+            constraint = CONSTRAINT.search(field)
+            if not constraint:
+                continue
+            kind = constraint[2].lower()
+            identifier = f"{scope}.{constraint[1]}"
+            keys = []
+            extras = {}
+            if kind in ("unique", "foreign key"):
+                keys = [name] if column else split_body(field, field.index("(", constraint.end()) + 1)[0]
+            elif kind == "references":
+                kind, keys = "foreign key", [name]
+            elif kind == "exclude":
+                parts, end = split_body(field, field.index("(", constraint.end()) + 1)
+                keys = [part.rsplit(" with ", 1)[0] for part in parts]
+                tail = field[end:].strip()
+                if tail.startswith("where "):
+                    extras["predicate"] = tail[6:].removeprefix("(").removesuffix(")")
+            objects[identifier] = {"kind": kind, "keys": keys, **extras}
+            if kind == "foreign key":
+                foreign_keys[identifier] = keys
+
+    for index in INDEX.finditer(source):
+        keys, end = split_body(source, index.end())
+        tail = source[end:source.index(";", end)].strip()
+        predicate = tail[6:] if tail.startswith("where ") else ""
+        kind = "unique" if index[1] else (index[4] or "btree")
+        objects[f"{index[3]}.{index[2]}"] = {"kind": kind, "keys": keys, "predicate": predicate}
+    return columns, objects, foreign_keys
+
+
+def objects_for(entry, engine):
+    value = entry[engine]
+    return value if isinstance(value, list) else []
+
+
+def check_entry(label, entry):
+    require(set(entry) == set(ENGINES), f"{label} needs all four engines")
+    for engine, value in entry.items():
+        if isinstance(value, dict):
+            require(set(value) == {"not_needed"} and bool(value["not_needed"]), f"{label}/{engine} needs a reason")
+            continue
+        require(isinstance(value, list) and bool(value), f"{label}/{engine} needs objects or a reason")
+        for obj in value:
+            require(all(obj.get(field) for field in ("scope", "name", "kind")), f"{label}/{engine} has an unnamed object")
+            require(obj["kind"] in KINDS, f"{label}/{engine} has an unknown kind: {obj['kind']}")
+            require(engine == "pg" or (obj["kind"] != "exclude" and not any("tstzrange" in key for key in obj.get("keys", []))),
+                    f"{label}/{engine} copies a PostgreSQL exclusion instead of an engine object")
+            if obj["kind"] in INDEX_KINDS:
+                require(isinstance(obj.get("keys"), list), f"{label}/{engine} needs an ordered key list")
+
+
+def key_columns(obj):
+    return [re.sub(r"\s+(?:asc|desc)$", "", key, flags=re.IGNORECASE) for key in obj["keys"]]
+
+
+def derive_mysql_fk_indexes(foreign_keys, base, extras):
+    declared = [
+        obj for entry in [*base.values(), *extras.values()] for obj in objects_for(entry, "mysql")
+        if obj["kind"] in {"primary", "unique", "btree"} and not obj.get("predicate")
+    ]
+    missing = {}
+    for source, keys in foreign_keys.items():
+        scope = source.split(".")[0]
+        if any(obj["scope"] == scope and key_columns(obj)[:len(keys)] == keys for obj in declared):
+            continue
+        fk, = objects_for(base[source], "mysql")
+        missing[source] = {"scope": scope, "name": fk["name"], "kind": "btree", "keys": keys, "automatic": True}
+    return missing
+
+
+def check_columns(columns, models):
+    mapped = {}
+    for row in models.splitlines():
+        if not re.match(r"^\| \x60\w+\.\w+\x60 \|", row):
+            continue
+        column, mysql, mongo, neo4j, nullability = [cell.strip() for cell in row.split("|")[1:-1]]
+        column = column.strip(chr(96))
+        require(column not in mapped, f"Duplicate column mapping: {column}")
+        require(all(cell and cell != "—" for cell in (mysql, mongo, neo4j)), f"Incomplete column mapping: {column}")
+        mapped[column] = nullability
+    require(mapped == columns, f"Column mappings differ: missing={sorted(columns.keys() - mapped.keys())}, "
+            f"unknown={sorted(mapped.keys() - columns.keys())}, nullability="
+            f"{sorted(column for column in columns.keys() & mapped.keys() if columns[column] != mapped[column])}")
+
+
+def index_inventory(plan, engine):
+    inventory = {}
+    for entry in [*plan["base"].values(), *plan["base_extras"].values()]:
+        for obj in objects_for(entry, engine):
+            if obj["kind"] in INDEX_KINDS:
+                identifier = (obj["scope"], obj["name"])
+                require(inventory.get(identifier, obj) == obj, f"Conflicting {engine} objects named {identifier}")
+                inventory[identifier] = obj
+    if engine == "mysql":
+        for obj in plan["mysql_fk_support"].values():
+            identifier = (obj["scope"], obj["name"])
+            require(identifier not in inventory, f"Duplicate automatic MySQL index: {identifier}")
+            inventory[identifier] = obj
+    return inventory.values()
+
+
+def touches(obj, spec):
+    fields = spec.get(obj["scope"])
+    if fields is None:
+        return False
+    if fields == ROW or (NEW in fields and not obj.get("predicate")):
+        return True
+    return any(re.search(rf"(?<![\w.]){re.escape(field)}(?!\w)", key)
+               for key in key_columns(obj) for field in fields if field != NEW)
+
+
+def verify_writes(idx):
+    for name, row in idx.items():
+        require(set(row["maintained_by"]) <= WRITES.keys(), f"{name} lists an unmapped write: {row['maintained_by']}")
+    for write, specs in WRITES.items():
+        for engine, spec in specs.items():
+            indexed = {name: objects_for(row["engines"], engine) for name, row in idx.items()}
+            written = {name for name, added in indexed.items() if any(touches(obj, spec) for obj in added)}
+            listed = {name for name, added in indexed.items() if added and write in idx[name]["maintained_by"]}
+            require(written == listed, f"{write} writes {sorted(written)} in {engine}, but maintained_by lists it for {sorted(listed)}")
+            require(write not in H1_WRITES or written, f"H1 write {write} maintains no added index in {engine}")
+
+
+def verify_idx(plan):
+    idx = plan["idx"]
+    require(set(idx) == set(BA_READS), "IDX must contain IX1–IX4 and JX1–JX2")
+    inventories = {engine: list(index_inventory(plan, engine)) for engine in ENGINES}
+    pg_leading = {(obj["scope"], key_columns(obj)[0]) for obj in inventories["pg"]
+                  if obj["keys"] and not obj.get("predicate")}
+
+    for name, row in idx.items():
+        check_entry(name, row["engines"])
+        require(row["reason"] and row["maintained_by"], f"Incomplete IDX entry: {name}")
+        read = BA_READS[name]
+        require(row["serves"] == [read], f"{name} must serve {read}")
+        pg = objects_for(row["engines"], "pg")
+        for engine in ENGINES:
+            added = objects_for(row["engines"], engine)
+            actual = [(obj["scope"], key_columns(obj)) for obj in added]
+            require(actual == READ_KEYS[read][engine], f"{name}/{engine} does not index the {read} filter: {actual}")
+
+            for candidate, logical in zip(added, pg):
+                keys = key_columns(candidate)
+                for base in inventories[engine]:
+                    if base["scope"] != candidate["scope"] or base.get("predicate") or not base["keys"]:
+                        continue
+                    require(key_columns(base) != keys, f"BASE {engine}/{base['name']} duplicates {name} keys")
+                    has_pg_prefix = (logical["scope"], key_columns(logical)[0]) in pg_leading
+                    require(key_columns(base)[0] != keys[0] or has_pg_prefix,
+                            f"BASE {engine}/{base['name']} shares the leading {name} key")
+    verify_writes(idx)
+
+
+def check_exclusions(plan):
+    probes = {(obj["scope"], obj["name"]): obj for obj in index_inventory(plan, "mysql")}
+    tables = {obj["name"] for entry in plan["base_extras"].values()
+              for obj in objects_for(entry, "mysql") if obj["kind"] == "table"}
+    rules = set()
+    for key, entry in plan["base"].items():
+        pg, = objects_for(entry, "pg")
+        if pg["kind"] != "exclude":
+            continue
+        rule = pg["name"]
+        rules.add(rule)
+        lock = EXCLUSION_LOCKS.get(rule)
+        triggers = [obj for obj in objects_for(entry, "mysql") if obj["kind"] == "trigger"]
+        require(sorted(obj.get("event") for obj in triggers) == sorted(TRIGGER_EVENTS),
+                f"{key}/mysql needs one BEFORE INSERT and one BEFORE UPDATE trigger")
+        for trigger in triggers:
+            expected = rule.removesuffix("__ex") + TRIGGER_EVENTS[trigger["event"]]
+            require(trigger["name"] == expected and trigger["scope"] == pg["scope"], f"{key}/mysql trigger must be {expected}")
+            require(trigger.get("lock") == lock, f"{expected} must lock {lock}")
+            require(lock != "excl_guard_" or lock in tables, f"{expected} locks a missing excl_guard_ table")
+            probe = probes.get((pg["scope"], trigger.get("probe")), {})
+            require(probe.get("kind") == "btree" and not probe.get("predicate") and key_columns(probe)[:1] == pg["keys"][:1],
+                    f"{expected} needs an unconditional B-tree probe led by {pg['keys'][0]}")
+    require(rules == EXCLUSION_LOCKS.keys(), f"Unexpected PostgreSQL exclusion rules: {sorted(rules)}")
+    return len(rules)
+
+
+def check_required(plan):
+    for engine, required in REQUIRED_BASE.items():
+        inventory = list(index_inventory(plan, engine))
+        for scope, kind, keys, partial in required:
+            require(any(obj["scope"] == scope and obj["kind"] == kind and obj["keys"] == keys
+                        and bool(obj.get("predicate")) == partial for obj in inventory),
+                    f"Missing {engine} BASE object: {scope} {kind} {keys}")
+    return sum(map(len, REQUIRED_BASE.values()))
+
+
+def check_plan(schema, models, plan):
+    columns, schema_objects, foreign_keys = read_schema(schema)
+    tables = {column.split(".")[0] for column in columns}
+    require(len(tables) == 13, f"Expected 13 canonical tables, found {len(tables)}")
+    check_columns(columns, models)
+
+    base = plan["base"]
+    missing = schema_objects.keys() - base.keys()
+    unknown = base.keys() - schema_objects.keys()
+    require(not missing and not unknown, f"BASE entries differ: missing={sorted(missing)}, unknown={sorted(unknown)}")
+    for key, spec in schema_objects.items():
+        check_entry(key, base[key])
+        pg, = objects_for(base[key], "pg")
+        require((pg["scope"], pg["name"]) == tuple(key.split(".")), f"Mismatched PG identity: {key}")
+        require(pg["kind"] == spec["kind"] and pg.get("keys", []) == spec["keys"], f"Mismatched PG definition: {key}")
+        if "predicate" in spec:
+            require(pg.get("predicate", "") == spec["predicate"], f"Mismatched PG predicate: {key}")
+
+    extras = plan["base_extras"]
+    for key, entry in extras.items():
+        check_entry(key, entry)
+
+    expected_pg_support = {("reservation_", ("cell_id_", "size_")), ("cell_opening_", ("access_code_id_",))}
+    actual_pg_support = {(obj["scope"], tuple(obj["keys"])) for entry in extras.values() for obj in objects_for(entry, "pg")}
+    require(actual_pg_support == expected_pg_support, f"Unexpected PostgreSQL BASE additions: {actual_pg_support}")
+
+    derived = derive_mysql_fk_indexes(foreign_keys, base, extras)
+    require(derived == plan["mysql_fk_support"], f"MySQL FK indexes differ from schema-derived list: {sorted(derived)}")
+    exclusions = check_exclusions(plan)
+    required = check_required(plan)
+    verify_idx(plan)
+    print(f"{len(tables)} tables, {len(columns)} columns, {len(base)} BASE entries, "
+          f"{len(derived)} automatic MySQL FK indexes, {exclusions} MySQL exclusion trigger pairs, "
+          f"{required} required MongoDB and Neo4j BASE objects, {len(BA_READS)} BA reads, "
+          f"{len(WRITES)} mapped writes ({len(H1_WRITES)} H1)")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--schema", type=Path, default=ROOT / "docs/design/schema.sql")
+    parser.add_argument("--models", type=Path, default=ROOT / "docs/bench/models.md")
+    parser.add_argument("--indexes", type=Path, default=ROOT / "docs/bench/indexes.yaml")
+    args = parser.parse_args()
+    try:
+        check_plan(args.schema.read_text(), args.models.read_text(), json.loads(args.indexes.read_text()))
+    except (KeyError, ValueError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
