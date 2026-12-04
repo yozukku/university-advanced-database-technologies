@@ -13,6 +13,8 @@ import pl.edu.pk.ztb.bagazomat.audit.AuditChange;
 import pl.edu.pk.ztb.bagazomat.audit.AuditEntity;
 import pl.edu.pk.ztb.bagazomat.audit.AuditWriter;
 import pl.edu.pk.ztb.bagazomat.lockermat.LockerDirectory;
+import pl.edu.pk.ztb.bagazomat.lockermat.LockerSchedule;
+import pl.edu.pk.ztb.bagazomat.lockermat.LockerSchedules;
 
 import java.util.List;
 import java.util.UUID;
@@ -24,19 +26,23 @@ class OrderService {
 	private static final int MAX_ATTEMPTS = 3;
 	private static final String CREATED = "CREATED";
 	private static final String NO_FREE_CELL = "Brak wolnej skrytki w tym rozmiarze i terminie. Wybierz inny termin lub punkt.";
+	private static final String CLOSED_AT_DROP_OFF = "Punkt jest zamknięty w chwili rozpoczęcia. O tej godzinie nie zostawisz bagażu.";
+	private static final String CLOSED_AT_PICK_UP = "Punkt jest zamknięty przed końcem rezerwacji. O tej godzinie nie odbierzesz bagażu.";
 
 	private final OrderStore orderStore;
 	private final ReservationStore reservationStore;
 	private final LockerDirectory lockerDirectory;
+	private final LockerSchedules lockerSchedules;
 	private final AuditWriter auditWriter;
 	private final StoreErrors storeErrors;
 	private final TransactionTemplate transactionTemplate;
 
-	OrderService(OrderStore orderStore, ReservationStore reservationStore, LockerDirectory lockerDirectory, AuditWriter auditWriter, StoreErrors storeErrors,
-			TransactionTemplate transactionTemplate) {
+	OrderService(OrderStore orderStore, ReservationStore reservationStore, LockerDirectory lockerDirectory, LockerSchedules lockerSchedules, AuditWriter auditWriter,
+			StoreErrors storeErrors, TransactionTemplate transactionTemplate) {
 		this.orderStore = orderStore;
 		this.reservationStore = reservationStore;
 		this.lockerDirectory = lockerDirectory;
+		this.lockerSchedules = lockerSchedules;
 		this.auditWriter = auditWriter;
 		this.storeErrors = storeErrors;
 		this.transactionTemplate = transactionTemplate;
@@ -44,6 +50,7 @@ class OrderService {
 
 	OrderView create(Jwt jwt, NewOrder request) {
 		validate(request);
+		rejectClosedHours(request);
 		long orderId = bookWithRetry(jwt, request);
 		return find(jwt, orderId);
 	}
@@ -68,6 +75,16 @@ class OrderService {
 		if (request.lockermatId() == null || request.size() == null || request.from() == null || request.to() == null
 				|| !request.from().isBefore(request.to())) {
 			throw new InvalidRequestException();
+		}
+	}
+
+	private void rejectClosedHours(NewOrder request) {
+		LockerSchedule schedule = lockerSchedules.of(request.lockermatId());
+		if (!schedule.isOpenAt(request.from())) {
+			throw new ConflictException(CLOSED_AT_DROP_OFF);
+		}
+		if (!schedule.isOpenAt(LockerSchedule.lastMinuteOf(request.to()))) {
+			throw new ConflictException(CLOSED_AT_PICK_UP);
 		}
 	}
 

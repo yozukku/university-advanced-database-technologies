@@ -30,7 +30,9 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -185,6 +187,19 @@ class OrderApiTests {
 		JsonNode order = book(ANNA, CellSize.S, start, end);
 
 		Assertions.assertEquals(end, instant(order, "paymentDeadline"));
+	}
+
+	@Test
+	void rejectsWindowOutsideOpeningHours() throws Exception {
+		long rynek = jdbc.queryForObject("select id_ from lockermat_ where code_ = 'KRK-RYNEK'", Long.class);
+		ZonedDateTime tomorrow = ZonedDateTime.now(ZoneId.of("Europe/Warsaw")).plusDays(1).truncatedTo(ChronoUnit.DAYS);
+
+		assertError(post(ANNA, Map.of("lockermatId", rynek, "size", "S", "from", tomorrow.withHour(3).toInstant().toString(), "to",
+				tomorrow.withHour(12).toInstant().toString())), HttpStatus.CONFLICT, "CONFLICT");
+		assertError(post(ANNA, Map.of("lockermatId", rynek, "size", "S", "from", tomorrow.withHour(10).toInstant().toString(), "to",
+				tomorrow.withHour(23).toInstant().toString())), HttpStatus.CONFLICT, "CONFLICT");
+
+		Assertions.assertEquals(0, countRows("order_"));
 	}
 
 	@Test
