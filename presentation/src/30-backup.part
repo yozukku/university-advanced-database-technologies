@@ -18,6 +18,7 @@
     <li><b>Dane syntetyczne</b>Inna selektywność warunków może zmienić plan, np. w R5.</li>
     <li><b>Kolejność BASE → IDX</b>Nie równoważona; w pilotażu odwrócenie zmieniło ilorazy MySQL w C2–C4.</li>
     <li><b>Pomiar po stronie klienta</b>Czas obejmuje sterownik Pythona i sieć Dockera.</li>
+    <li><b>Pomiar sprzed zmiany reguły otwarć</b>Jeden indeks inny niż w aplikacji, SQL scenariuszy bez zmian; może zmienić się czas U2.</li>
   </ul>
   <div class="note"><p>Zagrożenia trafności z rozdziału 12 sprawozdania.</p></div>
 </section>
