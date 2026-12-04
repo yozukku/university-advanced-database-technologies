@@ -10,7 +10,7 @@
 
 {{ dataset("summary-L", "Liczba scenariuszy, w których SZBD jest najszybszy, i średnia geometryczna krotności przy rozmiarze L, konfiguracja IDX") }}
 
-PostgreSQL jest najszybszy w większości scenariuszy i ma najmniejszą średnią krotność. Neo4j nie wygrywa żadnego scenariusza podstawowego. Każdy wiersz to u niego węzeł z relacjami, więc odczyt przechodzi po relacjach zamiast czytać kolejne wiersze tabeli, a zapis tworzy węzeł i relacje. Dodatkowo każdy przebieg zapisu startuje na świeżej JVM i obejmuje kompilację zapytań Cypher (rozdz. 11.3).
+PostgreSQL jest najszybszy w większości scenariuszy i ma najmniejszą średnią krotność. Neo4j nie wygrywa żadnego scenariusza podstawowego. Każdy wiersz to u niego węzeł z relacjami, więc odczyt przechodzi po relacjach zamiast czytać kolejne wiersze tabeli, a zapis tworzy węzeł i relacje. Dodatkowo każdy przebieg zapisu startuje na świeżej JVM i obejmuje kompilację zapytań Cypher (p. 11.3).
 
 ## Wyniki według operacji
 
