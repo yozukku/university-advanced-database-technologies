@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import pl.edu.pk.ztb.bagazomat.access.CodePurpose;
 import pl.edu.pk.ztb.bagazomat.audit.AuditEntity;
+import pl.edu.pk.ztb.bagazomat.order.OrderType;
 import pl.edu.pk.ztb.bagazomat.payment.PaymentKind;
 import pl.edu.pk.ztb.bagazomat.postgres.AccessCode;
 import pl.edu.pk.ztb.bagazomat.postgres.AuditEvent;
@@ -92,13 +93,13 @@ class EntityMappingTests {
 		Instant from = Instant.now().plus(Duration.ofHours(1));
 		Instant to = from.plus(Duration.ofHours(4));
 
-		Order order = orderRepository.saveAndFlush(TestRows.order(jdbc, "TEST-MAP-1", Order.Type.STORAGE));
+		Order order = orderRepository.saveAndFlush(TestRows.order(jdbc, "TEST-MAP-1", OrderType.STORAGE));
 		assertInserted("order_", orderRepository, order.getId());
 
 		Reservation reservation = reservationRepository.saveAndFlush(TestRows.storageLeg(jdbc, order, from, to));
 		assertInserted("reservation_", reservationRepository, reservation.getId());
 
-		Order shipmentOrder = orderRepository.saveAndFlush(TestRows.order(jdbc, "TEST-MAP-2", Order.Type.SHIPMENT));
+		Order shipmentOrder = orderRepository.saveAndFlush(TestRows.order(jdbc, "TEST-MAP-2", OrderType.SHIPMENT));
 		Shipment shipment = shipmentRepository.saveAndFlush(new Shipment(shipmentOrder.getId(), "Jan Nowak", "+48500100300", new BigDecimal("100.00")));
 		assertInserted("shipment_", shipmentRepository, shipment.getId());
 

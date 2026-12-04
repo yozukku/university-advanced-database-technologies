@@ -35,7 +35,7 @@ public interface PgCellOpeningRepository extends JpaRepository<CellOpening, Long
 			         join customer_ u on u.keycloak_id_ = :subject
 			         left join shipment_ s on s.order_id_ = o.id_
 			where r.id_ = :reservationId
-			  and ((r.leg_ = 'STORAGE' and o.customer_id_ = u.id_)
+			  and ((r.leg_ in ('STORAGE', 'ORIGIN') and o.customer_id_ = u.id_)
 			    or (r.leg_ = 'DESTINATION' and s.recipient_phone_ = u.phone_))
 			for update of o
 			""")
@@ -81,7 +81,7 @@ public interface PgCellOpeningRepository extends JpaRepository<CellOpening, Long
 			                            where p.result_ = 'PENDING' and coalesce(pr.cell_id_, pi.cell_id_) = r.cell_id_))
 			    or (a.purpose_ = 'PICK_UP' and r.status_ = 'OCCUPIED'))
 			  and a.purpose_ = :purpose
-			  and ((r.leg_ = 'STORAGE'
+			  and (((r.leg_ = 'STORAGE' or (r.leg_ = 'ORIGIN' and a.purpose_ = 'DROP_OFF'))
 			        and exists (select 1 from customer_ u
 			                    where u.id_ = o.customer_id_ and u.keycloak_id_ = :subject))
 			    or (r.leg_ = 'DESTINATION' and a.purpose_ = 'PICK_UP'

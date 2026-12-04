@@ -38,9 +38,15 @@ public interface PgReservationRepository extends JpaRepository<Reservation, Long
 	@NativeQuery("update reservation_ set status_ = 'CANCELLED' where order_id_ = :orderId and status_ = 'BOOKED'")
 	void cancelBookedLegs(long orderId);
 
+	@NativeQuery("""
+			select id_ as id, from_ as "from", to_ as "to" from reservation_ where order_id_ = :orderId and leg_ = :leg and status_ = 'BOOKED'
+			""")
+	Optional<LegWindow> findBookedLeg(long orderId, String leg);
+
 	@Override
-	@NativeQuery("select id_ as id, from_ as \"from\", to_ as \"to\" from reservation_ where order_id_ = :orderId and status_ = 'BOOKED'")
-	Optional<LegWindow> findBookedLeg(long orderId);
+	default Optional<LegWindow> findBookedLeg(long orderId, Leg leg) {
+		return findBookedLeg(orderId, leg.name());
+	}
 
 	@Override
 	@NativeQuery("select id_ as id, from_ as \"from\", to_ as \"to\" from reservation_ where id_ = :reservationId")

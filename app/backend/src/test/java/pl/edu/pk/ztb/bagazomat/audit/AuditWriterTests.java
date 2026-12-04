@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import pl.edu.pk.ztb.bagazomat.PostgresContainerConfiguration;
 import pl.edu.pk.ztb.bagazomat.TestRows;
+import pl.edu.pk.ztb.bagazomat.order.OrderType;
 import pl.edu.pk.ztb.bagazomat.postgres.Order;
 import pl.edu.pk.ztb.bagazomat.postgres.PgOrderRepository;
 import pl.edu.pk.ztb.bagazomat.postgres.PgReservationRepository;
@@ -75,7 +76,7 @@ class AuditWriterTests {
 		AtomicLong orderId = new AtomicLong();
 
 		Assertions.assertThrows(DataIntegrityViolationException.class, () -> transactionTemplate.executeWithoutResult(status -> {
-			Order order = orderRepository.saveAndFlush(TestRows.order(jdbc, "TEST-AUDIT-ROLLBACK", Order.Type.STORAGE));
+			Order order = orderRepository.saveAndFlush(TestRows.order(jdbc, "TEST-AUDIT-ROLLBACK", OrderType.STORAGE));
 			orderId.set(order.getId());
 			auditWriter.write(AuditActor.customer(ANNA), AuditEntity.ORDER, order.getId(), "CREATED",
 					new AuditChange("status_", null, "AWAITING_PAYMENT"));

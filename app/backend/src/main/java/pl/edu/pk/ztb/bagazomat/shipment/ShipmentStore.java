@@ -13,4 +13,8 @@ public interface ShipmentStore {
 	List<IncomingShipment> findIncoming(UUID subject);
 
 	Optional<IncomingShipment> findIncoming(UUID subject, long orderId);
+
+	List<OutgoingShipment> findOutgoing(UUID subject);
+
+	Optional<OutgoingShipment> findOutgoing(UUID subject, long orderId);
 }

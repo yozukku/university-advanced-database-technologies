@@ -22,4 +22,10 @@ public interface DemoStore {
 	long addCollectedOrigin(long orderId, long cellId, Instant depositedAt, Instant collectedAt);
 
 	long addOccupiedDestination(long orderId, long cellId, Instant from, Instant to);
+
+	Optional<ShipmentLegs> lockShipmentLegs(UUID sender, long orderId);
+
+	void collectOrigin(long reservationId);
+
+	void depositDestination(long reservationId);
 }
