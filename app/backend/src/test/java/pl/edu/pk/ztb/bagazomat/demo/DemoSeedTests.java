@@ -47,7 +47,7 @@ class DemoSeedTests {
 	}
 
 	@Test
-	void givesEveryLockerTwelveCellsWithoutOpeningHours() {
+	void givesEveryLockerTwelveCellsAndFourLockersOpeningHours() {
 		List<String> layouts = jdbc.queryForList("""
 				select string_agg(c.size_, '' order by c.number_)
 				from lockermat_ l
@@ -57,7 +57,16 @@ class DemoSeedTests {
 
 		Assertions.assertEquals(144, jdbc.queryForObject("select count(*) from lockermat_cell_", Integer.class));
 		Assertions.assertEquals(List.of("SSSSSSMMMMLL"), layouts.stream().distinct().toList());
-		Assertions.assertEquals(0, jdbc.queryForObject("select count(*) from lockermat_opening_hours_", Integer.class));
+		Assertions.assertEquals(List.of("GDN-DLUGI-TARG", "KRK-RYNEK", "WAW-PKIN", "WRO-RYNEK"), jdbc.queryForList("""
+				select l.code_
+				from lockermat_ l
+				         join lockermat_opening_hours_ h on h.lockermat_id_ = l.id_
+				where h.opens_at_ = time '09:00' and h.closes_at_ = time '22:00'
+				group by l.code_
+				having count(*) = 7
+				order by l.code_
+				""", String.class));
+		Assertions.assertEquals(28, jdbc.queryForObject("select count(*) from lockermat_opening_hours_", Integer.class));
 	}
 
 	@Test

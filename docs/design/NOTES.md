@@ -1,4 +1,4 @@
-# Bagażomat schema v5 — integration and service-layer notes
+# Bagażomat schema v6 — integration and service-layer notes
 
 Scope: everything DECISIONS-r1/r2/r4/r5 put outside the DDL. `:name` marks a bind parameter. Patterns 1.1–1.4, the 1.5 keypad variant and the section 3 fix were run in a disposable container. Smoke F2b runs 1.5 (a definite door failure, then a retry) and 1.6 end to end, and smoke R5-1 runs a lost terminal reply; smoke R4-2 runs the opening-hours predicate.
 
@@ -121,7 +121,7 @@ The door command goes out only after COMMIT (r2 #7). The `cell_opening_` row is 
 5. Insert a `PENDING` opening. `requested_at_` is the post-lock statement time.
 6. COMMIT, then send the opening id to the terminal.
 
-`cell_opening_code_live__uq` (one PENDING or OPENED row per code) rejects a second request while one is pending. No row from step 4 means reject.
+`cell_opening_code_pending__uq` (one PENDING row per code) rejects a second request while one is pending. A code may collect several OPENED rows while it is ACTIVE (access visits below). No row from step 4 means reject.
 
 ```sql
 select a.reservation_id_
@@ -226,6 +226,13 @@ and (
 )
 ```
 
+- **Access visit ("Tylko coś wyjmuję", v6).** The owner opens an OCCUPIED STORAGE leg with its ACTIVE PICK_UP code and leaves the bag inside. Tx 1 is unchanged. Tx 2 only confirms the door and leaves the code ACTIVE and the leg OCCUPIED:
+
+```sql
+update cell_opening_ set result_ = 'OPENED' where id_ = :opening and result_ = 'PENDING';
+```
+
+  The final pick-up is the Tx 2 above; `used_at_` is the `requested_at_` of that opening. A lost reply on an access visit reconciles to OPENED or DOOR_FAILED only and never completes the leg. The access visit is an app-only channel; keypad redemption still ends the storage.
 - **Previous bag still inside.** If the Tx 1 occupancy check finds a bag, the previous guest is overstaying. Do not open the door; relocate instead (1.4). `reservation_actual_occupancy__ex` remains the final guard in Tx 2.
 - **Staff SERVICE opening (incident handling).** Use the same outbox: insert a `PENDING` row `(incident_id_, 'SERVICE', :staff, 'PENDING')`, commit, send, and record the reply. No code is consumed. The cell is the incident's `cell_id_`.
 - **Door history of a cell.** Union the openings reached through `access_code_ → reservation_.cell_id_` with those reached through `incident_.cell_id_`. `cell_opening_` deliberately has no `cell_id_` of its own, so the cell cannot disagree with the grant.
@@ -277,6 +284,23 @@ where l.id_ = :locker;
 ```
 
 Search and checkout evaluate the planned drop-off and pick-up instants separately. A bag may stay inside while the premises are closed. Holidays and exception dates are out of scope.
+
+### 1.8 Extension (v6)
+
+The owner extends a PAID STORAGE order whose leg is BOOKED or OCCUPIED by whole days, also after `to_` has passed while the bag is inside. One READ COMMITTED transaction:
+1. Lock the order (1.4), then reject when a PENDING opening exists.
+2. Lock the cell row (1.5 order of locks).
+3. Pre-check that `[to_, :new_to)` overlaps no other BOOKED or OCCUPIED leg of the cell and that `:new_to` falls inside the opening hours (1.7). `reservation_no_double_booking__ex` stays the final guard.
+4. Insert an EXTENSION payment priced by the order's tariff per day, complete it (a failed mock payment stops here), then move the leg and the validity of its ACTIVE codes.
+
+```sql
+update reservation_ set to_ = :new_to where order_id_ = :order_id and leg_ = 'STORAGE' and status_ in ('BOOKED', 'OCCUPIED');
+update access_code_ a set valid_to_ = :new_to
+from reservation_ r
+where r.id_ = a.reservation_id_ and r.order_id_ = :order_id and a.status_ = 'ACTIVE';
+```
+
+`order_.price_` keeps the first charge. A cancellation refunds every refundable capture, so an EXTENSION is refunded with the CHARGE (1.1).
 
 ## 2. Repo code changes (C6, C7, O6, F14)
 

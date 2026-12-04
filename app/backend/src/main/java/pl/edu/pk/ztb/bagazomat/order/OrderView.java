@@ -12,23 +12,35 @@ public interface OrderView {
 
 	String getNumber();
 
-	Order.Status getStatus();
+	OrderStatus getStatus();
 
 	CellSize getSize();
 
 	BigDecimal getPrice();
 
+	BigDecimal getPaid();
+
+	Instant getPaidAt();
+
 	Instant getPaymentDeadline();
 
 	Instant getCreatedAt();
 
+	Instant getClosedAt();
+
 	Long getReservationId();
 
-	Reservation.Status getReservationStatus();
+	LegStatus getReservationStatus();
 
 	Instant getFrom();
 
 	Instant getTo();
+
+	Instant getDepositedAt();
+
+	Instant getCollectedAt();
+
+	Long getLockermatId();
 
 	String getLockermatName();
 

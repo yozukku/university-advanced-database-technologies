@@ -7,7 +7,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.stereotype.Component;
-import pl.edu.pk.ztb.bagazomat.customer.CustomerRepository;
+import pl.edu.pk.ztb.bagazomat.customer.CustomerDirectory;
 
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -16,10 +16,10 @@ import java.util.function.Supplier;
 @Component
 class KnownCustomerAuthorizationManager implements AuthorizationManager<RequestAuthorizationContext> {
 
-	private final CustomerRepository customerRepository;
+	private final CustomerDirectory customerDirectory;
 
-	KnownCustomerAuthorizationManager(CustomerRepository customerRepository) {
-		this.customerRepository = customerRepository;
+	KnownCustomerAuthorizationManager(CustomerDirectory customerDirectory) {
+		this.customerDirectory = customerDirectory;
 	}
 
 	@Override
@@ -29,6 +29,6 @@ class KnownCustomerAuthorizationManager implements AuthorizationManager<RequestA
 
 	private boolean isKnownCustomer(Authentication authentication) {
 		return authentication instanceof JwtAuthenticationToken token
-				&& customerRepository.existsByKeycloakId(UUID.fromString(token.getName()));
+				&& customerDirectory.existsByKeycloakId(UUID.fromString(token.getName()));
 	}
 }
