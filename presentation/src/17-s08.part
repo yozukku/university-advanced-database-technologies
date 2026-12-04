@@ -1,0 +1,6 @@
+<section class="slide" id="s-heat" data-title="PostgreSQL najszybszy w 20 z 26 scenariuszy" data-section="Wyniki CRUD" data-builds="1">
+  <header class="hd"><p class="kicker rise" style="--i:0">Wyniki CRUD · 10&nbsp;mln rekordów (L) · konfiguracja IDX</p><h2 class="rise" style="--i:1">PostgreSQL najszybszy w 20 z 26 scenariuszy</h2></header>
+  <div class="chart hm" style="left:128px;top:236px;width:1664px;height:420px" data-chart="heat"></div>
+  <div class="chart gm" style="left:128px;top:680px;width:1664px;height:250px" data-chart="geo" data-b="1"></div>
+  <div class="note"><p>Każda komórka mówi, ile razy dany SZBD jest wolniejszy od najszybszego w tym scenariuszu. Jedynka w ramce to zwycięzca. PostgreSQL wygrywa 20 z 26: wszystkie zapisy C, odczyty R1–R7, większość usunięć. MongoDB wygrywa 4: R8, U3, U4, D5. MySQL 2: U1 i U6. Neo4j nie wygrywa żadnego. U3 i U5 to praktycznie remisy: 1,04 i 1,02.</p><p>Dalej: średnia geometryczna tych krotności. PostgreSQL 1,20, Neo4j prawie 6.</p><p>Czas: około 45 s.</p></div>
+</section>

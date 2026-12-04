@@ -1,0 +1,48 @@
+<section class="slide" id="s-pg" data-title="PostgreSQL wybrany przed pomiarami" data-section="Dlaczego PostgreSQL" data-builds="2">
+  <header class="hd"><p class="kicker rise" style="--i:0">Dlaczego PostgreSQL</p><h2 class="rise" style="--i:1">PostgreSQL wybrany przed pomiarami: EXCLUDE, PostGIS i jsonb w jednym SZBD</h2></header>
+  <div class="mech">
+    <div class="col rise" style="--i:2">
+      <h3>Bez podwójnej rezerwacji</h3>
+      <div class="viz panel ex first">
+        <svg viewBox="0 0 520 300" aria-label="Oś czasu skrytki 14: rezerwacja 10–14 zajęta, nowa rezerwacja 12–16 odrzucona">
+          <g class="tick" text-anchor="middle"><text x="60" y="266">10:00</text><text x="192" y="266">12:00</text><text x="324" y="266">14:00</text><text x="456" y="266">16:00</text></g>
+          <rect class="ov" x="192" y="76" width="132" height="144" fill="url(#hatch)"/>
+          <line class="grid" x1="60" y1="70" x2="60" y2="236"/><line class="grid" x1="192" y1="70" x2="192" y2="236"/><line class="grid" x1="324" y1="70" x2="324" y2="236"/><line class="grid" x1="456" y1="70" x2="456" y2="236"/>
+          <text class="lab" x="24" y="44">Skrytka nr 14</text>
+          <rect x="60" y="84" width="264" height="52" rx="8" fill="oklch(0.24 0.008 264)"/>
+          <text x="76" y="118" font-size="20" font-weight="650" fill="oklch(0.985 0.002 264)">opłacona 10–14</text>
+          <g class="b2"><rect class="fill" x="192" y="160" width="264" height="52" rx="8" fill="oklch(0.93 0.04 262)"/><rect x="192" y="160" width="264" height="52" rx="8" fill="none" stroke="oklch(0.52 0.19 262)" stroke-width="2.5" stroke-dasharray="7 6"/><text x="340" y="194" font-size="20" font-weight="650" fill="oklch(0.40 0.12 262)">nowa 12–16</text></g>
+          <g class="rej"><rect x="300" y="24" width="204" height="38" rx="19" fill="oklch(0.22 0.006 264)"/><text x="402" y="50" text-anchor="middle" font-size="19" font-weight="650" fill="oklch(0.985 0.002 264)">odrzucona · 23P01</text></g>
+        </svg>
+      </div>
+      <pre>exclude using gist (
+  cell_id_ with =,
+  tstzrange(from_, to_) with &amp;&amp;)</pre>
+      <p>Baza sama odrzuca nakładające się rezerwacje.</p>
+    </div>
+    <div class="col" data-b="1">
+      <h3>Najbliższe automaty</h3>
+      <div class="viz panel geo"><svg viewBox="0 0 520 300" data-geo aria-label="Automaty w promieniu 5 km od Krakowa Głównego"></svg></div>
+      <pre>ST_DWithin(location_::geography,
+          :punkt, 5000)</pre>
+      <p>Indeks GiST: 10 najbliższych automatów w 5&nbsp;km.</p>
+    </div>
+    <div class="col" data-b="2">
+      <h3>Dziennik zdarzeń w jsonb</h3>
+      <div class="viz panel js"><svg viewBox="0 0 520 300" aria-label="Kolumna actor_ w formacie JSON z kluczem email">
+        <text x="28" y="50" class="tick">audit_event_.actor_</text>
+        <rect class="hl" x="44" y="104" width="436" height="34" rx="6"/>
+        <g class="jsg" font-size="18" letter-spacing="-0.4" fill="oklch(0.22 0.006 264)">
+          <text x="28" y="94">{"kind": "CUSTOMER",</text>
+          <text x="44" y="128">"email": "wojtynaalbert.50022@…",</text>
+          <text x="44" y="162">"keycloak_id": "7f73bb26-…"}</text>
+          <text x="28" y="216" fill="oklch(0.50 0.006 264)">changes_: [{"f": "status_",</text>
+          <text x="44" y="250" fill="oklch(0.50 0.006 264)">"old": null, "new": "AWAITING_PAYMENT"}]</text>
+        </g></svg></div>
+      <pre>create index jx1_email__idx
+  on audit_event_ ((actor_ -&gt;&gt; 'email'));</pre>
+      <p>Indeks wyrażenia (JX1 z pomiaru) obsługuje żądania RODO.</p>
+    </div>
+  </div>
+  <div class="note"><p>Aplikacja powstała na PostgreSQL przed pomiarami, z trzech powodów. Ograniczenie EXCLUDE: dwie rezerwacje tej samej skrytki nie mogą nakładać się w czasie, bazę pilnuje tego sama. PostGIS: wyszukiwanie najbliższych automatów. jsonb: dziennik zdarzeń z migawką wykonawcy; indeks wyrażenia na e-mailu (JX1, konfiguracja IDX) obsługuje żądania RODO.</p><p>Czas: około 40 s.</p></div>
+</section>

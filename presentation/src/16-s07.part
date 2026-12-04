@@ -1,0 +1,47 @@
+<section class="slide" id="s-scen" data-title="32 scenariusze" data-section="Scenariusze">
+  <header class="hd"><p class="kicker rise" style="--i:0">Scenariusze</p><h2 class="rise" style="--i:1">32 scenariusze: 26 CRUD we wszystkich SZBD i 6 JSON</h2></header>
+  <div class="cat rise" style="--i:2">
+    <div><h3>Create · 6</h3><ul>
+      <li class="app">C3 <em>Rezerwacja skrytki</em><span class="ba"><i></i><i></i></span></li>
+      <li class="app">C4 <em>Nadanie przesyłki</em><span class="ba"><i></i><i></i></span></li>
+      <li>C1 <em>Nowi klienci</em></li>
+      <li>C2 <em>Dziennik drzwi</em><span class="ba"><i></i><i></i></span></li>
+      <li>C5 <em>Upsert klientów</em></li>
+      <li>C6 <em>Opłaty za zwłokę</em><span class="ba"><i></i><i></i></span></li></ul></div>
+    <div><h3>Read · 8</h3><ul>
+      <li class="app">R1 <em>Szczegóły zamówienia</em></li>
+      <li class="app">R2 <em>Moje rezerwacje</em></li>
+      <li class="app">R3 <em>Najbliższe automaty</em></li>
+      <li class="app">R4 <em>Do odbioru</em><span class="ba"><i></i><i></i></span></li>
+      <li>R5 <em>Ranking punktów</em><span class="ba"><i></i><i></i></span></li>
+      <li>R6 <em>Przychód punktów</em><span class="ba"><i></i><i></i></span></li>
+      <li>R7 <em>Aktywność drzwi</em><span class="ba"><i></i><i></i></span></li>
+      <li>R8 <em>Osiągalne punkty</em></li></ul></div>
+    <div><h3>Update · 6</h3><ul>
+      <li class="app">U2 <em>Otwarcie kodem</em></li>
+      <li>U1 <em>Zamknięcie zamówień</em><span class="ba"><i></i><i></i></span></li>
+      <li>U3 <em>Wygaszenie zamówień</em><span class="ba"><i></i><i></i></span></li>
+      <li>U4 <em>Wycofanie automatów</em></li>
+      <li>U5 <em>Korekta telefonu</em><span class="ba"><i></i><i></i></span></li>
+      <li>U6 <em>Unieważnienie kodów</em></li></ul></div>
+    <div><h3>Delete · 6</h3><ul>
+      <li>D1 <em>Wpisy otwarć</em></li>
+      <li>D2 <em>Zamówienie z zależnymi</em></li>
+      <li>D3 <em>Stare otwarcia</em></li>
+      <li>D4 <em>Klienci bez zamówień</em></li>
+      <li>D5 <em>Stare anulowane</em></li>
+      <li>D6 <em>Nieużywane punkty</em></li></ul></div>
+    <div><h3>JSON · 6 · bez Neo4j</h3><ul>
+      <li>J1 <em>Zapis zdarzeń</em><span class="ba"><i></i><i></i></span></li>
+      <li>J2 <em>RODO: dane osoby</em><span class="ba"><i></i><i></i></span></li>
+      <li>J3 <em>Klucze JSON</em></li>
+      <li>J4 <em>Element tablicy</em><span class="ba"><i></i><i></i></span></li>
+      <li>J5 <em>Pseudonimizacja</em><span class="ba"><i></i><i></i></span></li>
+      <li>J6 <em>Retencja</em></li></ul></div>
+  </div>
+  <div class="catleg rise" style="--i:3">
+    <span><i style="width:28px;height:20px;border-radius:6px;background:var(--accent);display:inline-block"></i>zapytanie aplikacji</span>
+    <span><span class="ba" style="display:inline-flex;gap:3px"><i style="width:14px;height:14px;border-radius:50%;border:2px solid var(--ink-2);display:inline-block"></i><i style="width:14px;height:14px;border-radius:50%;background:var(--ink-2);border:2px solid var(--ink-2);display:inline-block"></i></span>mierzony bez i z indeksami (BASE, IDX)</span>
+  </div>
+  <div class="note"><p>32 scenariusze: po 6 tworzenia, aktualizacji i usuwania, 8 odczytów, plus 6 na danych JSON. Neo4j trzyma JSON jako tekst bez indeksów ścieżek, więc serii J nie wykonuje. Ciemne to zapytania samej aplikacji: rezerwacja, nadanie, szczegóły zamówienia, „Moje rezerwacje”, najbliższe automaty, „Do odbioru”, otwarcie kodem.</p><p>Kropki: scenariusze mierzone bez dodatkowych indeksów i z nimi. Hipoteza H1 bierze z nich te, które mają przypisany indeks i kierunek zmiany; U3 i J5 są mierzone, ale poza H1.</p><p>Czas: około 30 s.</p></div>
+</section>

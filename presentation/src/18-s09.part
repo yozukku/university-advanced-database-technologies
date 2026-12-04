@@ -1,0 +1,6 @@
+<section class="slide" id="s-scale" data-title="Wpływ rozmiaru danych" data-section="Wyniki CRUD">
+  <header class="hd"><p class="kicker rise" style="--i:0">Rozmiar danych · S, M, L · konfiguracja IDX</p><h2 class="rise" style="--i:1">20 razy więcej danych: odczyt po kluczu bez zmian, przestrzenny i agregacja wyraźnie wolniejsze</h2></header>
+  <div class="chart" style="left:128px;top:300px;width:1664px;height:560px" data-chart="scale"></div>
+  <p class="foot">S = 0,5 mln, M = 1 mln, L = 10 mln rekordów. Obie osie logarytmiczne. Każdy rozmiar mierzony w osobnej sesji.</p>
+  <div class="note"><p>Trzy zachowania. R1, szczegóły zamówienia po kluczu: czas stały, indeks robi swoje. R3, wyszukiwanie przestrzenne: PostgreSQL rośnie łagodnie, MySQL i Neo4j rozjeżdżają się przy L, Neo4j jest 38 razy wolniejszy od PostgreSQL. R6, przychód punktów: praca rośnie z danymi, czas we wszystkich SZBD też.</p><p>Czas: około 35 s.</p></div>
+</section>
