@@ -5,9 +5,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.edu.pk.ztb.bagazomat.api.NotFoundException;
-import pl.edu.pk.ztb.bagazomat.order.OrderRepository;
-import pl.edu.pk.ztb.bagazomat.order.Reservation;
-import pl.edu.pk.ztb.bagazomat.order.ReservationRepository;
+import pl.edu.pk.ztb.bagazomat.order.LegWindow;
+import pl.edu.pk.ztb.bagazomat.order.OrderStore;
+import pl.edu.pk.ztb.bagazomat.order.ReservationStore;
 
 import java.util.List;
 import java.util.UUID;
@@ -16,50 +16,51 @@ import java.util.UUID;
 @Service
 public class AccessCodeService {
 
-	private final AccessCodeRepository accessCodeRepository;
-	private final ReservationRepository reservationRepository;
-	private final OrderRepository orderRepository;
+	private final AccessCodeStore accessCodeStore;
+	private final ReservationStore reservationStore;
+	private final OrderStore orderStore;
 	private final AccessCodeHmac accessCodeHmac;
 
-	public AccessCodeService(AccessCodeRepository accessCodeRepository, ReservationRepository reservationRepository, OrderRepository orderRepository,
-			AccessCodeHmac accessCodeHmac) {
-		this.accessCodeRepository = accessCodeRepository;
-		this.reservationRepository = reservationRepository;
-		this.orderRepository = orderRepository;
+	public AccessCodeService(AccessCodeStore accessCodeStore, ReservationStore reservationStore, OrderStore orderStore, AccessCodeHmac accessCodeHmac) {
+		this.accessCodeStore = accessCodeStore;
+		this.reservationStore = reservationStore;
+		this.orderStore = orderStore;
 		this.accessCodeHmac = accessCodeHmac;
 	}
 
 	@Transactional(propagation = Propagation.MANDATORY)
 	public void issueStorageCodes(long orderId) {
-		Reservation leg = reservationRepository.findByOrderIdAndStatus(orderId, Reservation.Status.BOOKED)
+		LegWindow leg = reservationStore.findBookedLeg(orderId)
 				.orElseThrow();
-		issue(leg, AccessCode.Purpose.DROP_OFF, null);
-		issue(leg, AccessCode.Purpose.PICK_UP, null);
+		issue(leg, CodePurpose.DROP_OFF, null);
+		issue(leg, CodePurpose.PICK_UP, null);
 	}
 
 	@Transactional(propagation = Propagation.MANDATORY)
 	public void issueRecipientPickUpCode(long reservationId, String phone) {
-		Reservation leg = reservationRepository.findById(reservationId)
+		LegWindow leg = reservationStore.findLeg(reservationId)
 				.orElseThrow();
-		issue(leg, AccessCode.Purpose.PICK_UP, phone);
+		issue(leg, CodePurpose.PICK_UP, phone);
 	}
 
 	List<AccessCodeView> findActiveCodes(Jwt jwt, long orderId) {
-		if (orderRepository.findStorageOrder(UUID.fromString(jwt.getSubject()), orderId).isEmpty()) {
+		if (orderStore.findStorageOrder(UUID.fromString(jwt.getSubject()), orderId).isEmpty()) {
 			throw new NotFoundException();
 		}
-		return accessCodeRepository.findActiveByOrderId(orderId).stream()
+		return accessCodeStore.findActiveByOrderId(orderId).stream()
 				.map(this::toView)
 				.toList();
 	}
 
-	private void issue(Reservation leg, AccessCode.Purpose purpose, String sentToPhone) {
-		long id = accessCodeRepository.nextId();
-		byte[] codeHmac = accessCodeHmac.codeHmacOf(accessCodeHmac.pinOf(id));
-		accessCodeRepository.saveAndFlush(new AccessCode(id, leg.getId(), purpose, codeHmac, sentToPhone, leg.getFrom(), leg.getTo()));
+	private void issue(LegWindow leg, CodePurpose purpose, String sentToPhone) {
+		accessCodeStore.issue(leg.getId(), purpose, sentToPhone, leg.getFrom(), leg.getTo(), this::codeHmacOf);
 	}
 
-	private AccessCodeView toView(AccessCode code) {
+	private byte[] codeHmacOf(long codeId) {
+		return accessCodeHmac.codeHmacOf(accessCodeHmac.pinOf(codeId));
+	}
+
+	private AccessCodeView toView(ActiveCode code) {
 		return new AccessCodeView(code.getPurpose(), accessCodeHmac.pinOf(code.getId()), code.getValidFrom(), code.getValidTo());
 	}
 }

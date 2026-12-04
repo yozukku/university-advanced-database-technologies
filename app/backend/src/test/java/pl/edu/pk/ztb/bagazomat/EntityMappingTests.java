@@ -8,24 +8,27 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
-import pl.edu.pk.ztb.bagazomat.access.AccessCode;
-import pl.edu.pk.ztb.bagazomat.access.AccessCodeRepository;
-import pl.edu.pk.ztb.bagazomat.audit.AuditEvent;
-import pl.edu.pk.ztb.bagazomat.audit.AuditEventRepository;
-import pl.edu.pk.ztb.bagazomat.customer.CustomerRepository;
-import pl.edu.pk.ztb.bagazomat.lockermat.LockermatCellRepository;
-import pl.edu.pk.ztb.bagazomat.lockermat.LockermatRepository;
-import pl.edu.pk.ztb.bagazomat.lockermat.TariffRepository;
-import pl.edu.pk.ztb.bagazomat.opening.CellOpening;
-import pl.edu.pk.ztb.bagazomat.opening.CellOpeningRepository;
-import pl.edu.pk.ztb.bagazomat.order.Order;
-import pl.edu.pk.ztb.bagazomat.order.OrderRepository;
-import pl.edu.pk.ztb.bagazomat.order.Reservation;
-import pl.edu.pk.ztb.bagazomat.order.ReservationRepository;
-import pl.edu.pk.ztb.bagazomat.payment.Payment;
-import pl.edu.pk.ztb.bagazomat.payment.PaymentRepository;
-import pl.edu.pk.ztb.bagazomat.shipment.Shipment;
-import pl.edu.pk.ztb.bagazomat.shipment.ShipmentRepository;
+import pl.edu.pk.ztb.bagazomat.access.CodePurpose;
+import pl.edu.pk.ztb.bagazomat.audit.AuditEntity;
+import pl.edu.pk.ztb.bagazomat.payment.PaymentKind;
+import pl.edu.pk.ztb.bagazomat.postgres.AccessCode;
+import pl.edu.pk.ztb.bagazomat.postgres.AuditEvent;
+import pl.edu.pk.ztb.bagazomat.postgres.CellOpening;
+import pl.edu.pk.ztb.bagazomat.postgres.Order;
+import pl.edu.pk.ztb.bagazomat.postgres.Payment;
+import pl.edu.pk.ztb.bagazomat.postgres.PgAccessCodeRepository;
+import pl.edu.pk.ztb.bagazomat.postgres.PgAuditEventRepository;
+import pl.edu.pk.ztb.bagazomat.postgres.PgCellOpeningRepository;
+import pl.edu.pk.ztb.bagazomat.postgres.PgCustomerRepository;
+import pl.edu.pk.ztb.bagazomat.postgres.PgLockermatCellRepository;
+import pl.edu.pk.ztb.bagazomat.postgres.PgLockermatRepository;
+import pl.edu.pk.ztb.bagazomat.postgres.PgOrderRepository;
+import pl.edu.pk.ztb.bagazomat.postgres.PgPaymentRepository;
+import pl.edu.pk.ztb.bagazomat.postgres.PgReservationRepository;
+import pl.edu.pk.ztb.bagazomat.postgres.PgShipmentRepository;
+import pl.edu.pk.ztb.bagazomat.postgres.PgTariffRepository;
+import pl.edu.pk.ztb.bagazomat.postgres.Reservation;
+import pl.edu.pk.ztb.bagazomat.postgres.Shipment;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
@@ -43,37 +46,37 @@ class EntityMappingTests {
 	private JdbcTemplate jdbc;
 
 	@Autowired
-	private LockermatRepository lockermatRepository;
+	private PgLockermatRepository lockermatRepository;
 
 	@Autowired
-	private LockermatCellRepository lockermatCellRepository;
+	private PgLockermatCellRepository lockermatCellRepository;
 
 	@Autowired
-	private TariffRepository tariffRepository;
+	private PgTariffRepository tariffRepository;
 
 	@Autowired
-	private CustomerRepository customerRepository;
+	private PgCustomerRepository customerRepository;
 
 	@Autowired
-	private OrderRepository orderRepository;
+	private PgOrderRepository orderRepository;
 
 	@Autowired
-	private ReservationRepository reservationRepository;
+	private PgReservationRepository reservationRepository;
 
 	@Autowired
-	private ShipmentRepository shipmentRepository;
+	private PgShipmentRepository shipmentRepository;
 
 	@Autowired
-	private AccessCodeRepository accessCodeRepository;
+	private PgAccessCodeRepository accessCodeRepository;
 
 	@Autowired
-	private CellOpeningRepository cellOpeningRepository;
+	private PgCellOpeningRepository cellOpeningRepository;
 
 	@Autowired
-	private PaymentRepository paymentRepository;
+	private PgPaymentRepository paymentRepository;
 
 	@Autowired
-	private AuditEventRepository auditEventRepository;
+	private PgAuditEventRepository auditEventRepository;
 
 	@Test
 	void readsSeedThroughReferenceEntities() {
@@ -100,16 +103,16 @@ class EntityMappingTests {
 		assertInserted("shipment_", shipmentRepository, shipment.getId());
 
 		AccessCode accessCode = accessCodeRepository.saveAndFlush(
-				new AccessCode(accessCodeRepository.nextId(), reservation.getId(), AccessCode.Purpose.DROP_OFF, randomDigest(), from, to));
+				new AccessCode(accessCodeRepository.nextId(), reservation.getId(), CodePurpose.DROP_OFF, randomDigest(), from, to));
 		assertInserted("access_code_", accessCodeRepository, accessCode.getId());
 
 		CellOpening opening = cellOpeningRepository.saveAndFlush(new CellOpening(accessCode.getId(), CellOpening.Channel.APP, TestRows.ANNA));
 		assertInserted("cell_opening_", cellOpeningRepository, opening.getId());
 
-		Payment payment = paymentRepository.saveAndFlush(new Payment(order.getId(), Payment.Kind.CHARGE, new BigDecimal("15.00"), "MOCK"));
+		Payment payment = paymentRepository.saveAndFlush(new Payment(order.getId(), PaymentKind.CHARGE, new BigDecimal("15.00"), "MOCK"));
 		assertInserted("payment_", paymentRepository, payment.getId());
 
-		AuditEvent event = auditEventRepository.saveAndFlush(new AuditEvent(AuditEvent.EntityType.ORDER, order.getId(), "CREATED",
+		AuditEvent event = auditEventRepository.saveAndFlush(new AuditEvent(AuditEntity.ORDER, order.getId(), "CREATED",
 				JsonMapper.shared().readTree("{\"kind\": \"SYSTEM\", \"job\": \"test\"}"), JsonMapper.shared().readTree("[]")));
 		assertInserted("audit_event_", auditEventRepository, event.getId());
 	}

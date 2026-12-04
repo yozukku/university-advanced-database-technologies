@@ -2,8 +2,9 @@ package pl.edu.pk.ztb.bagazomat;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import pl.edu.pk.ztb.bagazomat.lockermat.CellSize;
-import pl.edu.pk.ztb.bagazomat.order.Order;
-import pl.edu.pk.ztb.bagazomat.order.Reservation;
+import pl.edu.pk.ztb.bagazomat.order.Leg;
+import pl.edu.pk.ztb.bagazomat.postgres.Order;
+import pl.edu.pk.ztb.bagazomat.postgres.Reservation;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -26,6 +27,6 @@ public final class TestRows {
 
 	public static Reservation storageLeg(JdbcTemplate jdbc, Order order, Instant from, Instant to) {
 		Long cellId = jdbc.queryForObject("select min(id_) from lockermat_cell_ where size_ = 'S'", Long.class);
-		return new Reservation(order.getId(), CellSize.S, cellId, Reservation.Leg.STORAGE, from, to);
+		return new Reservation(order.getId(), CellSize.S, cellId, Leg.STORAGE, from, to);
 	}
 }

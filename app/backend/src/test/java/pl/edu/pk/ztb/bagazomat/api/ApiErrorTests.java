@@ -17,9 +17,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.edu.pk.ztb.bagazomat.PostgresContainerConfiguration;
 import pl.edu.pk.ztb.bagazomat.TestRows;
-import pl.edu.pk.ztb.bagazomat.order.Order;
-import pl.edu.pk.ztb.bagazomat.order.OrderRepository;
-import pl.edu.pk.ztb.bagazomat.order.ReservationRepository;
+import pl.edu.pk.ztb.bagazomat.postgres.Order;
+import pl.edu.pk.ztb.bagazomat.postgres.PgOrderRepository;
+import pl.edu.pk.ztb.bagazomat.postgres.PgReservationRepository;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -80,11 +80,11 @@ class ApiErrorTests {
 	static class FailingWritesController {
 
 		private final TransactionTemplate transactionTemplate;
-		private final OrderRepository orderRepository;
-		private final ReservationRepository reservationRepository;
+		private final PgOrderRepository orderRepository;
+		private final PgReservationRepository reservationRepository;
 		private final JdbcTemplate jdbc;
 
-		FailingWritesController(TransactionTemplate transactionTemplate, OrderRepository orderRepository, ReservationRepository reservationRepository,
+		FailingWritesController(TransactionTemplate transactionTemplate, PgOrderRepository orderRepository, PgReservationRepository reservationRepository,
 				JdbcTemplate jdbc) {
 			this.transactionTemplate = transactionTemplate;
 			this.orderRepository = orderRepository;

@@ -14,9 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import pl.edu.pk.ztb.bagazomat.PostgresContainerConfiguration;
 import pl.edu.pk.ztb.bagazomat.TestRows;
-import pl.edu.pk.ztb.bagazomat.order.Order;
-import pl.edu.pk.ztb.bagazomat.order.OrderRepository;
-import pl.edu.pk.ztb.bagazomat.order.ReservationRepository;
+import pl.edu.pk.ztb.bagazomat.postgres.Order;
+import pl.edu.pk.ztb.bagazomat.postgres.PgOrderRepository;
+import pl.edu.pk.ztb.bagazomat.postgres.PgReservationRepository;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -34,10 +34,10 @@ class AuditWriterTests {
 	private AuditWriter auditWriter;
 
 	@Autowired
-	private OrderRepository orderRepository;
+	private PgOrderRepository orderRepository;
 
 	@Autowired
-	private ReservationRepository reservationRepository;
+	private PgReservationRepository reservationRepository;
 
 	@Autowired
 	private TransactionTemplate transactionTemplate;
@@ -51,11 +51,11 @@ class AuditWriterTests {
 	@Test
 	@Transactional
 	void writesActorSnapshotAndChanges() {
-		auditWriter.write(AuditActor.customer(ANNA), AuditEvent.EntityType.ORDER, -1, "CREATED",
+		auditWriter.write(AuditActor.customer(ANNA), AuditEntity.ORDER, -1, "CREATED",
 				new AuditChange("status_", null, "AWAITING_PAYMENT"));
-		auditWriter.write(AuditActor.recipient(JAN, "+48500100300"), AuditEvent.EntityType.RESERVATION, -2, "COLLECTED",
+		auditWriter.write(AuditActor.recipient(JAN, "+48500100300"), AuditEntity.RESERVATION, -2, "COLLECTED",
 				new AuditChange("status_", "OCCUPIED", "COMPLETED"));
-		auditWriter.write(AuditActor.system("expire-orders"), AuditEvent.EntityType.ORDER, -3, "EXPIRED",
+		auditWriter.write(AuditActor.system("expire-orders"), AuditEntity.ORDER, -3, "EXPIRED",
 				new AuditChange("status_", "AWAITING_PAYMENT", "EXPIRED"), new AuditChange("closed_at_", null, "2026-11-20T10:15:00Z"));
 		entityManager.flush();
 
@@ -77,7 +77,7 @@ class AuditWriterTests {
 		Assertions.assertThrows(DataIntegrityViolationException.class, () -> transactionTemplate.executeWithoutResult(status -> {
 			Order order = orderRepository.saveAndFlush(TestRows.order(jdbc, "TEST-AUDIT-ROLLBACK", Order.Type.STORAGE));
 			orderId.set(order.getId());
-			auditWriter.write(AuditActor.customer(ANNA), AuditEvent.EntityType.ORDER, order.getId(), "CREATED",
+			auditWriter.write(AuditActor.customer(ANNA), AuditEntity.ORDER, order.getId(), "CREATED",
 					new AuditChange("status_", null, "AWAITING_PAYMENT"));
 			entityManager.flush();
 			Assertions.assertEquals(1, countEvents(order.getId()));
@@ -93,7 +93,7 @@ class AuditWriterTests {
 	@Test
 	void refusesToWriteOutsideTransaction() {
 		Assertions.assertThrows(IllegalTransactionStateException.class,
-				() -> auditWriter.write(AuditActor.system("test"), AuditEvent.EntityType.ORDER, -1, "CREATED"));
+				() -> auditWriter.write(AuditActor.system("test"), AuditEntity.ORDER, -1, "CREATED"));
 	}
 
 	private void assertEvent(String entity, long entityId, String action, String actor, String changes) {

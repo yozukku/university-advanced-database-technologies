@@ -12,7 +12,7 @@ public interface OrderView {
 
 	String getNumber();
 
-	Order.Status getStatus();
+	OrderStatus getStatus();
 
 	CellSize getSize();
 
@@ -24,7 +24,7 @@ public interface OrderView {
 
 	Long getReservationId();
 
-	Reservation.Status getReservationStatus();
+	LegStatus getReservationStatus();
 
 	Instant getFrom();
 

@@ -3,7 +3,6 @@ package pl.edu.pk.ztb.bagazomat.lockermat;
 import org.springframework.stereotype.Service;
 import pl.edu.pk.ztb.bagazomat.api.InvalidRequestException;
 import pl.edu.pk.ztb.bagazomat.lockermat.LockermatAvailability.SizeAvailability;
-import pl.edu.pk.ztb.bagazomat.lockermat.LockermatRepository.AvailabilityRow;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -14,17 +13,17 @@ import java.util.stream.Collectors;
 @Service
 class LockermatService {
 
-	private final LockermatRepository lockermatRepository;
+	private final LockerDirectory lockerDirectory;
 
-	LockermatService(LockermatRepository lockermatRepository) {
-		this.lockermatRepository = lockermatRepository;
+	LockermatService(LockerDirectory lockerDirectory) {
+		this.lockerDirectory = lockerDirectory;
 	}
 
 	List<LockermatAvailability> findAvailable(String query, Instant from, Instant to) {
 		if (!from.isBefore(to)) {
 			throw new InvalidRequestException();
 		}
-		List<AvailabilityRow> rows = lockermatRepository.findAvailability(toPattern(query), from, to);
+		List<AvailabilityRow> rows = lockerDirectory.findAvailability(toPattern(query), from, to);
 		return groupByLockermat(rows);
 	}
 

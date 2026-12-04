@@ -190,7 +190,7 @@ class OpeningApiTests {
 		long orderId = order.path("id").asLong();
 		long legId = order.path("reservationId").asLong();
 		pay(ANNA, orderId);
-		Mockito.doReturn(CellOpening.Result.DOOR_FAILED)
+		Mockito.doReturn(OpeningResult.DOOR_FAILED)
 				.doCallRealMethod()
 				.when(doorGateway)
 				.open(Mockito.anyLong());
@@ -220,7 +220,7 @@ class OpeningApiTests {
 		long orderId = order.path("id").asLong();
 		long legId = order.path("reservationId").asLong();
 		pay(ANNA, orderId);
-		Mockito.doReturn(CellOpening.Result.PENDING)
+		Mockito.doReturn(OpeningResult.PENDING)
 				.when(doorGateway)
 				.open(Mockito.anyLong());
 
