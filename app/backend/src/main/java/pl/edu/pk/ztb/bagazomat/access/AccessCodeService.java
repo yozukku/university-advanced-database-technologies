@@ -58,6 +58,12 @@ public class AccessCodeService {
 				.toList();
 	}
 
+	List<AccessCodeView> findRecipientCodes(Jwt jwt, long orderId) {
+		return accessCodeStore.findActiveForRecipient(UUID.fromString(jwt.getSubject()), orderId).stream()
+				.map(this::toView)
+				.toList();
+	}
+
 	private void issue(LegWindow leg, CodePurpose purpose, String sentToPhone) {
 		accessCodeStore.issue(leg.getId(), purpose, sentToPhone, leg.getFrom(), leg.getTo(), this::codeHmacOf);
 	}

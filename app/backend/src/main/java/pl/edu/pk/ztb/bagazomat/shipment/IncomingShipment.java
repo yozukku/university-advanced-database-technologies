@@ -16,9 +16,13 @@ public interface IncomingShipment {
 
 	CellSize getSize();
 
+	Long getOriginLockermatId();
+
 	String getOriginName();
 
 	LegStatus getStatus();
+
+	Long getLockermatId();
 
 	String getLockermatName();
 

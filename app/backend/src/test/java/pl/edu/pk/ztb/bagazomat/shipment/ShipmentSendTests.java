@@ -106,8 +106,14 @@ class ShipmentSendTests {
 		Assertions.assertEquals(orderId, incoming.getFirst().path("orderId").asLong());
 		Assertions.assertEquals(jdbc.queryForObject("select name_ from lockermat_ where code_ = 'KRK-GLOWNY'", String.class),
 				incoming.getFirst().path("originName").asString());
+		Assertions.assertEquals(lockermatId("WAW-PKIN"), incoming.getFirst().path("lockermatId").asLong());
+		Assertions.assertEquals(lockermatId("KRK-GLOWNY"), incoming.getFirst().path("originLockermatId").asLong());
 		long destinationId = incoming.getFirst().path("reservationId").asLong();
 		open(ANNA, destinationId, HttpStatus.NOT_FOUND);
+		Assertions.assertEquals(List.of(), list(ANNA, "/api/shipments/incoming/" + orderId + "/codes"));
+		List<JsonNode> codes = list(JAN, "/api/shipments/incoming/" + orderId + "/codes");
+		Assertions.assertEquals(List.of("PICK_UP"), codes.stream().map(code -> code.path("purpose").asString()).toList());
+		Assertions.assertEquals(6, codes.getFirst().path("pin").asString().length());
 
 		Assertions.assertEquals("PICK_UP", open(JAN, destinationId, HttpStatus.OK).path("purpose").asString());
 		JsonNode delivered = list(ANNA, "/api/shipments/outgoing").getFirst();
