@@ -3,7 +3,7 @@ from math import log10
 from pathlib import Path
 
 from bench.analysis.steps import durations
-from bench.report.dataset import ENGINES, SIZES, loads, markdown, number
+from bench.report.dataset import ENGINES, SIZES, loads, markdown, number, significant
 
 OPS = ("C", "R", "U", "D")
 MODELS = {"pg": "relacyjny", "mysql": "relacyjny", "mongo": "dokumentowy", "neo4j": "grafowy"}
@@ -24,7 +24,7 @@ def means(results):
 
 
 def milliseconds(found, key):
-    return number(found[key], 1) if key in found else "—"
+    return significant(found[key]) if key in found else "—"
 
 
 def operation(results, op):

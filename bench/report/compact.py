@@ -1,10 +1,9 @@
 import csv
 import json
-import math
 from pathlib import Path
 
 from bench.report.crud import summed
-from bench.report.dataset import ENGINES, markdown, number
+from bench.report.dataset import ENGINES, markdown, number, significant
 from bench.report.indexes import position, read
 
 SIZES = ("S", "M", "L")
@@ -17,14 +16,6 @@ ADDED = {"R4": "IX1", "R5": "IX2", "R6": "IX3", "R7": "IX4", "C2": "IX4", "C3": 
 ACCESS = ("R4", "R5", "R6", "R7", "J2", "J4")
 INDEX_STEPS = ("Bitmap Index Scan", "Index Scan", "Index Only Scan", "IXSCAN", "ref", "range", "index_merge",
                "NodeIndexSeek", "NodeIndexSeekByRange")
-
-
-def significant(value):
-    if value >= 1000:
-        return number(round(value, 2 - int(math.floor(math.log10(value)))))
-    if value >= 100:
-        return number(value)
-    return number(value, 1 if value >= 10 else 2)
 
 
 def cells(results, size):
@@ -128,9 +119,17 @@ def ms(results, scenario, engine, config, size="L"):
     return None if value is None else significant(value)
 
 
-def verdict(results, key="overall"):
-    found = (read(results, "h1.json") or {}).get("verdicts", {}).get(key)
-    return found["verdict"] if found and found["verdict"] else None
+def verdicts(results):
+    found = (read(results, "h1.json") or {}).get("verdicts", {})
+    groups = {}
+    for engine, name in ENGINES.items():
+        if found.get(engine, {}).get("verdict"):
+            groups.setdefault(found[engine]["verdict"], []).append(name)
+    if not groups:
+        return None
+    if len(groups) == 1 and sum(map(len, groups.values())) == len(ENGINES):
+        return f"*{next(iter(groups))}* dla każdego z czterech SZBD"
+    return " oraz ".join(f"*{verdict}* dla {', '.join(names)}" for verdict, names in groups.items())
 
 
 def duration(results):
@@ -141,4 +140,4 @@ def duration(results):
     return f"{minutes // 60}\u00a0h {minutes % 60}\u00a0min"
 
 
-VALUES = {"h1": h1_count, "ms": ms, "verdict": verdict, "duration": duration}
+VALUES = {"h1": h1_count, "ms": ms, "verdicts": verdicts, "duration": duration}
