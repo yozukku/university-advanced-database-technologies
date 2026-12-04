@@ -27,7 +27,7 @@ UNDERSCORES = re.compile(r"_+(?=[^_\s])")
 CAPTION_ID = re.compile(r"\{#((?:fig|tab):[^\s{}]+)\}")
 CAPTIONS = {"Figure": ("fig", "Rys."), "Table": ("tab", "Tab.")}
 REFERENCES = {"fig": "rys.", "tab": "tab."}
-TEXT_WIDTH, CELL_PADDING = 453, 11
+TEXT_WIDTH, CELL_PADDING = 453, 13
 TABLE_SIZE, WIDE_SIZE, WIDE = 9, 8, 8
 FONTS = {"head": ("Carlito", "bold", 10), "body": ("Carlito", "normal", 10), "code": ("DejaVu Sans Mono", "normal", 9)}
 BLOCKS = ("Table", "BulletList", "OrderedList")
@@ -81,7 +81,7 @@ def resolve(text, results, source, markers=MARKERS):
         name, arguments = match.groups()
         line = text.count("\n", 0, match.start()) + 1
         try:
-            return markers[name](results, *ast.literal_eval(f"({arguments},)"))
+            return markers[name](results, *(ast.literal_eval(f"({arguments},)") if arguments.strip() else ()))
         except (KeyError, SyntaxError, TypeError, ValueError) as error:
             raise ReportError(f"{source}:{line}: nierozwiązany znacznik {match.group()}") from error
 
@@ -218,10 +218,18 @@ def words(cell, kind):
     return found + [current]
 
 
+def heading(cell):
+    found = words(cell, "head")
+    first = next((node["c"] for node in nodes(cell) if node["t"] == "Str"), "")
+    return found[1:] if len(found) > 1 and first in dataset.ENGINES.values() else found
+
+
 def share(header, needs, most, limit=TEXT_WIDTH):
     if sum(most) <= limit:
         return most
-    chosen = list(header) if sum(header) <= limit else [limit * value / sum(header) for value in header]
+    longest = [max([value, *column]) for value, column in zip(header, needs)]
+    chosen = (longest if sum(longest) <= limit else list(header) if sum(header) <= limit
+              else [limit * value / sum(header) for value in header])
     while True:
         steps = [(sum(chosen[position] < need <= target for need in column) / (target - chosen[position]),
                   position, target)
@@ -247,7 +255,7 @@ def widths(blocks):
             continue
         _, _, columns, head, bodies, foot = node["c"]
         body = [row for part in bodies for row in part[2] + part[3]] + foot[1]
-        cells = [[words(row[1][position][4], "head" if line < len(head[1]) else "body")
+        cells = [[heading(row[1][position][4]) if line < len(head[1]) else words(row[1][position][4], "body")
                   for line, row in enumerate(head[1] + body)] for position in range(len(columns))]
         needs = [[max(found) + CELL_PADDING for found in column] for column in cells]
         header = [max(column[:len(head[1])], default=0) for column in needs]

@@ -8,7 +8,7 @@
 
 **MongoDB 8.0** to dokumentowa baza danych. Rekord to dokument BSON z osadzonymi dokumentami i tablicami[^mg-intro]. Zasada modelowania brzmi: dane czytane razem przechowuj razem. Operacja na jednym dokumencie jest atomowa, a transakcje na wielu dokumentach wymagają zbioru replik[^mg-tx]. Sharding i replikacja z automatycznym przełączaniem są wbudowane[^mg-shard]. Serwer Community ma licencję SSPL[^mg-sspl].
 
-**Neo4j 5.26 Community** to grafowa baza danych w modelu grafu właściwości. Węzeł wskazuje bezpośrednio swoich sąsiadów, więc przejście po relacji nie wymaga indeksu[^neo-native]. Zapytania pisze się w języku Cypher[^neo-cypher]. Edycja Community na licencji GPLv3 działa na jednym serwerze, nie ma ról ani kopii online, a z ograniczeń ma tylko unikalność właściwości[^neo-constraints]. Właściwość nie może być mapą[^neo-types].
+**Neo4j 5.26 Community** to grafowa baza danych w modelu grafu właściwości. Węzeł wskazuje bezpośrednio swoich sąsiadów, więc przejście po relacji nie wymaga indeksu[^neo-native]. Zapytania pisze się w języku Cypher[^neo-cypher]. Edycja Community na licencji GPLv3 działa na jednym serwerze, nie ma ról ani kopii online, a spośród ograniczeń integralności obsługuje tylko unikalność właściwości[^neo-constraints]. Właściwość nie może być mapą[^neo-types].
 
 @Tab:zalety zestawia zalety, wady, udogodnienia i ograniczenia, a @tab:teoria część teoretyczną: awaryjność, bezpieczeństwo, migracje, integracje, skalowalność i obszary biznesowe. Pełny opis każdego SZBD według jedenastu punktów, ze 150 źródłami, zawiera rozdz. M1.
 
@@ -33,6 +33,8 @@
 | Rola w projekcie | pomiary i aplikacja Bagażomat | pomiary | pomiary | pomiary bez scenariuszy JSON |
 
 : Awaryjność, bezpieczeństwo, migracje, integracje, skalowalność i obszary biznesowe czterech SZBD {#tab:teoria}
+
+Z @tab:teoria wynika podział ról. PostgreSQL i MySQL dają pełne bezpieczeństwo oparte na rolach i dojrzałe narzędzia migracji, więc pasują do systemów transakcyjnych. MongoDB jako jedyny skaluje zapis wbudowanym shardingiem i sam przełącza repliki po awarii. Neo4j Community działa tylko na jednym serwerze, bez replikacji i bez ról, więc nadaje się do analiz sieci, a nie do głównej bazy usługi. Dla Bagażomatu, który potrzebuje transakcji, reguł integralności i danych przestrzennych, najlepiej pasuje PostgreSQL.
 
 [^pg-whatis]: Dokumentacja PostgreSQL 17, rozdz. 1, <https://www.postgresql.org/docs/17/intro-whatis.html>.
 [^pg-mvcc]: Dokumentacja PostgreSQL 17, rozdz. 13.1, <https://www.postgresql.org/docs/17/mvcc-intro.html>.

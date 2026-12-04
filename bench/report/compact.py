@@ -1,7 +1,9 @@
 import csv
+import json
 import math
 from pathlib import Path
 
+from bench.report.crud import summed
 from bench.report.dataset import ENGINES, markdown, number
 from bench.report.indexes import position, read
 
@@ -121,4 +123,22 @@ def h1_count(results, group, kind="holds"):
     return number(sum(1 for cell in found if cell["holds"]) if kind == "holds" else len(found))
 
 
-VALUES = {"h1": h1_count}
+def ms(results, scenario, engine, config, size="L"):
+    value = cells(results, size).get((scenario, engine, config))
+    return None if value is None else significant(value)
+
+
+def verdict(results, key="overall"):
+    found = (read(results, "h1.json") or {}).get("verdicts", {}).get(key)
+    return found["verdict"] if found and found["verdict"] else None
+
+
+def duration(results):
+    path = Path(results) / "full-run.jsonl"
+    if not path.is_file():
+        return None
+    minutes = round(sum(summed([json.loads(raw) for raw in path.read_text().splitlines() if raw.strip()]).values()) / 60)
+    return f"{minutes // 60}\u00a0h {minutes % 60}\u00a0min"
+
+
+VALUES = {"h1": h1_count, "ms": ms, "verdict": verdict, "duration": duration}

@@ -6,7 +6,7 @@
 
 {{ dataset("ba-core", "Średni czas z 3 przebiegów [ms] w konfiguracjach BASE i IDX, rozmiar L, scenariusze podstawowe") }}
 
-Odczyty R4–R7 działają w IDX szybciej we wszystkich SZBD poza R5 w PostgreSQL. Największy zysk ma R4, który wybiera przesyłki jednego odbiorcy po telefonie (@fig:R4-ba): bez IX1 każdy SZBD przegląda wszystkie przesyłki, a z IX1 czyta kilka wpisów indeksu. W MongoDB czas spada z {{ mean("R4", "mongo", "base") }} ms do {{ mean("R4", "mongo", "idx") }} ms. R5–R7 zyskują mniej, bo indeks skraca tylko wybór wierszy z okna czasu, a tysiące wybranych wierszy trzeba jeszcze połączyć z rezerwacją i skrytką.
+Odczyty R4–R7 działają w IDX szybciej we wszystkich SZBD poza R5 w PostgreSQL. Największy zysk ma R4, który wybiera przesyłki jednego odbiorcy po telefonie (@fig:R4-ba): bez IX1 każdy SZBD przegląda wszystkie przesyłki, a z IX1 czyta kilka wpisów indeksu. W MongoDB czas spada z {{ ms("R4", "mongo", "base") }} ms do {{ ms("R4", "mongo", "idx") }} ms. R5–R7 zyskują mniej, bo indeks skraca tylko wybór wierszy z okna czasu, a tysiące wybranych wierszy trzeba jeszcze połączyć z rezerwacją i skrytką.
 
 {{ fig("R4-ba", "R4 (przesyłki do odbioru według telefonu): średni czas w BASE i IDX dla S, M i L, nad parą iloraz IDX / BASE; skala logarytmiczna", "12cm") }}
 

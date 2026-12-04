@@ -1,6 +1,6 @@
 # Aplikacja testowa i aplikacja Bagażomat
 
-Projekt ma dwie aplikacje. Aplikacja testowa (harness, katalog `bench/`) generuje dane, ładuje je do czterech SZBD, mierzy scenariusze i buduje wyniki. Aplikacja Bagażomat (katalog `app/`) realizuje przypadek biznesowy na PostgreSQL.
+Projekt ma dwie aplikacje. Aplikacja testowa (katalog `bench/`) generuje dane, ładuje je do czterech SZBD, mierzy scenariusze i buduje wyniki. Aplikacja Bagażomat (katalog `app/`) realizuje przypadek biznesowy na PostgreSQL.
 
 ## Wymagania
 
@@ -9,7 +9,7 @@ Projekt ma dwie aplikacje. Aplikacja testowa (harness, katalog `bench/`) generuj
 | Rodzaj | Aplikacja testowa | Aplikacja Bagażomat |
 |---|---|---|
 | Funkcjonalne | generowanie i kontrola danych; ładowanie czterech SZBD i kontrola równości 13 tabel; migawki BASE i IDX; pomiar 32 scenariuszy; plany EXPLAIN; wykresy, ocena H1 i dokumenty | logowanie Keycloak; wyszukiwanie automatu na liście i mapie; rezerwacja skrytki; symulowana płatność i PIN; „Moje rezerwacje”; anulowanie ze zwrotem; zdalne otwarcie skrytki; przesyłka do odbioru; historia zamówienia |
-| Niefunkcjonalne | powtarzalność (stałe ziarno i chwila T0); jedna baza naraz z limitem 6 CPU i 8 GB; limit przebiegu 600 s; wznawianie przerwanego pomiaru; host potrzebuje tylko Dockera i make | interfejs po polsku; układ dla telefonu i komputera; klient widzi tylko swoje dane; PIN tylko jako skrót HMAC; reguły rezerwacji w bazie; zdarzenie historii w tej samej transakcji co zmiana |
+| Niefunkcjonalne | powtarzalność (stałe ziarno generatora i stała data odniesienia); jedna baza naraz z limitem 6 CPU i 8 GB; limit przebiegu 600 s; wznawianie przerwanego pomiaru; host potrzebuje tylko Dockera i make | interfejs po polsku; układ dla telefonu i komputera; klient widzi tylko swoje dane; PIN tylko jako skrót HMAC; reguły rezerwacji w bazie; zdarzenie historii w tej samej transakcji co zmiana |
 
 : Wymagania funkcjonalne i niefunkcjonalne obu aplikacji {#tab:wymagania}
 

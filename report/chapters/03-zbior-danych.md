@@ -18,9 +18,9 @@ MongoDB ma siedem kolekcji. Dokument zamówienia osadza rezerwacje, kody dostęp
 
 W Neo4j wiersz tabeli to węzeł, a klucz obcy to relacja: 13 etykiet i 15 typów relacji (@fig:graf). Relacja `SHIPS_TO` łączy automat nadania z automatem odbioru. Pola JSON zdarzeń są tekstem, bo właściwość nie może być mapą.
 
-![Model grafowy w Neo4j: etykiety węzłów i typy relacji](report/assets/graph/model.png){#fig:graf width=11cm}
+![Model grafowy w Neo4j: etykiety węzłów i typy relacji](report/assets/graph/model.png){#fig:graf width=14cm}
 
-MySQL ma te same 13 tabel. Pięć reguł EXCLUDE zastępują pary wyzwalaczy `BEFORE INSERT` i `BEFORE UPDATE` z blokadą wiersza, a indeksy częściowe indeksy funkcyjne z wyrażeniem `CASE`.
+MySQL ma te same 13 tabel. Pięć reguł EXCLUDE zastępują pary wyzwalaczy `BEFORE INSERT` i `BEFORE UPDATE` z blokadą wiersza, a indeksy częściowe — indeksy funkcyjne z wyrażeniem `CASE`.
 
 ## Zgodność danych w czterech SZBD
 
