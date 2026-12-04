@@ -1,5 +1,5 @@
 <section class="slide" id="s-pg" data-title="PostgreSQL wybrany przed pomiarami" data-section="Dlaczego PostgreSQL" data-builds="2">
-  <header class="hd"><p class="kicker rise" style="--i:0"><b>02</b> Dlaczego PostgreSQL</p><h2 class="rise" style="--i:1">PostgreSQL wybrany przed pomiarami: EXCLUDE, PostGIS i jsonb w jednym SZBD</h2></header>
+  <header class="hd"><p class="kicker rise" style="--i:0">Dlaczego PostgreSQL</p><h2 class="rise" style="--i:1">PostgreSQL wybrany przed pomiarami: EXCLUDE, PostGIS i jsonb w jednym SZBD</h2></header>
   <div class="mech">
     <div class="col rise" style="--i:2">
       <h3><small>Rezerwacje</small>Bez podwójnej rezerwacji</h3>
@@ -18,14 +18,14 @@
       <pre>exclude using gist (
   cell_id_ with =,
   tstzrange(from_, to_) with &amp;&amp;)</pre>
-      <p>Baza sama odrzuca nakładające się rezerwacje. MySQL potrzebuje do tego wyzwalaczy z blokadą.</p>
+      <p>Baza sama odrzuca nakładające się rezerwacje.</p>
     </div>
     <div class="col" data-b="1">
       <h3><small>Mapa automatów</small>Najbliższe automaty</h3>
       <div class="viz panel geo"><svg viewBox="0 0 520 300" data-geo aria-label="Automaty w promieniu 5 km od Krakowa Głównego"></svg></div>
       <pre>ST_DWithin(location_::geography,
           :punkt, 5000)</pre>
-      <p>Indeks GiST na położeniu. R3 szuka 10 najbliższych automatów z wolną skrytką w promieniu 5&nbsp;km.</p>
+      <p>Indeks GiST: 10 najbliższych automatów w 5&nbsp;km.</p>
     </div>
     <div class="col" data-b="2">
       <h3><small>Historia i RODO</small>Dziennik zdarzeń w jsonb</h3>
@@ -41,7 +41,7 @@
         </g></svg></div>
       <pre>create index jx1_email__idx
   on audit_event_ ((actor_ -&gt;&gt; 'email'));</pre>
-      <p>Migawka wykonawcy i lista zmian w jednej kolumnie. Indeks wyrażenia obsługuje żądania RODO.</p>
+      <p>Indeks wyrażenia obsługuje żądania RODO.</p>
     </div>
   </div>
   <div class="note"><p>Aplikacja powstała na PostgreSQL przed pomiarami, z trzech powodów. Ograniczenie EXCLUDE: dwie rezerwacje tej samej skrytki nie mogą nakładać się w czasie, bazę pilnuje tego sama. PostGIS: wyszukiwanie najbliższych automatów. jsonb: dziennik zdarzeń z migawką wykonawcy, indeksowany pod żądania RODO.</p><p>Czas: około 40 s.</p></div>

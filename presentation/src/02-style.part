@@ -26,7 +26,7 @@
   --r12:calc(12px*var(--kr));
   --r16:calc(16px*var(--kr));
   --r24:calc(24px*var(--kr));
-  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
   font-family:"Hanken Grotesk",system-ui,sans-serif;
   font-feature-settings:"tnum" 1;
   color:var(--ink);
@@ -103,7 +103,8 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-feature-settings
   .slide,.slide.is-active{transition:opacity 160ms linear}
   .slide.is-active .rise{animation:fade 160ms linear both}
   [data-b]{transform:none!important;transition:opacity 160ms linear}
-  .stage *{transition-duration:0s!important;animation-duration:0s!important;animation-delay:0s!important}
+  .stage *{transition-duration:0s!important;transition-delay:0s!important;animation-duration:0s!important;animation-delay:0s!important}
   .stage [data-b],.stage .slide{transition-duration:160ms!important}
+  .zoom{transition:none!important}
 }
 @keyframes fade{from{opacity:0}to{opacity:1}}

@@ -1,5 +1,5 @@
 <section class="slide" id="s-json" data-title="Indeks JSON: 21 zdarzeń zamiast 2,93 mln" data-section="JSON" data-builds="1">
-  <header class="hd"><p class="kicker rise" style="--i:0"><b>10</b> Opcja 5.0: dane półstrukturalne · rozmiar L</p><h2 class="rise" style="--i:1">Indeks JSON: 21 zdarzeń zamiast 2,93&nbsp;mln, zapis droższy o 24–82%</h2></header>
+  <header class="hd"><p class="kicker rise" style="--i:0">Opcja 5.0: dane półstrukturalne · rozmiar L</p><h2 class="rise" style="--i:1">Indeks JSON: 21 zdarzeń zamiast 2,93&nbsp;mln, zapis droższy o 24–82%</h2></header>
   <div class="jsonbox panel rise" style="--i:2">
     <h3>audit_event_ · wiersz z wygenerowanych danych</h3>
 <pre><span class="k">entity_</span>  ORDER 17 · CREATED

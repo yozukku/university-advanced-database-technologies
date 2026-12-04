@@ -1,23 +1,25 @@
 <section class="slide" id="s-demo" data-title="Aplikacja: rezerwacja, przesyłka, zdalne otwarcie, historia" data-section="Aplikacja" data-builds="3">
   <div class="demo">
     <div class="left">
-      <p class="kicker rise" style="--i:0"><b>01</b> Aplikacja</p>
+      <p class="kicker rise" style="--i:0">Aplikacja</p>
       <h2 class="rise" style="--i:1">Najpierw funkcje, potem baza</h2>
       <ol class="steps rise" style="--i:2">
         <li data-k="0"><span class="n">1</span><h3>Rezerwacja skrytki</h3><p>Automat, rozmiar i czas. Po płatności 6&#8209;cyfrowy kod.</p><p class="tb">order_ · reservation_ · payment_ · access_code_</p></li>
         <li data-k="1"><span class="n">2</span><h3>Przesyłka</h3><p>Trasa między automatami, odbiorca po numerze telefonu.</p><p class="tb">shipment_ · reservation_ ×2</p></li>
-        <li data-k="2"><span class="n">3</span><h3>Zdalne otwarcie</h3><p>„Otwórz skrytkę” w aplikacji. Każde otwarcie trafia do dziennika.</p><p class="tb">cell_opening_: PENDING → OPENED</p></li>
+        <li data-k="2"><span class="n">3</span><h3>Zdalne otwarcie</h3><p>Przycisk w aplikacji otwiera drzwi. Każde otwarcie trafia do dziennika.</p><p class="tb">cell_opening_: PENDING → OPENED</p></li>
         <li data-k="3"><span class="n">4</span><h3>Historia</h3><p>Przebieg zamówienia z dziennika zdarzeń w JSON.</p><p class="tb">audit_event_ (jsonb)</p></li>
       </ol>
     </div>
     <div class="browser rise" style="--i:2" data-noadvance>
       <div class="bar"><i></i><i></i><i></i><span>bagazomat · Kwit</span></div>
       <div class="screen">
+        <div class="zoom">
         <img data-shot="01-rez-form" alt="Rezerwacja skrytki: wybór automatu Kraków Główny, rozmiaru M i czasu 3 godz., cena 9 zł" data-k="0">
         <img data-shot="04-wys-route" alt="Wysyłka paczki z Krakowa do Gdańska z trasą na mapie i danymi odbiorcy" data-k="1">
         <img data-shot="06-dlg-open" alt="Okno potwierdzenia: Otworzyć skrytkę nr 14?" data-k="2">
         <img data-shot="07-moje-parcel" alt="Szczegóły przesyłki z osią zdarzeń: opłacona, nadana, w drodze" data-k="3">
         <div class="cursor" aria-hidden="true"><svg viewBox="0 0 34 40"><path d="M4 2v30l8-7 5 12 6-3-5-11h11z" fill="oklch(0.22 0.006 264)" stroke="oklch(0.995 0.001 264)" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="tap"></span></div>
+        </div>
       </div>
     </div>
     <p class="src">Zrzuty ekranu interfejsu Kwit</p>

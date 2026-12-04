@@ -1,5 +1,5 @@
 <section class="slide" id="s-heat" data-title="PostgreSQL najszybszy w 17 z 26 scenariuszy" data-section="Wyniki CRUD" data-builds="1">
-  <header class="hd"><p class="kicker rise" style="--i:0"><b>07</b> Wyniki CRUD · 10&nbsp;mln rekordów (L) · konfiguracja IDX</p><h2 class="rise" style="--i:1">PostgreSQL najszybszy w 17 z 26 scenariuszy</h2></header>
+  <header class="hd"><p class="kicker rise" style="--i:0">Wyniki CRUD · 10&nbsp;mln rekordów (L) · konfiguracja IDX</p><h2 class="rise" style="--i:1">PostgreSQL najszybszy w 17 z 26 scenariuszy</h2></header>
   <div class="chart hm" style="left:128px;top:236px;width:1664px;height:420px" data-chart="heat"></div>
   <div class="chart gm" style="left:128px;top:680px;width:1664px;height:250px" data-chart="geo" data-b="1"></div>
   <p class="foot" data-b="0,1">Komórka: krotność średniego czasu względem najszybszego SZBD w scenariuszu (×1 = najszybszy, w ramce). Kolor: skala logarytmiczna.</p>

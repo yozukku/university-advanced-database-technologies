@@ -130,8 +130,8 @@
     s.setAttribute('aria-label', `${i + 1} z ${total}: ${s.dataset.title}`);
     const a = document.createElement('a');
     a.href = `#${i + 1}`;
-    a.innerHTML = `<span>${pad(i + 1)}</span>${s.dataset.title}`;
-    a.addEventListener('click', e => { e.preventDefault(); toggle(toc, false); show(i, 0, true); });
+    a.innerHTML = `<span>${s.hasAttribute('data-backup') ? 'Z' + (i + 1 - slides.filter(x => !x.hasAttribute('data-backup')).length) : pad(i + 1)}</span>${s.dataset.title}`;
+    a.addEventListener('click', e => { e.preventDefault(); toc.hidden = true; show(i, 0, true); });
     toc.querySelector('nav').append(a);
   });
 
@@ -144,7 +144,7 @@
     else if (k === 'ArrowDown') { e.preventDefault(); show(cur + 1, 0, true); }
     else if (k === 'ArrowUp') { e.preventDefault(); show(cur - 1, 0, true); }
     else if (k === 'Home') { e.preventDefault(); show(0, 0, true); }
-    else if (k === 'End') { e.preventDefault(); show(total - 1, builds(slides[total - 1]), true); }
+    else if (k === 'End') { e.preventDefault(); const last = slides.filter(x => !x.hasAttribute('data-backup')).length - 1; show(last, builds(slides[last]), true); }
     else if (k === 'n' || k === 'N') { toggle(notes); document.body.classList.toggle('has-notes', !notes.hidden); }
     else if (k === 'o' || k === 'O' || k === 't' || k === 'T') { toggle(toc); if (!toc.hidden) toc.querySelector('[aria-current]')?.focus(); }
     else if (k === '?' || k === 'h' || k === 'H') toggle(help);
