@@ -20,7 +20,9 @@ def test_claims_report_a_changed_winner(tmp_path):
         if cell["scenario"] == "R8" and cell["engine"] == "mongo":
             cell["mean"] *= 100
     (tmp_path / "qa.json").write_text(json.dumps(qa))
-    assert claims(tmp_path) == ["stwierdzenie nieaktualne wobec wyników: rozdz. 6, 11: R8 — MongoDB najszybszy"]
+    assert claims(tmp_path) == ["stwierdzenie nieaktualne wobec wyników: rozdz. 6, 11: R8 — MongoDB najszybszy",
+                                "stwierdzenie nieaktualne wobec wyników: slajdy: PostgreSQL najszybszy w 20 z 26 "
+                                "scenariuszy podstawowych"]
 
 
 def test_claims_without_results(tmp_path):

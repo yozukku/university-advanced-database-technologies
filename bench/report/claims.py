@@ -174,6 +174,20 @@ CLAIMS = [
      lambda r: r.won("pg", "J") == {"J2", "J3", "J6"} and r.won("mongo", "J") == {"J1", "J4", "J5"}),
     ("rozdz. 9, 11: komórki bez potwierdzenia H1 to R5 i C4 w PostgreSQL oraz C3 i C6 w Neo4j",
      lambda r: r.failing() == FAILING_H1),
+    ("slajdy: PostgreSQL najszybszy w 20 z 26 scenariuszy podstawowych", lambda r: len(r.won("pg")) == 20
+     and len({key[0] for key in r.found if key[0][0] in CORE}) == 26),
+    ("slajdy: R4 od 30 do 727 razy szybciej, J2 od 757 do 2177 razy",
+     lambda r: [round(1 / r.ratio("R4", engine)) for engine in ("neo4j", "mongo")] == [30, 727]
+     and min(r.ratio("R4", engine) for engine in ENGINES) == r.ratio("R4", "mongo")
+     and max(r.ratio("R4", engine) for engine in ENGINES) == r.ratio("R4", "neo4j")
+     and [round(1 / r.ratio("J2", engine)) for engine in ("pg", "mysql")] == [757, 2177]
+     and r.ratio("J2", "pg") == max(r.ratio("J2", engine) for engine in ("pg", "mysql", "mongo"))
+     and r.ratio("J2", "mysql") == min(r.ratio("J2", engine) for engine in ("pg", "mysql", "mongo"))),
+    ("slajdy: J1 wolniej o 18% w PostgreSQL i o 51% w MySQL, w MongoDB w rozrzucie; U1 w MySQL o 58%",
+     lambda r: [round((r.ratio("J1", engine) - 1) * 100) for engine in ("pg", "mysql")] == [18, 51]
+     and r.overlap("J1", "mongo") and round((r.ratio("U1", "mysql") - 1) * 100) == 58),
+    ("slajdy: H1 nie potwierdzają 4 z 49 komórek L",
+     lambda r: len(r.failing()) == 4 and sum(cell["size"] == "L" for cell in r.h1.get("cells", [])) == 49),
     ("rozdz. 5, M4: odtworzenie migawki to pełna kopia, bez reflinku",
      lambda r: bool(r.env) and not any(entry["reflink"] for entry in r.env.values())),
     ("rozdz. M6: w C3, C4, U2 i D2 kolejność SZBD taka sama przy S, M i L, PostgreSQL pierwszy, MySQL drugi",
