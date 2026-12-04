@@ -1,0 +1,8 @@
+<section class="slide" id="s-auto" data-title="Jedno polecenie make full" data-section="Automatyzacja">
+  <header class="hd"><p class="kicker rise" style="--i:0"><b>11</b> Opcja 5.0: automatyzacja</p><h2 class="rise" style="--i:1">Jedno polecenie: od pustych baz do sprawozdania w 3,5&nbsp;h</h2></header>
+  <p class="term rise" style="--i:2"><span class="ps">$</span><span class="cmd">make full</span><span class="caret"></span></p>
+  <div class="pipe" data-pipe aria-label="Kroki make full: data, validate, load, verify, snapshots, bench, explain, qa dla każdego rozmiaru, potem h1, charts, report"></div>
+  <div class="tbar" data-tbar></div>
+  <p class="foot">97 kroków w results/full-run.jsonl. Krok z niezmienionym kluczem wejść jest pomijany, więc przerwany przebieg wznawia się od miejsca awarii.</p>
+  <div class="note"><p>Opcja druga: automatyzacja. Jedno polecenie make full: generuje dane, sprawdza je, ładuje do czterech baz, weryfikuje skróty, robi migawki, mierzy, zapisuje plany. Na końcu hipoteza, wykresy i sprawozdanie. Całość: 3,5 godziny, z czego 80 procent to same pomiary.</p><p>Czas: około 30 s.</p></div>
+</section>

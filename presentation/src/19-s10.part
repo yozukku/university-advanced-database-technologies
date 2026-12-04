@@ -1,0 +1,9 @@
+<section class="slide" id="s-idx" data-title="Indeks IX1 skraca „Do odbioru”" data-section="Indeksy" data-builds="1">
+  <header class="hd"><p class="kicker rise" style="--i:0"><b>09</b> Indeksy przed i po · R4 „Do odbioru” · rozmiar L</p><h2 class="rise" style="--i:1">Indeks IX1 skraca „Do odbioru” od 62 do 1048 razy</h2></header>
+  <div class="chart" style="left:128px;top:262px;width:1664px;height:380px" data-chart="r4"></div>
+  <table class="plans" data-b="1">
+    <thead><tr><th>EXPLAIN</th><th>BASE: plan</th><th style="text-align:right;padding-right:40px">wierszy</th><th></th><th>IDX: plan</th><th style="text-align:right;padding-right:40px">wierszy</th></tr></thead>
+    <tbody data-plans></tbody>
+  </table>
+  <div class="note"><p>R4 to zakładka „Do odbioru”: przesyłki na numer telefonu odbiorcy. Pusty znacznik to BASE, schemat bez dodatkowych indeksów. Pełny to IDX, z indeksem IX1 na numerze telefonu. Oś logarytmiczna: od 62 razy w Neo4j do ponad 1000 razy w MongoDB.</p><p>Dalej: EXPLAIN. Bez indeksu SZBD przegląda wszystkie przesyłki, około 185 tysięcy, a MongoDB wszystkie zamówienia. Z indeksem: od 4 do 14 wierszy.</p><p>Czas: około 45 s.</p></div>
+</section>

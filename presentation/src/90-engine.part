@@ -1,0 +1,185 @@
+<script>
+(() => {
+  const deck = document.querySelector('.deck');
+  const stage = document.querySelector('.stage');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const total = slides.length;
+  const counter = document.querySelector('[data-ui="counter"]');
+  const bar = document.querySelector('[data-ui="bar"]');
+  const crumb = document.querySelector('[data-ui="section"]');
+  const notes = document.querySelector('[data-ui="notes"]');
+  const toc = document.querySelector('[data-ui="toc"]');
+  const help = document.querySelector('[data-ui="help"]');
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  const hooks = window.SLIDE_HOOKS || {};
+  let cur = -1;
+  let slideStart = performance.now();
+  let talkStart = null;
+  const timerEl = document.querySelector('[data-ui="timer"]');
+  const slideTimeEl = document.querySelector('[data-ui="slide-time"]');
+  const mmss = t => { const v = Math.floor(t / 1000); return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`; };
+  setInterval(() => {
+    if (notes.hidden) return;
+    timerEl.textContent = talkStart ? mmss(performance.now() - talkStart) : '00:00';
+    slideTimeEl.textContent = `ten slajd ${mmss(performance.now() - slideStart)}`;
+  }, 500);
+  document.querySelector('[data-ui="timer-reset"]').addEventListener('click', () => { talkStart = performance.now(); });
+  let step = 0;
+
+  const builds = s => +(s.dataset.builds || 0);
+  const pad = n => String(n).padStart(2, '0');
+
+  function fit() {
+    const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.setProperty('--k', k);
+  }
+
+  function applyStep(s, n, instant) {
+    s.dataset.step = n;
+    s.querySelectorAll('[data-b]').forEach(el => {
+      const want = el.dataset.b.split(',').map(Number);
+      const on = want.length > 1 ? n >= want[0] && n < want[1] : n >= want[0];
+      el.classList.toggle('on', on);
+    });
+    const h = hooks[s.id];
+    if (h) h(s, n, instant || rm.matches);
+  }
+
+  const fx = window.DECK_FX || {};
+  let goTimer = null;
+
+  function finish() {
+    deck.classList.add('instant');
+    void deck.offsetWidth;
+    deck.classList.remove('instant');
+  }
+
+  function show(i, n, instant) {
+    i = Math.max(0, Math.min(total - 1, i));
+    n = Math.max(0, Math.min(builds(slides[i]), n));
+    const changed = i !== cur;
+    if (changed) {
+      if (cur >= 0) {
+        const old = slides[cur];
+        old.classList.remove('is-active');
+        old.classList.add('is-leaving');
+        old.setAttribute('aria-hidden', 'true');
+        old.inert = true;
+        setTimeout(() => { old.classList.remove('is-leaving'); if (!old.classList.contains('is-active')) old.classList.remove('go'); }, 320);
+        const oh = hooks[old.id + ':leave'];
+        if (oh) oh(old);
+      }
+      const s = slides[i];
+      s.classList.remove('go');
+      s.classList.add('is-active');
+      cancelAnimationFrame(goTimer);
+      if (instant) { deck.classList.add('instant'); s.classList.add('go'); }
+      else { void s.offsetWidth; goTimer = requestAnimationFrame(() => { goTimer = requestAnimationFrame(() => s.classList.add('go')); }); }
+      if (fx.counters) fx.counters(s, !!instant || rm.matches);
+      slideStart = performance.now();
+      s.removeAttribute('aria-hidden');
+      s.inert = false;
+      cur = i;
+      document.title = `${s.dataset.title} · Bagażomat`;
+      crumb.textContent = s.dataset.section || '';
+      notes.querySelector('[data-ui="note-body"]').innerHTML = (s.querySelector('.note') || {}).innerHTML || '';
+      toc.querySelectorAll('a').forEach((a, j) => a.toggleAttribute('aria-current', j === i));
+    }
+    step = n;
+    const s = slides[i];
+    if (instant) {
+      deck.classList.add('instant');
+      applyStep(s, n, true);
+      requestAnimationFrame(() => requestAnimationFrame(() => deck.classList.remove('instant')));
+    } else {
+      applyStep(s, n, false);
+    }
+    const main = slides.filter(x => !x.hasAttribute('data-backup')).length;
+    counter.textContent = s.hasAttribute('data-backup') ? `zapas ${i + 1 - main} / ${total - main}` : `${pad(i + 1)} / ${pad(main)}`;
+    bar.style.transform = `scaleX(${Math.min(1, (i + (builds(s) ? n / (builds(s) + 1) : 0) + 1) / main)})`;
+    const h = `#${i + 1}${n ? '.' + n : ''}`;
+    if (location.hash !== h) history.replaceState(null, '', h);
+  }
+
+  function next() {
+    finish();
+    if (step < builds(slides[cur])) show(cur, step + 1);
+    else if (cur < total - 1) show(cur + 1, 0);
+  }
+  function prev() {
+    finish();
+    if (step > 0) show(cur, step - 1);
+    else if (cur > 0) show(cur - 1, builds(slides[cur - 1]), true);
+  }
+
+  function fromHash() {
+    const m = /^#(\d+)(?:\.(\d+))?$/.exec(location.hash);
+    return m ? [(+m[1]) - 1, +(m[2] || 0)] : [0, 0];
+  }
+
+  function toggle(el, force) {
+    const on = el.hidden === (force === undefined ? true : force);
+    el.hidden = !on;
+    return on;
+  }
+
+  slides.forEach((s, i) => {
+    s.setAttribute('aria-hidden', 'true');
+    s.inert = true;
+    s.setAttribute('aria-roledescription', 'slajd');
+    s.setAttribute('aria-label', `${i + 1} z ${total}: ${s.dataset.title}`);
+    const a = document.createElement('a');
+    a.href = `#${i + 1}`;
+    a.innerHTML = `<span>${pad(i + 1)}</span>${s.dataset.title}`;
+    a.addEventListener('click', e => { e.preventDefault(); toggle(toc, false); show(i, 0, true); });
+    toc.querySelector('nav').append(a);
+  });
+
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (talkStart === null && ['ArrowRight', ' ', 'PageDown', 'Enter'].includes(k)) talkStart = performance.now();
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); next(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); prev(); }
+    else if (k === 'ArrowDown') { e.preventDefault(); show(cur + 1, 0, true); }
+    else if (k === 'ArrowUp') { e.preventDefault(); show(cur - 1, 0, true); }
+    else if (k === 'Home') { e.preventDefault(); show(0, 0, true); }
+    else if (k === 'End') { e.preventDefault(); show(total - 1, builds(slides[total - 1]), true); }
+    else if (k === 'n' || k === 'N') { toggle(notes); document.body.classList.toggle('has-notes', !notes.hidden); }
+    else if (k === 'o' || k === 'O' || k === 't' || k === 'T') { toggle(toc); if (!toc.hidden) toc.querySelector('[aria-current]')?.focus(); }
+    else if (k === '?' || k === 'h' || k === 'H') toggle(help);
+    else if (k === 'Escape') { toc.hidden = true; help.hidden = true; }
+    else if (k === 'f' || k === 'F') {
+      if (document.fullscreenElement) document.exitFullscreen?.();
+      else document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+  });
+
+  stage.addEventListener('click', e => {
+    if (e.target.closest('a,button,input,label,[data-noadvance]')) return;
+    const r = stage.getBoundingClientRect();
+    (e.clientX - r.left) / r.width < 0.3 ? prev() : next();
+  });
+
+  let tx = null;
+  addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', e => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 48) dx < 0 ? next() : prev();
+    tx = null;
+  }, { passive: true });
+
+  document.querySelectorAll('[data-ui="close"]').forEach(b => b.addEventListener('click', () => { b.closest('[hidden], .overlay').hidden = true; document.body.classList.toggle('has-notes', !notes.hidden); }));
+
+  addEventListener('resize', fit);
+  addEventListener('hashchange', () => { const [i, n] = fromHash(); if (i !== cur || n !== step) show(i, n, true); });
+  fit();
+  const [i0, n0] = fromHash();
+  show(i0, n0, true);
+  document.documentElement.classList.add('ready');
+  window.DECK = { show, next, prev, get index() { return cur; }, get step() { return step; }, total };
+})();
+</script>
+</body>
+</html>

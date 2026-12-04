@@ -11,16 +11,41 @@ ENGINES = ["pg", "mysql", "mongo", "neo4j"]
 
 
 def runs():
-    cells = defaultdict(list)
+    grouped = defaultdict(list)
     for line in (RES / "runs.jsonl").open():
         r = json.loads(line)
         if r["status"] == "ok":
-            cells[(r["scenario"], r["engine"], r["config"], r["size"])].append(r["nanoseconds"] / 1e6)
+            grouped[(r["scenario"], r["engine"], r["config"], r["size"])].append(r)
+    cells = {}
+    for key, rows in grouped.items():
+        latest = {}
+        for r in sorted(rows, key=lambda r: r["at"]):
+            latest[r["run"]] = r
+        cells[key] = [r["nanoseconds"] / 1e6 for r in latest.values()]
     return cells
 
 
 def stat(values):
     return {"mean": round(statistics.mean(values), 3), "min": round(min(values), 3), "max": round(max(values), 3)}
+
+
+def plan_tree(prefix):
+    path = next((RES / "explain").glob(prefix + "*.json"))
+    root = json.loads(path.read_text())["plan"][0]["Plan"]
+    lines = []
+
+    def walk(node, depth):
+        name = node["Node Type"]
+        if node.get("Relation Name"):
+            name += f" on {node['Relation Name']}"
+        if node.get("Index Name"):
+            name += f" using {node['Index Name']}"
+        lines.append({"d": depth, "t": name, "rows": int(node.get("Actual Rows", 0)), "loops": int(node.get("Actual Loops", 1))})
+        for child in node.get("Plans", []):
+            walk(child, depth + 1)
+
+    walk(root, 0)
+    return lines
 
 
 def main():
@@ -44,7 +69,9 @@ def main():
         heat[z] = {"rows": rows, "geomean": geo, "wins": wins}
 
     h1 = json.loads((RES / "h1.json").read_text())
-    explain = [r for r in csv.DictReader((RES / "explain_summary.csv").open())]
+    explain = [r for r in csv.DictReader((RES / "explain_summary.csv").open()) if r["size"] == "L" and r["scenario"] in ("R4", "R5", "J2", "J4")]
+    for r in explain:
+        r.pop("file", None)
 
     load = {}
     for z in "SML":
@@ -63,7 +90,8 @@ def main():
         by[s["step"]] += s["seconds"]
     full["by_step_s"] = {k: round(v) for k, v in by.items()}
 
-    out = {"scenarios": scenarios, "times": times, "heat": heat, "h1": h1, "explain": explain, "load": load, "full": full}
+    plans = {"R5-pg-base": plan_tree("R5-pg-base-L"), "R5-pg-idx": plan_tree("R5-pg-idx-L")}
+    out = {"plans": plans, "scenarios": scenarios, "times": times, "heat": heat, "h1": h1, "explain": explain, "load": load, "full": full}
     (Path(__file__).parent / "data.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     print(json.dumps({"geomean_L": heat["L"]["geomean"], "wins_L": heat["L"]["wins"], "full": full}, indent=1))
 

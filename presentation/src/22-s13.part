@@ -1,0 +1,12 @@
+<section class="slide" id="s-h1" data-title="H1 formalnie obalona: 42 z 49 komórek ją potwierdza" data-section="Hipoteza H1" data-builds="1">
+  <header class="hd"><p class="kicker rise" style="--i:0"><b>12</b> Hipoteza H1 · rozmiar L · IDX / BASE</p><h2 class="rise" style="--i:1">H1 formalnie obalona: 42 z 49 komórek ją potwierdza</h2>
+  <p class="hyp rise" style="--i:2"><q>Zastosowanie indeksów znacząco poprawia wydajność operacji SELECT kosztem spadku wydajności operacji INSERT i UPDATE.</q></p></header>
+  <div class="chart" style="left:128px;top:340px;width:1664px;height:480px" data-chart="h1"></div>
+  <div class="tally rise" style="--i:4">
+    <span class="chip">SELECT <b>21 / 22</b></span><span class="chip">UPDATE <b>8 / 8</b></span><span class="chip">INSERT <b>13 / 19</b></span>
+    <span class="sep"></span>
+    <span class="verd">Werdykt każdego SZBD: <b style="color:var(--ink)">obalona</b>, bo wystarczy jedna komórka ×</span>
+  </div>
+  <p class="foot" data-b="1" style="bottom:120px;color:var(--ink-2);font-size:22px;line-height:32px">× R5 w PostgreSQL: planista wybiera skan sekwencyjny, indeks nieużyty. × C3, C4, C6: zapis z indeksem nie wolniejszy, iloraz 0,92–0,995; poza MySQL w granicach rozrzutu przebiegów.</p>
+  <div class="note"><p>Hipoteza z regulaminu, reguła ustalona przed pomiarem: odczyt musi być szybszy i używać nowego indeksu, zapis musi być wolniejszy. Kropka startuje z jedynki i jedzie do zmierzonego ilorazu.</p><p>Odczyty: 21 z 22 potwierdza, czasem tysiąckrotnie. Jedyny wyjątek R5 w PostgreSQL: planista zostaje przy skanie sekwencyjnym. Zapisy: UPDATE 8 z 8, INSERT 13 z 19.</p><p>Dalej: 7 krzyżyków. Krótkie transakcje C3, C4, C6: z indeksem zapis nie jest wolniejszy. Poza MySQL różnica mieści się w rozrzucie przebiegów; w MySQL C3 i C4 są o kilka procent szybsze z indeksem. Wniosek: indeksy przyspieszają odczyty, które bez nich skanują tabelę, i spowalniają zapisy z wieloma kluczami indeksu. Formalnie: obalona dla każdego SZBD.</p><p>Czas: około 70 s.</p></div>
+</section>

@@ -1,0 +1,14 @@
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="m-pg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/></symbol>
+    <symbol id="m-mysql" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="2"/></symbol>
+    <symbol id="m-mongo" viewBox="0 0 20 20"><path d="M10 1.5 18.5 10 10 18.5 1.5 10Z"/></symbol>
+    <symbol id="m-neo4j" viewBox="0 0 20 20"><path d="M10 2 18.5 17H1.5Z"/></symbol>
+    <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="oklch(0.972 0.002 264)"/><line x1="0" y1="0" x2="0" y2="10" stroke="oklch(0.80 0.004 264)" stroke-width="3"/></pattern>
+  </defs>
+</svg>
+<main class="stage" aria-live="polite">
+<div class="deck">
