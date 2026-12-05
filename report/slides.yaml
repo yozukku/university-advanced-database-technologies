@@ -35,7 +35,7 @@ slides:
       - "Sterowniki: psycopg 3, mysql-connector-python, PyMongo, neo4j"
       - "Docker Compose: cztery SZBD, kontener pomiarowy i kontener raportu"
       - "Raport: matplotlib, Pandoc, LibreOffice, python-pptx"
-      - "Bagażomat: Java 21, Spring Boot 4, React 19, Vite 8, Keycloak 26.4"
+      - "Kwit: Java 21, Spring Boot 4.1, Vite 8 bez frameworka, MapLibre GL, Keycloak 26.4"
   - title: Trzy modele danych
     bullets:
       - "Relacyjny: 13 tabel w PostgreSQL i MySQL"
@@ -58,7 +58,7 @@ slides:
       - Rozgrzewka tabel i indeksów przed pomiarem
       - "Odczyt: przebieg odrzucany i trzy mierzone, wynik to średnia z trzech"
       - "Zapis: trzy przebiegi, każdy po odtworzeniu migawki danych"
-      - Limit przebiegu 600 s
+      - "Stanowisko: AMD Ryzen 7 7840HS, Ubuntu 26.10, Docker Engine (x86_64), tryb cichy"
       - "Zgodność danych: skróty 13 tabel w każdym SZBD równe danym kanonicznym"
       - "Zgodność wyników: ten sam skrót wyniku scenariusza we wszystkich SZBD"
   - title: Mapa scenariuszy
@@ -108,6 +108,14 @@ slides:
       - Neo4j nie indeksuje ścieżek JSON, więc nie wykonuje serii J
   - title: J2 przed i po indeksie JX1
     figure: J2-ba
+  - title: "Indeksy: zysk odczytu i koszt zapisu"
+    bullets:
+      - "R4 (IX1): od 30 razy (Neo4j) do 727 razy szybciej (MongoDB)"
+      - "J2 (JX1): od 757 razy (PostgreSQL) do 2177 razy szybciej (MySQL)"
+      - "J1: wolniej o 18% w PostgreSQL i o 51% w MySQL, w MongoDB w granicach rozrzutu"
+      - "U1 i U5: wolniej we wszystkich SZBD, najmocniej U1 w MySQL (o 58%)"
+      - "C3 i C4: koszt poniżej 10%, zwykle w granicach rozrzutu przebiegów"
+      - "R5 w PostgreSQL: planista nie używa IX2 przy rozmiarze L"
   - title: "Automatyzacja: jedno polecenie"
     bullets:
       - "make full: od utworzenia baz do wykresów, sprawozdania i prezentacji"
@@ -120,17 +128,17 @@ slides:
     bullets:
       - "„Zastosowanie indeksów znacząco poprawia wydajność operacji SELECT kosztem spadku wydajności operacji INSERT i UPDATE”"
       - 'PostgreSQL: {{ h1("pg") }}'
-      - 'MySQL: {{ h1("mysql") }}'
-      - 'MongoDB: {{ h1("mongo") }}'
+      - 'MySQL: {{ h1("mysql") }}, C3 w granicach rozrzutu'
+      - 'MongoDB: {{ h1("mongo") }}, C4 w granicach rozrzutu'
       - 'Neo4j: {{ h1("neo4j") }}'
       - 'Werdykt ogólny: {{ h1("overall") }}'
   - title: Wnioski i rekomendacja
     bullets:
-      - "PostgreSQL: najszybszy w większości scenariuszy przy rozmiarze L"
-      - "MySQL: najszybsze aktualizacje według klucza U1 i U5"
+      - "PostgreSQL: najszybszy w 20 z 26 scenariuszy podstawowych przy rozmiarze L"
+      - "MySQL: najszybszy w U1 i U6, w U5 prawie remis z PostgreSQL"
       - "MongoDB: dane osadzone w dokumencie (U3, U4, D5), R8 oraz J1, J4 i J5"
       - "Neo4j: średnio najwolniejszy, bez scenariuszy JSON"
-      - "H1 obalona: 7 z 49 komórek bez potwierdzenia, głównie C3 i C4"
+      - "H1 obalona: 4 z 49 komórek, przyczyna strukturalna tylko w R5 w PostgreSQL"
       - "Rekomendacja dla Bagażomatu: PostgreSQL (EXCLUDE, PostGIS, jsonb)"
   - title: "Kwit: Przechowaj — automat, skrytka i czas"
     images:
