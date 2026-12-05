@@ -43,20 +43,20 @@
           "executionStats": {
             "executionSuccess": true,
             "nReturned": 2927711,
-            "executionTimeMillis": 2466,
+            "executionTimeMillis": 3528,
             "totalKeysExamined": 0,
             "totalDocsExamined": 2927711,
             "executionStages": {
               "isCached": false,
               "stage": "PROJECTION_DEFAULT",
               "nReturned": 2927711,
-              "executionTimeMillisEstimate": 633,
+              "executionTimeMillisEstimate": 1274,
               "works": 2927712,
               "advanced": 2927711,
               "needTime": 0,
               "needYield": 0,
-              "saveState": 258,
-              "restoreState": 258,
+              "saveState": 329,
+              "restoreState": 329,
               "isEOF": 1,
               "transformBy": {
                 "actor.email": 1,
@@ -68,13 +68,13 @@
               "inputStage": {
                 "stage": "COLLSCAN",
                 "nReturned": 2927711,
-                "executionTimeMillisEstimate": 383,
+                "executionTimeMillisEstimate": 727,
                 "works": 2927712,
                 "advanced": 2927711,
                 "needTime": 0,
                 "needYield": 0,
-                "saveState": 258,
-                "restoreState": 258,
+                "saveState": 329,
+                "restoreState": 329,
                 "isEOF": 1,
                 "direction": "forward",
                 "docsExamined": 2927711
@@ -83,7 +83,7 @@
           }
         },
         "nReturned": 2927711,
-        "executionTimeMillisEstimate": 1490
+        "executionTimeMillisEstimate": 2000
       },
       {
         "$group": {
@@ -190,12 +190,12 @@
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
         "nReturned": 7,
-        "executionTimeMillisEstimate": 2454
+        "executionTimeMillisEstimate": 3520
       }
     ],
     "queryShapeHash": "3462C157A58D3619E88C9D2FCC673995536FF8D77BD2B4FB0253547E070B4E24",
     "serverInfo": {
-      "host": "3e937261ce17",
+      "host": "7db5d318b025",
       "port": 27017,
       "version": "8.0.38",
       "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
@@ -291,7 +291,7 @@
     "$clusterTime": {
       "clusterTime": {
         "$timestamp": {
-          "t": 1795301329,
+          "t": 1796437267,
           "i": 2
         }
       },
@@ -307,7 +307,7 @@
     },
     "operationTime": {
       "$timestamp": {
-        "t": 1795301329,
+        "t": 1796437267,
         "i": 2
       }
     }

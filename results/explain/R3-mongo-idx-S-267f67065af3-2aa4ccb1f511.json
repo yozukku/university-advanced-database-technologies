@@ -283,7 +283,7 @@
           "executionStats": {
             "executionSuccess": true,
             "nReturned": 1,
-            "executionTimeMillis": 2,
+            "executionTimeMillis": 4,
             "totalKeysExamined": 12,
             "totalDocsExamined": 2,
             "executionStages": {
@@ -590,7 +590,7 @@
           }
         },
         "nReturned": 1,
-        "executionTimeMillisEstimate": 0
+        "executionTimeMillisEstimate": 1
       },
       {
         "$project": {
@@ -630,7 +630,7 @@
           }
         },
         "nReturned": 1,
-        "executionTimeMillisEstimate": 0
+        "executionTimeMillisEstimate": 1
       },
       {
         "$lookup": {
@@ -738,7 +738,7 @@
           "reservation_cell_from__idx"
         ],
         "nReturned": 1,
-        "executionTimeMillisEstimate": 3
+        "executionTimeMillisEstimate": 4
       },
       {
         "$match": {
@@ -761,12 +761,12 @@
           }
         },
         "nReturned": 1,
-        "executionTimeMillisEstimate": 3
+        "executionTimeMillisEstimate": 4
       },
       {
         "$limit": 10,
         "nReturned": 1,
-        "executionTimeMillisEstimate": 3
+        "executionTimeMillisEstimate": 4
       },
       {
         "$project": {
@@ -774,12 +774,12 @@
           "distance": true
         },
         "nReturned": 1,
-        "executionTimeMillisEstimate": 3
+        "executionTimeMillisEstimate": 4
       }
     ],
     "queryShapeHash": "636C66B5ACCD1830E1572B7F79DB117C163823878437D2386C2865980F39F039",
     "serverInfo": {
-      "host": "3e937261ce17",
+      "host": "7db5d318b025",
       "port": 27017,
       "version": "8.0.38",
       "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
@@ -987,7 +987,7 @@
     "$clusterTime": {
       "clusterTime": {
         "$timestamp": {
-          "t": 1795295340,
+          "t": 1796441599,
           "i": 2
         }
       },
@@ -1003,7 +1003,7 @@
     },
     "operationTime": {
       "$timestamp": {
-        "t": 1795295340,
+        "t": 1796441599,
         "i": 2
       }
     }

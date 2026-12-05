@@ -112,20 +112,20 @@
           "executionStats": {
             "executionSuccess": true,
             "nReturned": 13707,
-            "executionTimeMillis": 359,
+            "executionTimeMillis": 574,
             "totalKeysExamined": 0,
             "totalDocsExamined": 923423,
             "executionStages": {
               "isCached": false,
               "stage": "PROJECTION_SIMPLE",
               "nReturned": 13707,
-              "executionTimeMillisEstimate": 317,
+              "executionTimeMillisEstimate": 513,
               "works": 923424,
               "advanced": 13707,
               "needTime": 909716,
               "needYield": 0,
-              "saveState": 32,
-              "restoreState": 32,
+              "saveState": 39,
+              "restoreState": 39,
               "isEOF": 1,
               "transformBy": {
                 "payments": 1,
@@ -171,13 +171,13 @@
                   ]
                 },
                 "nReturned": 13707,
-                "executionTimeMillisEstimate": 310,
+                "executionTimeMillisEstimate": 503,
                 "works": 923424,
                 "advanced": 13707,
                 "needTime": 909716,
                 "needYield": 0,
-                "saveState": 32,
-                "restoreState": 32,
+                "saveState": 39,
+                "restoreState": 39,
                 "isEOF": 1,
                 "direction": "forward",
                 "docsExamined": 923423
@@ -186,14 +186,14 @@
           }
         },
         "nReturned": 13707,
-        "executionTimeMillisEstimate": 347
+        "executionTimeMillisEstimate": 541
       },
       {
         "$unwind": {
           "path": "$payments"
         },
         "nReturned": 16752,
-        "executionTimeMillisEstimate": 347
+        "executionTimeMillisEstimate": 541
       },
       {
         "$match": {
@@ -220,14 +220,14 @@
           ]
         },
         "nReturned": 16591,
-        "executionTimeMillisEstimate": 347
+        "executionTimeMillisEstimate": 550
       },
       {
         "$unwind": {
           "path": "$reservations"
         },
         "nReturned": 20185,
-        "executionTimeMillisEstimate": 347
+        "executionTimeMillisEstimate": 557
       },
       {
         "$match": {
@@ -239,7 +239,7 @@
           }
         },
         "nReturned": 16591,
-        "executionTimeMillisEstimate": 356
+        "executionTimeMillisEstimate": 564
       },
       {
         "$group": {
@@ -281,12 +281,12 @@
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
         "nReturned": 2378,
-        "executionTimeMillisEstimate": 356
+        "executionTimeMillisEstimate": 572
       }
     ],
     "queryShapeHash": "162F1089F99A29F78E47CAD2283CDA4A6C20933F566493C7E6969C404CC889AD",
     "serverInfo": {
-      "host": "3e937261ce17",
+      "host": "7db5d318b025",
       "port": 27017,
       "version": "8.0.38",
       "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
@@ -390,7 +390,7 @@
     "$clusterTime": {
       "clusterTime": {
         "$timestamp": {
-          "t": 1795301338,
+          "t": 1796437280,
           "i": 2
         }
       },
@@ -406,7 +406,7 @@
     },
     "operationTime": {
       "$timestamp": {
-        "t": 1795301338,
+        "t": 1796437280,
         "i": 2
       }
     }

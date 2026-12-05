@@ -1,0 +1,147 @@
+{
+  "config": "base",
+  "engine": "mysql",
+  "kind": "read",
+  "plan": {
+    "query_block": {
+      "cost_info": {
+        "query_cost": "2058.80"
+      },
+      "nested_loop": [
+        {
+          "table": {
+            "access_type": "ALL",
+            "attached_condition": "(`bagazomat`.`s`.`recipient_phone_` = '+48501001580')",
+            "cost_info": {
+              "data_read_per_join": "287K",
+              "eval_cost": "91.92",
+              "prefix_cost": "1016.20",
+              "read_cost": "924.28"
+            },
+            "filtered": "10.00",
+            "possible_keys": [
+              "shipment_order__uq",
+              "shipment_order__fk"
+            ],
+            "rows_examined_per_scan": 9192,
+            "rows_produced_per_join": 919,
+            "table_name": "s",
+            "used_columns": [
+              "order_id_",
+              "recipient_phone_"
+            ]
+          }
+        },
+        {
+          "table": {
+            "access_type": "ref",
+            "attached_condition": "((`bagazomat`.`r`.`status_` = 'OCCUPIED') and (`bagazomat`.`r`.`leg_` = 'DESTINATION'))",
+            "cost_info": {
+              "data_read_per_join": "16K",
+              "eval_cost": "4.60",
+              "prefix_cost": "1957.68",
+              "read_cost": "831.60"
+            },
+            "filtered": "4.18",
+            "key": "reservation_order__idx",
+            "key_length": "8",
+            "possible_keys": [
+              "reservation_order__fk",
+              "reservation_lockermat_cell__fk",
+              "reservation_order__idx",
+              "reservation_cell_from__idx"
+            ],
+            "ref": [
+              "bagazomat.s.order_id_"
+            ],
+            "rows_examined_per_scan": 1,
+            "rows_produced_per_join": 45,
+            "table_name": "r",
+            "used_columns": [
+              "id_",
+              "order_id_",
+              "cell_id_",
+              "leg_",
+              "from_",
+              "to_",
+              "status_"
+            ],
+            "used_key_parts": [
+              "order_id_"
+            ]
+          }
+        },
+        {
+          "table": {
+            "access_type": "eq_ref",
+            "cost_info": {
+              "data_read_per_join": "7K",
+              "eval_cost": "4.60",
+              "prefix_cost": "2008.24",
+              "read_cost": "45.96"
+            },
+            "filtered": "100.00",
+            "key": "PRIMARY",
+            "key_length": "8",
+            "possible_keys": [
+              "PRIMARY",
+              "lockermat_cell_number__uq",
+              "lockermat_cell_id_size__uq"
+            ],
+            "ref": [
+              "bagazomat.r.cell_id_"
+            ],
+            "rows_examined_per_scan": 1,
+            "rows_produced_per_join": 45,
+            "table_name": "c",
+            "used_columns": [
+              "id_",
+              "lockermat_id_",
+              "number_"
+            ],
+            "used_key_parts": [
+              "id_"
+            ]
+          }
+        },
+        {
+          "table": {
+            "access_type": "eq_ref",
+            "cost_info": {
+              "data_read_per_join": "8K",
+              "eval_cost": "4.60",
+              "prefix_cost": "2058.80",
+              "read_cost": "45.96"
+            },
+            "filtered": "100.00",
+            "key": "PRIMARY",
+            "key_length": "8",
+            "possible_keys": [
+              "PRIMARY"
+            ],
+            "ref": [
+              "bagazomat.c.lockermat_id_"
+            ],
+            "rows_examined_per_scan": 1,
+            "rows_produced_per_join": 45,
+            "table_name": "l",
+            "used_columns": [
+              "id_",
+              "name_",
+              "address_"
+            ],
+            "used_key_parts": [
+              "id_"
+            ]
+          }
+        }
+      ],
+      "select_id": 1
+    }
+  },
+  "qhash": "8bc3fc1209f9d74fd6e8b0bd841bd504583be1314ad23772411ce9d7d165b72a",
+  "scenario": "R4",
+  "size": "S",
+  "state_id": "916cc1d86bcf8e8803640634f771b2f5ad8d6bff4599aaf1bbc18c59b3ae22ca",
+  "text": "-> Nested loop inner join  (cost=2059 rows=46) (actual time=8.47..10.1 rows=1 loops=1)\n    -> Nested loop inner join  (cost=2008 rows=46) (actual time=8.06..9.69 rows=1 loops=1)\n        -> Nested loop inner join  (cost=1958 rows=46) (actual time=7.63..9.26 rows=1 loops=1)\n            -> Filter: (s.recipient_phone_ = '+48501001580')  (cost=1016 rows=919) (actual time=4.01..8.68 rows=3 loops=1)\n                -> Table scan on s  (cost=1016 rows=9192) (actual time=1.07..8.18 rows=9235 loops=1)\n            -> Filter: ((r.status_ = 'OCCUPIED') and (r.leg_ = 'DESTINATION'))  (cost=0.905 rows=0.05) (actual time=0.192..0.192 rows=0.333 loops=3)\n                -> Index lookup on r using reservation_order__idx (order_id_=s.order_id_)  (cost=0.905 rows=1.2) (actual time=0.189..0.19 rows=2 loops=3)\n        -> Single-row index lookup on c using PRIMARY (id_=r.cell_id_)  (cost=1 rows=1) (actual time=0.423..0.423 rows=1 loops=1)\n    -> Single-row index lookup on l using PRIMARY (id_=c.lockermat_id_)  (cost=1 rows=1) (actual time=0.416..0.416 rows=1 loops=1)\n"
+}

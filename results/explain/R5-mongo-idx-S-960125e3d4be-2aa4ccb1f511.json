@@ -87,14 +87,14 @@
           "executionStats": {
             "executionSuccess": true,
             "nReturned": 4048,
-            "executionTimeMillis": 6,
+            "executionTimeMillis": 12,
             "totalKeysExamined": 4048,
             "totalDocsExamined": 4048,
             "executionStages": {
               "isCached": false,
               "stage": "PROJECTION_SIMPLE",
               "nReturned": 4048,
-              "executionTimeMillisEstimate": 0,
+              "executionTimeMillisEstimate": 1,
               "works": 4049,
               "advanced": 4048,
               "needTime": 0,
@@ -163,14 +163,14 @@
           }
         },
         "nReturned": 4048,
-        "executionTimeMillisEstimate": 2
+        "executionTimeMillisEstimate": 5
       },
       {
         "$unwind": {
           "path": "$reservations"
         },
         "nReturned": 4921,
-        "executionTimeMillisEstimate": 2
+        "executionTimeMillisEstimate": 5
       },
       {
         "$match": {
@@ -182,7 +182,7 @@
           }
         },
         "nReturned": 4048,
-        "executionTimeMillisEstimate": 3
+        "executionTimeMillisEstimate": 12
       },
       {
         "$group": {
@@ -203,7 +203,7 @@
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
         "nReturned": 124,
-        "executionTimeMillisEstimate": 3
+        "executionTimeMillisEstimate": 12
       },
       {
         "$sort": {
@@ -218,12 +218,12 @@
         "spills": 0,
         "spilledDataStorageSize": 0,
         "nReturned": 20,
-        "executionTimeMillisEstimate": 3
+        "executionTimeMillisEstimate": 12
       }
     ],
     "queryShapeHash": "0A5B94CD3356C6D3A2DD7F6563605913C393509762FDF688D7AF38705F9161C8",
     "serverInfo": {
-      "host": "3e937261ce17",
+      "host": "7db5d318b025",
       "port": 27017,
       "version": "8.0.38",
       "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
@@ -294,7 +294,7 @@
     "$clusterTime": {
       "clusterTime": {
         "$timestamp": {
-          "t": 1795295340,
+          "t": 1796441599,
           "i": 2
         }
       },
@@ -310,7 +310,7 @@
     },
     "operationTime": {
       "$timestamp": {
-        "t": 1795295340,
+        "t": 1796441599,
         "i": 2
       }
     }

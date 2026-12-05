@@ -35,7 +35,7 @@
     "executionStats": {
       "executionSuccess": true,
       "nReturned": 1,
-      "executionTimeMillis": 0,
+      "executionTimeMillis": 1,
       "totalKeysExamined": 1,
       "totalDocsExamined": 1,
       "executionStages": {
@@ -56,7 +56,7 @@
       "$db": "bagazomat"
     },
     "serverInfo": {
-      "host": "3e937261ce17",
+      "host": "7db5d318b025",
       "port": 27017,
       "version": "8.0.38",
       "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
@@ -77,7 +77,7 @@
     "$clusterTime": {
       "clusterTime": {
         "$timestamp": {
-          "t": 1795295340,
+          "t": 1796441599,
           "i": 2
         }
       },
@@ -93,7 +93,7 @@
     },
     "operationTime": {
       "$timestamp": {
-        "t": 1795295340,
+        "t": 1796441599,
         "i": 2
       }
     }
