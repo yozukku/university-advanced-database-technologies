@@ -108,7 +108,7 @@ Plany zapisujemy w osobnym kroku po pomiarach, bez pomiaru czasu, na świeżo od
 
 : Sposób zapisu planu zapytania w każdym SZBD {#tab:plany}
 
-Plik `results/explain_summary.csv` zbiera z planów ścieżkę dostępu (skan tabeli albo indeks), użyty indeks oraz liczbę wierszy przejrzanych i zwróconych. Na nim opiera się kontrola planów hipotezy H1 (rozdz. M10) i analiza planów w rozdz. 8.
+Plik `results/explain_summary.csv` zbiera z planów ścieżkę dostępu (skan tabeli albo indeks), użyty indeks oraz liczbę wierszy przejrzanych i zwróconych. Na nim opiera się kontrola planów hipotezy H1 (rozdz. M10) i analiza planów w rozdz. M7.
 
 ## Wykresy
 

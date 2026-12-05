@@ -13,7 +13,7 @@ Każdy SZBD przechowuje je inaczej:
 
 ## Scenariusze JSON
 
-Scenariusze J1–J6 działają na dzienniku zdarzeń `audit_event_` (rozdz. M2) w PostgreSQL, MySQL i MongoDB. Neo4j przechowuje pola `actor_` i `changes_` jako tekst JSON i nie indeksuje ich ścieżek, więc nie wykonuje serii J. Katalog scenariuszy zawiera rozdz. 6. Wykresy od @fig:J1 do @fig:J6 pokazują średnie czasy w konfiguracji IDX dla rozmiarów S, M i L.
+Scenariusze J1–J6 działają na dzienniku zdarzeń `audit_event_` (rozdz. M2) w PostgreSQL, MySQL i MongoDB. Neo4j przechowuje pola `actor_` i `changes_` jako tekst JSON i nie indeksuje ich ścieżek, więc nie wykonuje serii J. Katalog scenariuszy zawiera rozdz. M5. Wykresy od @fig:J1 do @fig:J6 pokazują średnie czasy w konfiguracji IDX dla rozmiarów S, M i L.
 
 {{ fig("J1", "Czas zapisu J1 (dopisanie zdarzeń audytu) w trzech SZBD") }}
 
@@ -61,7 +61,7 @@ J5 to nazwany wyjątek „indeks przyspiesza wyszukanie wierszy do UPDATE”. Ps
 
 ## Ścieżki dostępu
 
-@Tab:access-json-L pokazuje plany BASE i IDX dla rozmiaru L. Dla J2 i J4 to plan całego zapytania, a dla J5 plan zapytania, które wyszukuje zdarzenia do zmiany. Kolumny mają to samo znaczenie co w rozdz. 8.
+@Tab:access-json-L pokazuje plany BASE i IDX dla rozmiaru L. Dla J2 i J4 to plan całego zapytania, a dla J5 plan zapytania, które wyszukuje zdarzenia do zmiany. Kolumny mają to samo znaczenie co w rozdz. M7.
 
 {{ dataset("access-json-L", "Ścieżki dostępu i przejrzane wiersze w planach scenariuszy JSON dla rozmiaru L") }}
 
@@ -69,7 +69,7 @@ Plany IDX używają indeksów JSON we wszystkich trzech SZBD. W BASE J2 to `Seq 
 
 ## Rozmiar i czas budowy indeksów JSON
 
-@Tab:build-json podaje czas budowy i rozmiar indeksów JX1 i JX2 dla każdego rozmiaru danych. JX1 to w każdym SZBD dwa indeksy, osobno dla e-maila i telefonu. Rozmiar mierzymy tak samo jak w rozdz. 8.
+@Tab:build-json podaje czas budowy i rozmiar indeksów JX1 i JX2 dla każdego rozmiaru danych. JX1 to w każdym SZBD dwa indeksy, osobno dla e-maila i telefonu. Rozmiar mierzymy tak samo jak w rozdz. M7.
 
 {{ dataset("build-json", "Czas budowy i rozmiar indeksów JSON JX1 i JX2") }}
 
