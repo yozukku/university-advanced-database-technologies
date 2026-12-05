@@ -50,7 +50,7 @@
       "queryHash": "DD6CF778",
       "planCacheShapeHash": "DD6CF778",
       "planCacheKey": "3CBEADA2",
-      "optimizationTimeMillis": 0,
+      "optimizationTimeMillis": 11,
       "optimizedPipeline": true,
       "maxIndexedOrSolutionsReached": false,
       "maxIndexedAndSolutionsReached": false,
@@ -135,7 +135,7 @@
         },
         "slotBasedPlan": {
           "slots": "$$RESULT=s15 env: { s5 = {\"changes.f\" : 1, \"changes.new\" : 1} }",
-          "stages": "[4] project [s15 = newBsonObj(\"_id\", s12, \"events\", s14)] \n[4] project [s14 = (convert ( s13, int32) ?: s13)] \n[4] group [s12] [s13 = count()] spillSlots[s11] mergingExprs[sum(s11)] \n[4] project [s12 = (s8 ?: null)] \n[2] filter {(((isArray(s10) && traverseF(s10, lambda(l7.0) { (typeMatch(l7.0, 24) && (traverseF(getField(l7.0, \"f\"), lambda(l8.0) { ((move(l8.0) == \"status_\") ?: false) }, false) && traverseF(getField(l7.0, \"new\"), lambda(l9.0) { ((move(l9.0) == \"CANCELLED\") ?: false) }, false))) }, false)) ?: false) && (traverseF(s9, lambda(l10.0) { ((move(l10.0) < Date(1764547200000)) ?: false) }, false) && traverseF(s9, lambda(l11.0) { ((move(l11.0) >= Date(1761955200000)) ?: false) }, false)))} \n[2] nlj inner [] [s1, s2, s3, s4, s5] \n    left \n        [1] unique [s1] \n        [1] ixseek KS(3C7374617475735F003C43414E43454C4C4544000104) KS(3C7374617475735F003C43414E43454C4C454400FE04) s4 s1 s2 s3 [] @\"a0a868a3-155d-46ff-b263-3a369efcbe27\" @\"jx2__idx\" true \n    right \n        [2] limit 1ll \n        [2] seek s1 s6 s7 s2 s3 s4 s5 none none [s8 = entity, s9 = at, s10 = changes] @\"a0a868a3-155d-46ff-b263-3a369efcbe27\" true false \n"
+          "stages": "[4] project [s15 = newBsonObj(\"_id\", s12, \"events\", s14)] \n[4] project [s14 = (convert ( s13, int32) ?: s13)] \n[4] group [s12] [s13 = count()] spillSlots[s11] mergingExprs[sum(s11)] \n[4] project [s12 = (s8 ?: null)] \n[2] filter {(((isArray(s10) && traverseF(s10, lambda(l7.0) { (typeMatch(l7.0, 24) && (traverseF(getField(l7.0, \"f\"), lambda(l8.0) { ((move(l8.0) == \"status_\") ?: false) }, false) && traverseF(getField(l7.0, \"new\"), lambda(l9.0) { ((move(l9.0) == \"CANCELLED\") ?: false) }, false))) }, false)) ?: false) && (traverseF(s9, lambda(l10.0) { ((move(l10.0) < Date(1764547200000)) ?: false) }, false) && traverseF(s9, lambda(l11.0) { ((move(l11.0) >= Date(1761955200000)) ?: false) }, false)))} \n[2] nlj inner [] [s1, s2, s3, s4, s5] \n    left \n        [1] unique [s1] \n        [1] ixseek KS(3C7374617475735F003C43414E43454C4C4544000104) KS(3C7374617475735F003C43414E43454C4C454400FE04) s4 s1 s2 s3 [] @\"86d2ea5c-c064-4dc1-a8d8-cefe376c7b5c\" @\"jx2__idx\" true \n    right \n        [2] limit 1ll \n        [2] seek s1 s6 s7 s2 s3 s4 s5 none none [s8 = entity, s9 = at, s10 = changes] @\"86d2ea5c-c064-4dc1-a8d8-cefe376c7b5c\" true false \n"
         }
       },
       "rejectedPlans": []
@@ -143,18 +143,18 @@
     "executionStats": {
       "executionSuccess": true,
       "nReturned": 1,
-      "executionTimeMillis": 67,
+      "executionTimeMillis": 115,
       "totalKeysExamined": 92342,
       "totalDocsExamined": 92342,
       "executionStages": {
         "stage": "project",
         "planNodeId": 4,
         "nReturned": 1,
-        "executionTimeMillisEstimate": 62,
+        "executionTimeMillisEstimate": 100,
         "opens": 1,
         "closes": 1,
-        "saveState": 3,
-        "restoreState": 3,
+        "saveState": 5,
+        "restoreState": 5,
         "isEOF": 1,
         "projections": {
           "15": "newBsonObj(\"_id\", s12, \"events\", s14) "
@@ -163,11 +163,11 @@
           "stage": "project",
           "planNodeId": 4,
           "nReturned": 1,
-          "executionTimeMillisEstimate": 62,
+          "executionTimeMillisEstimate": 100,
           "opens": 1,
           "closes": 1,
-          "saveState": 3,
-          "restoreState": 3,
+          "saveState": 5,
+          "restoreState": 5,
           "isEOF": 1,
           "projections": {
             "14": "(convert ( s13, int32) ?: s13) "
@@ -176,11 +176,11 @@
             "stage": "group",
             "planNodeId": 4,
             "nReturned": 1,
-            "executionTimeMillisEstimate": 62,
+            "executionTimeMillisEstimate": 100,
             "opens": 1,
             "closes": 1,
-            "saveState": 3,
-            "restoreState": 3,
+            "saveState": 5,
+            "restoreState": 5,
             "isEOF": 1,
             "groupBySlots": [
               12
@@ -203,11 +203,11 @@
               "stage": "project",
               "planNodeId": 4,
               "nReturned": 2977,
-              "executionTimeMillisEstimate": 62,
+              "executionTimeMillisEstimate": 100,
               "opens": 1,
               "closes": 1,
-              "saveState": 3,
-              "restoreState": 3,
+              "saveState": 5,
+              "restoreState": 5,
               "isEOF": 1,
               "projections": {
                 "12": "(s8 ?: null) "
@@ -216,11 +216,11 @@
                 "stage": "filter",
                 "planNodeId": 2,
                 "nReturned": 2977,
-                "executionTimeMillisEstimate": 62,
+                "executionTimeMillisEstimate": 100,
                 "opens": 1,
                 "closes": 1,
-                "saveState": 3,
-                "restoreState": 3,
+                "saveState": 5,
+                "restoreState": 5,
                 "isEOF": 1,
                 "numTested": 92342,
                 "filter": "(((isArray(s10) && traverseF(s10, lambda(l7.0) { (typeMatch(l7.0, 24) && (traverseF(getField(l7.0, \"f\"), lambda(l8.0) { ((move(l8.0) == \"status_\") ?: false) }, false) && traverseF(getField(l7.0, \"new\"), lambda(l9.0) { ((move(l9.0) == \"CANCELLED\") ?: false) }, false))) }, false)) ?: false) && (traverseF(s9, lambda(l10.0) { ((move(l10.0) < Date(1764547200000)) ?: false) }, false) && traverseF(s9, lambda(l11.0) { ((move(l11.0) >= Date(1761955200000)) ?: false) }, false))) ",
@@ -228,11 +228,11 @@
                   "stage": "nlj",
                   "planNodeId": 2,
                   "nReturned": 92342,
-                  "executionTimeMillisEstimate": 29,
+                  "executionTimeMillisEstimate": 100,
                   "opens": 1,
                   "closes": 1,
-                  "saveState": 3,
-                  "restoreState": 3,
+                  "saveState": 5,
+                  "restoreState": 5,
                   "isEOF": 1,
                   "totalDocsExamined": 92342,
                   "totalKeysExamined": 92342,
@@ -257,11 +257,11 @@
                     "stage": "unique",
                     "planNodeId": 1,
                     "nReturned": 92342,
-                    "executionTimeMillisEstimate": 12,
+                    "executionTimeMillisEstimate": 51,
                     "opens": 1,
                     "closes": 1,
-                    "saveState": 3,
-                    "restoreState": 3,
+                    "saveState": 5,
+                    "restoreState": 5,
                     "isEOF": 1,
                     "dupsTested": 92342,
                     "dupsDropped": 0,
@@ -272,11 +272,11 @@
                       "stage": "ixseek",
                       "planNodeId": 1,
                       "nReturned": 92342,
-                      "executionTimeMillisEstimate": 8,
+                      "executionTimeMillisEstimate": 50,
                       "opens": 1,
                       "closes": 1,
-                      "saveState": 3,
-                      "restoreState": 3,
+                      "saveState": 5,
+                      "restoreState": 5,
                       "isEOF": 1,
                       "indexName": "jx2__idx",
                       "keysExamined": 92342,
@@ -296,22 +296,22 @@
                     "stage": "limit",
                     "planNodeId": 2,
                     "nReturned": 92342,
-                    "executionTimeMillisEstimate": 17,
+                    "executionTimeMillisEstimate": 49,
                     "opens": 92342,
                     "closes": 1,
-                    "saveState": 3,
-                    "restoreState": 3,
+                    "saveState": 5,
+                    "restoreState": 5,
                     "isEOF": 1,
                     "limit": 1,
                     "inputStage": {
                       "stage": "seek",
                       "planNodeId": 2,
                       "nReturned": 92342,
-                      "executionTimeMillisEstimate": 17,
+                      "executionTimeMillisEstimate": 49,
                       "opens": 92342,
                       "closes": 1,
-                      "saveState": 3,
-                      "restoreState": 3,
+                      "saveState": 5,
+                      "restoreState": 5,
                       "isEOF": 0,
                       "numReads": 92342,
                       "recordSlot": 6,
@@ -375,7 +375,7 @@
       "$db": "bagazomat"
     },
     "serverInfo": {
-      "host": "3e937261ce17",
+      "host": "7db5d318b025",
       "port": 27017,
       "version": "8.0.38",
       "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
@@ -396,7 +396,7 @@
     "$clusterTime": {
       "clusterTime": {
         "$timestamp": {
-          "t": 1795301329,
+          "t": 1796437267,
           "i": 2
         }
       },
@@ -412,7 +412,7 @@
     },
     "operationTime": {
       "$timestamp": {
-        "t": 1795301329,
+        "t": 1796437267,
         "i": 2
       }
     }

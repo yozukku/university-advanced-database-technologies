@@ -1,6 +1,7 @@
 package pl.edu.pk.ztb.bagazomat.shipment;
 
-import pl.edu.pk.ztb.bagazomat.order.Reservation;
+import pl.edu.pk.ztb.bagazomat.lockermat.CellSize;
+import pl.edu.pk.ztb.bagazomat.order.LegStatus;
 
 import java.time.Instant;
 
@@ -11,7 +12,17 @@ public interface IncomingShipment {
 
 	Long getReservationId();
 
-	Reservation.Status getStatus();
+	String getNumber();
+
+	CellSize getSize();
+
+	Long getOriginLockermatId();
+
+	String getOriginName();
+
+	LegStatus getStatus();
+
+	Long getLockermatId();
 
 	String getLockermatName();
 
@@ -22,4 +33,8 @@ public interface IncomingShipment {
 	Instant getFrom();
 
 	Instant getTo();
+
+	Instant getDepositedAt();
+
+	Instant getCollectedAt();
 }

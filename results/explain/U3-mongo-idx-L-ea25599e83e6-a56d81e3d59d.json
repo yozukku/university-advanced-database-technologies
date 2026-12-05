@@ -29,8 +29,8 @@
       "indexFilterSet": false,
       "queryHash": "5597353C",
       "planCacheShapeHash": "5597353C",
-      "planCacheKey": "54C166BD",
-      "optimizationTimeMillis": 3,
+      "planCacheKey": "4FC72559",
+      "optimizationTimeMillis": 0,
       "maxIndexedOrSolutionsReached": false,
       "maxIndexedAndSolutionsReached": false,
       "maxScansToExplodeReached": false,
@@ -103,7 +103,7 @@
     "executionStats": {
       "executionSuccess": true,
       "nReturned": 24103,
-      "executionTimeMillis": 21,
+      "executionTimeMillis": 35,
       "totalKeysExamined": 26780,
       "totalDocsExamined": 26780,
       "executionStages": {
@@ -117,26 +117,26 @@
           }
         },
         "nReturned": 24103,
-        "executionTimeMillisEstimate": 18,
+        "executionTimeMillisEstimate": 33,
         "works": 26781,
         "advanced": 24103,
         "needTime": 2677,
         "needYield": 0,
-        "saveState": 1,
-        "restoreState": 1,
+        "saveState": 2,
+        "restoreState": 2,
         "isEOF": 1,
         "docsExamined": 26780,
         "alreadyHasObj": 0,
         "inputStage": {
           "stage": "IXSCAN",
           "nReturned": 26780,
-          "executionTimeMillisEstimate": 8,
+          "executionTimeMillisEstimate": 11,
           "works": 26781,
           "advanced": 26780,
           "needTime": 0,
           "needYield": 0,
-          "saveState": 1,
-          "restoreState": 1,
+          "saveState": 2,
+          "restoreState": 2,
           "isEOF": 1,
           "keyPattern": {
             "status": 1,
@@ -182,7 +182,7 @@
       "$db": "bagazomat"
     },
     "serverInfo": {
-      "host": "3e937261ce17",
+      "host": "7db5d318b025",
       "port": 27017,
       "version": "8.0.38",
       "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
@@ -203,7 +203,7 @@
     "$clusterTime": {
       "clusterTime": {
         "$timestamp": {
-          "t": 1795301329,
+          "t": 1796437267,
           "i": 2
         }
       },
@@ -219,7 +219,7 @@
     },
     "operationTime": {
       "$timestamp": {
-        "t": 1795301329,
+        "t": 1796437267,
         "i": 2
       }
     }

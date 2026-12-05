@@ -70,14 +70,14 @@
     "executionStats": {
       "executionSuccess": true,
       "nReturned": 20,
-      "executionTimeMillis": 10,
+      "executionTimeMillis": 3,
       "totalKeysExamined": 20,
       "totalDocsExamined": 20,
       "executionStages": {
         "isCached": false,
         "stage": "FETCH",
         "nReturned": 20,
-        "executionTimeMillisEstimate": 6,
+        "executionTimeMillisEstimate": 0,
         "works": 21,
         "advanced": 20,
         "needTime": 0,
@@ -90,7 +90,7 @@
         "inputStage": {
           "stage": "IXSCAN",
           "nReturned": 20,
-          "executionTimeMillisEstimate": 6,
+          "executionTimeMillisEstimate": 0,
           "works": 21,
           "advanced": 20,
           "needTime": 0,
@@ -146,7 +146,7 @@
       "$db": "bagazomat"
     },
     "serverInfo": {
-      "host": "3e937261ce17",
+      "host": "7db5d318b025",
       "port": 27017,
       "version": "8.0.38",
       "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
@@ -167,7 +167,7 @@
     "$clusterTime": {
       "clusterTime": {
         "$timestamp": {
-          "t": 1795301329,
+          "t": 1796437267,
           "i": 2
         }
       },
@@ -183,7 +183,7 @@
     },
     "operationTime": {
       "$timestamp": {
-        "t": 1795301329,
+        "t": 1796437267,
         "i": 2
       }
     }

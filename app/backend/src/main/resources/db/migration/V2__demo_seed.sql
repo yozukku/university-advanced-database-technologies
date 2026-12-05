@@ -27,3 +27,10 @@ insert into customer_ (keycloak_id_, phone_, company_name_, terms_version_, term
 values ('900f9895-3b4d-5e82-a35f-ad11c64f9f00', '+48500100200', null, 'demo-1', now()),
        ('a4bba234-ddf1-5dbc-bf7d-fca171bfe08f', '+48500100300', null, 'demo-1', now()),
        ('95912bb7-ca81-5398-b494-078466a4edd2', null, 'Nadawca demonstracyjny', 'demo-1', now());
+
+insert into lockermat_opening_hours_ (lockermat_id_, weekday_, opens_at_, closes_at_)
+select l.id_, d.weekday_, time '09:00', time '22:00'
+from lockermat_ l
+         cross join generate_series(1, 7) as d (weekday_)
+where l.code_ in ('KRK-RYNEK', 'WAW-PKIN', 'GDN-DLUGI-TARG', 'WRO-RYNEK')
+order by l.id_, d.weekday_;

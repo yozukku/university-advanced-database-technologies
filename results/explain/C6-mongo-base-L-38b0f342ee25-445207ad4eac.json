@@ -91,7 +91,7 @@
     "executionStats": {
       "executionSuccess": true,
       "nReturned": 35551,
-      "executionTimeMillis": 1220,
+      "executionTimeMillis": 2065,
       "totalKeysExamined": 719858,
       "totalDocsExamined": 612625,
       "executionStages": {
@@ -118,26 +118,26 @@
           }
         },
         "nReturned": 35551,
-        "executionTimeMillisEstimate": 1209,
+        "executionTimeMillisEstimate": 2055,
         "works": 719859,
         "advanced": 35551,
         "needTime": 684307,
         "needYield": 0,
-        "saveState": 85,
-        "restoreState": 85,
+        "saveState": 107,
+        "restoreState": 107,
         "isEOF": 1,
         "docsExamined": 612625,
         "alreadyHasObj": 0,
         "inputStage": {
           "stage": "IXSCAN",
           "nReturned": 612625,
-          "executionTimeMillisEstimate": 212,
+          "executionTimeMillisEstimate": 339,
           "works": 719859,
           "advanced": 612625,
           "needTime": 107233,
           "needYield": 0,
-          "saveState": 85,
-          "restoreState": 85,
+          "saveState": 107,
+          "restoreState": 107,
           "isEOF": 1,
           "keyPattern": {
             "reservations.to": 1
@@ -184,7 +184,7 @@
       "$db": "bagazomat"
     },
     "serverInfo": {
-      "host": "3e937261ce17",
+      "host": "7db5d318b025",
       "port": 27017,
       "version": "8.0.38",
       "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
@@ -205,7 +205,7 @@
     "$clusterTime": {
       "clusterTime": {
         "$timestamp": {
-          "t": 1795301338,
+          "t": 1796437280,
           "i": 2
         }
       },
@@ -221,7 +221,7 @@
     },
     "operationTime": {
       "$timestamp": {
-        "t": 1795301338,
+        "t": 1796437280,
         "i": 2
       }
     }

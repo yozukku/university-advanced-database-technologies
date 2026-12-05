@@ -9,7 +9,7 @@ from pathlib import Path
 import docker
 from docker.types import Mount
 
-from bench.runner.state.containers import ENGINES, HELPER, project
+from bench.runner.state.containers import ENGINES, HELPER, container_platform, project
 from bench.runner.state.snapshot import SERVICE, root
 from bench.scenarios.qhash import drivers, policy
 
@@ -49,7 +49,7 @@ def lock(directory, client):
 def reflink(client):
     volume = client.volumes.create(f"{project()}_reflink-probe")
     try:
-        client.containers.run(HELPER, ["sh", "-euc", REFLINK], remove=True, network_mode="none", platform="linux/arm64",
+        client.containers.run(HELPER, ["sh", "-euc", REFLINK], remove=True, network_mode="none", platform=container_platform(),
                               mounts=[Mount("/probe", volume.name)])
         return True
     except docker.errors.ContainerError:

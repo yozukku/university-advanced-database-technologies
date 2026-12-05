@@ -22,4 +22,9 @@ class AccessCodeController {
 	public List<AccessCodeView> findActive(@AuthenticationPrincipal Jwt jwt, @PathVariable long id) {
 		return accessCodeService.findActiveCodes(jwt, id);
 	}
+
+	@GetMapping("/api/shipments/incoming/{id}/codes")
+	public List<AccessCodeView> findRecipientCodes(@AuthenticationPrincipal Jwt jwt, @PathVariable long id) {
+		return accessCodeService.findRecipientCodes(jwt, id);
+	}
 }

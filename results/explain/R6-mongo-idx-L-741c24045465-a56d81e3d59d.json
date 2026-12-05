@@ -52,8 +52,8 @@
             "indexFilterSet": false,
             "queryHash": "72CE0FC8",
             "planCacheShapeHash": "72CE0FC8",
-            "planCacheKey": "62566E02",
-            "optimizationTimeMillis": 23,
+            "planCacheKey": "3C8B0B3E",
+            "optimizationTimeMillis": 3,
             "maxIndexedOrSolutionsReached": false,
             "maxIndexedAndSolutionsReached": false,
             "maxScansToExplodeReached": false,
@@ -197,20 +197,20 @@
           "executionStats": {
             "executionSuccess": true,
             "nReturned": 13707,
-            "executionTimeMillis": 62,
+            "executionTimeMillis": 64,
             "totalKeysExamined": 19016,
             "totalDocsExamined": 16132,
             "executionStages": {
               "isCached": false,
               "stage": "PROJECTION_SIMPLE",
               "nReturned": 13707,
-              "executionTimeMillisEstimate": 1,
+              "executionTimeMillisEstimate": 9,
               "works": 19017,
               "advanced": 13707,
               "needTime": 5309,
               "needYield": 0,
-              "saveState": 11,
-              "restoreState": 11,
+              "saveState": 12,
+              "restoreState": 12,
               "isEOF": 1,
               "transformBy": {
                 "payments": 1,
@@ -247,13 +247,13 @@
                   }
                 },
                 "nReturned": 13707,
-                "executionTimeMillisEstimate": 1,
+                "executionTimeMillisEstimate": 4,
                 "works": 19017,
                 "advanced": 13707,
                 "needTime": 5309,
                 "needYield": 0,
-                "saveState": 11,
-                "restoreState": 11,
+                "saveState": 12,
+                "restoreState": 12,
                 "isEOF": 1,
                 "docsExamined": 16132,
                 "alreadyHasObj": 0,
@@ -265,8 +265,8 @@
                   "advanced": 16132,
                   "needTime": 2884,
                   "needYield": 0,
-                  "saveState": 11,
-                  "restoreState": 11,
+                  "saveState": 12,
+                  "restoreState": 12,
                   "isEOF": 1,
                   "keyPattern": {
                     "payments.createdAt": 1
@@ -298,14 +298,14 @@
           }
         },
         "nReturned": 13707,
-        "executionTimeMillisEstimate": 18
+        "executionTimeMillisEstimate": 25
       },
       {
         "$unwind": {
           "path": "$payments"
         },
         "nReturned": 16752,
-        "executionTimeMillisEstimate": 18
+        "executionTimeMillisEstimate": 25
       },
       {
         "$match": {
@@ -332,14 +332,14 @@
           ]
         },
         "nReturned": 16591,
-        "executionTimeMillisEstimate": 18
+        "executionTimeMillisEstimate": 33
       },
       {
         "$unwind": {
           "path": "$reservations"
         },
         "nReturned": 20185,
-        "executionTimeMillisEstimate": 24
+        "executionTimeMillisEstimate": 42
       },
       {
         "$match": {
@@ -351,7 +351,7 @@
           }
         },
         "nReturned": 16591,
-        "executionTimeMillisEstimate": 31
+        "executionTimeMillisEstimate": 52
       },
       {
         "$group": {
@@ -393,12 +393,12 @@
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
         "nReturned": 2378,
-        "executionTimeMillisEstimate": 31
+        "executionTimeMillisEstimate": 59
       }
     ],
     "queryShapeHash": "162F1089F99A29F78E47CAD2283CDA4A6C20933F566493C7E6969C404CC889AD",
     "serverInfo": {
-      "host": "3e937261ce17",
+      "host": "7db5d318b025",
       "port": 27017,
       "version": "8.0.38",
       "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
@@ -502,7 +502,7 @@
     "$clusterTime": {
       "clusterTime": {
         "$timestamp": {
-          "t": 1795301329,
+          "t": 1796437267,
           "i": 2
         }
       },
@@ -518,7 +518,7 @@
     },
     "operationTime": {
       "$timestamp": {
-        "t": 1795301329,
+        "t": 1796437267,
         "i": 2
       }
     }

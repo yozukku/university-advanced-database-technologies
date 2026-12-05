@@ -199,7 +199,8 @@ class ShipmentApiTests {
 
 		long orderId = shipment.path("orderId").asLong();
 		long legId = shipment.path("reservationId").asLong();
-		Assertions.assertEquals(Set.of("orderId", "reservationId", "status", "lockermatName", "lockermatAddress", "cellNumber", "from", "to"),
+		Assertions.assertEquals(Set.of("orderId", "reservationId", "number", "size", "status", "originLockermatId", "originName", "lockermatId", "lockermatName",
+				"lockermatAddress", "cellNumber", "from", "to", "depositedAt", "collectedAt"),
 				Set.copyOf(shipment.propertyNames()));
 		Assertions.assertEquals("OCCUPIED", shipment.path("status").asString());
 		Assertions.assertEquals(jdbc.queryForObject(DESTINATION_PLACE, String.class, legId),

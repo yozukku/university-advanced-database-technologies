@@ -1,12 +1,56 @@
 <!doctype html>
 <html lang="pl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Bagażomat</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Kwit: skrytki bagażowe</title>
+<link rel="icon" href="data:,">
+<script>
+(function () {
+  var d = document.documentElement, forced = null, mq = null;
+  try { mq = window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) {}
+  function apply(v) { if (v === 'light' || v === 'dark') { forced = v; d.setAttribute('data-theme', v); } }
+  d.setAttribute('data-theme', mq && mq.matches ? 'dark' : 'light');
+  if (mq && mq.addEventListener) mq.addEventListener('change', function (e) { if (!forced) d.setAttribute('data-theme', e.matches ? 'dark' : 'light'); });
+  window.addEventListener('message', function (e) { if (e.data && e.data.type === 'theme') apply(e.data.value); });
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#tresc" data-skip>Przejdź do treści</a>
+<header class="top">
+  <a class="brand" href="#/rezerwacja" aria-label="Kwit, skrytki bagażowe: rezerwacja">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="g-body" fill-rule="evenodd" d="M12 0L16.34 0.05L18.1 0.21L19.42 0.47L20.49 0.83L21.36 1.31L22.09 1.91L22.69 2.64L23.17 3.51L23.53 4.58L23.79 5.9L23.95 7.66L24 12L24 12L23.95 16.34L23.79 18.1L23.53 19.42L23.17 20.49L22.69 21.36L22.09 22.09L21.36 22.69L20.49 23.17L19.42 23.53L18.1 23.79L16.34 23.95L12 24L12 24L7.66 23.95L5.9 23.79L4.58 23.53L3.51 23.17L2.64 22.69L1.91 22.09L1.31 21.36L0.83 20.49L0.47 19.42L0.21 18.1L0.05 16.34L0 12L0 12L0.05 7.66L0.21 5.9L0.47 4.58L0.83 3.51L1.31 2.64L1.91 1.91L2.64 1.31L3.51 0.83L4.58 0.47L5.9 0.21L7.66 0.05L12 0ZM-2.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0ZM21.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0Z"/><path class="g-cut" d="M7.5 12H9M11.25 12h1.5M15 12h1.5"/></svg>
+    <span>kwit</span>
+  </a>
+  <nav class="tabs" aria-label="Główna" data-route="rezerwacja">
+    <a href="#/rezerwacja" data-tab="rezerwacja" aria-current="page"><span class="tab-i"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2"/><path d="M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14"/><path d="M10 20h4"/><circle cx="16" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg></span><span>Przechowaj</span></a>
+    <a href="#/wysylka" data-tab="wysylka"><span class="tab-i"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span><span>Wyślij</span></a>
+    <a href="#/odbior" data-tab="odbior"><span class="tab-i"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span><span>Odbiór</span><span class="tab-badge" data-badge hidden></span></a>
+    <a href="#/moje" data-tab="moje"><span class="tab-i"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg></span><span>Moje</span></a>
+  </nav>
+  <div class="top-end">
+    <a class="help" href="tel:+48221234567"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 0 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M21 16v2a4 4 0 0 1-4 4h-5"/></svg><span>Pomoc 24/7 <b>22 123 45 67</b></span></a>
+    <div class="acct">
+      <button type="button" class="acct-btn" id="acct-btn" aria-expanded="false" aria-controls="acct-menu"><span class="avatar" aria-hidden="true"></span><span class="sr-only">Konto</span></button>
+      <div class="acct-menu" id="acct-menu" hidden></div>
+    </div>
+  </div>
+</header>
+<main class="shell" id="tresc" tabindex="-1">
+  <div class="stage" id="stage">
+    <section class="flow" id="flow-rez" data-flow="rez" data-phase="form" aria-labelledby="rez-h1"></section>
+    <section class="flow" id="flow-wys" data-flow="wys" data-phase="form" aria-labelledby="wys-h1" hidden></section>
+    <div class="mapcol" id="map-col"></div>
+  </div>
+  <section class="view" id="view-odbior" aria-label="Do odbioru" hidden></section>
+  <section class="view" id="view-moje" aria-label="Moje skrytki i paczki" hidden></section>
+  <noscript><p class="noscript">Do rezerwacji skrytki potrzebny jest JavaScript. Włącz go w przeglądarce albo zadzwoń: 22 123 45 67.</p></noscript>
+</main>
+<dialog class="dlg" id="dlg" aria-labelledby="dlg-t"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="sr-only" id="live" role="status" aria-live="polite"></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
 </html>

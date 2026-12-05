@@ -314,7 +314,7 @@
           "executionStats": {
             "executionSuccess": true,
             "nReturned": 32,
-            "executionTimeMillis": 22,
+            "executionTimeMillis": 16,
             "totalKeysExamined": 56,
             "totalDocsExamined": 68,
             "executionStages": {
@@ -348,7 +348,7 @@
                 ]
               },
               "nReturned": 32,
-              "executionTimeMillisEstimate": 6,
+              "executionTimeMillisEstimate": 0,
               "works": 99,
               "advanced": 32,
               "needTime": 67,
@@ -361,7 +361,7 @@
               "inputStage": {
                 "stage": "GEO_NEAR_2DSPHERE",
                 "nReturned": 32,
-                "executionTimeMillisEstimate": 6,
+                "executionTimeMillisEstimate": 0,
                 "works": 99,
                 "advanced": 32,
                 "needTime": 67,
@@ -394,7 +394,7 @@
                   {
                     "stage": "FETCH",
                     "nReturned": 8,
-                    "executionTimeMillisEstimate": 6,
+                    "executionTimeMillisEstimate": 0,
                     "works": 19,
                     "advanced": 8,
                     "needTime": 10,
@@ -652,7 +652,7 @@
           }
         },
         "nReturned": 11,
-        "executionTimeMillisEstimate": 6
+        "executionTimeMillisEstimate": 1
       },
       {
         "$project": {
@@ -692,7 +692,7 @@
           }
         },
         "nReturned": 11,
-        "executionTimeMillisEstimate": 6
+        "executionTimeMillisEstimate": 1
       },
       {
         "$lookup": {
@@ -800,7 +800,7 @@
           "reservation_cell_from__idx"
         ],
         "nReturned": 11,
-        "executionTimeMillisEstimate": 22
+        "executionTimeMillisEstimate": 16
       },
       {
         "$match": {
@@ -823,12 +823,12 @@
           }
         },
         "nReturned": 10,
-        "executionTimeMillisEstimate": 22
+        "executionTimeMillisEstimate": 16
       },
       {
         "$limit": 10,
         "nReturned": 10,
-        "executionTimeMillisEstimate": 22
+        "executionTimeMillisEstimate": 16
       },
       {
         "$project": {
@@ -836,12 +836,12 @@
           "distance": true
         },
         "nReturned": 10,
-        "executionTimeMillisEstimate": 22
+        "executionTimeMillisEstimate": 16
       }
     ],
     "queryShapeHash": "636C66B5ACCD1830E1572B7F79DB117C163823878437D2386C2865980F39F039",
     "serverInfo": {
-      "host": "3e937261ce17",
+      "host": "7db5d318b025",
       "port": 27017,
       "version": "8.0.38",
       "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
@@ -1049,7 +1049,7 @@
     "$clusterTime": {
       "clusterTime": {
         "$timestamp": {
-          "t": 1795301329,
+          "t": 1796437267,
           "i": 2
         }
       },
@@ -1065,7 +1065,7 @@
     },
     "operationTime": {
       "$timestamp": {
-        "t": 1795301329,
+        "t": 1796437267,
         "i": 2
       }
     }

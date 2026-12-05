@@ -376,14 +376,14 @@
     "executionStats": {
       "executionSuccess": true,
       "nReturned": 764,
-      "executionTimeMillis": 8,
+      "executionTimeMillis": 4,
       "totalKeysExamined": 865,
       "totalDocsExamined": 764,
       "executionStages": {
         "isCached": false,
         "stage": "SUBPLAN",
         "nReturned": 764,
-        "executionTimeMillisEstimate": 7,
+        "executionTimeMillisEstimate": 3,
         "works": 865,
         "advanced": 764,
         "needTime": 100,
@@ -394,7 +394,7 @@
         "inputStage": {
           "stage": "FETCH",
           "nReturned": 764,
-          "executionTimeMillisEstimate": 7,
+          "executionTimeMillisEstimate": 3,
           "works": 865,
           "advanced": 764,
           "needTime": 100,
@@ -407,7 +407,7 @@
           "inputStage": {
             "stage": "OR",
             "nReturned": 764,
-            "executionTimeMillisEstimate": 0,
+            "executionTimeMillisEstimate": 3,
             "works": 865,
             "advanced": 764,
             "needTime": 100,
@@ -421,7 +421,7 @@
               {
                 "stage": "IXSCAN",
                 "nReturned": 627,
-                "executionTimeMillisEstimate": 0,
+                "executionTimeMillisEstimate": 3,
                 "works": 677,
                 "advanced": 627,
                 "needTime": 49,
@@ -795,7 +795,7 @@
       "$db": "bagazomat"
     },
     "serverInfo": {
-      "host": "3e937261ce17",
+      "host": "7db5d318b025",
       "port": 27017,
       "version": "8.0.38",
       "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
@@ -816,7 +816,7 @@
     "$clusterTime": {
       "clusterTime": {
         "$timestamp": {
-          "t": 1795301329,
+          "t": 1796437267,
           "i": 2
         }
       },
@@ -832,7 +832,7 @@
     },
     "operationTime": {
       "$timestamp": {
-        "t": 1795301329,
+        "t": 1796437267,
         "i": 2
       }
     }

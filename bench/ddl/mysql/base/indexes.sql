@@ -31,7 +31,7 @@ alter table incident_
     add index incident_open__idx ((case when status_ in ('OPEN', 'IN_PROGRESS') then created_at_ end));
 
 alter table cell_opening_
-    add unique index cell_opening_code_live__uq ((case when result_ in ('PENDING', 'OPENED') then access_code_id_ end)),
+    add unique index cell_opening_code_pending__uq ((case when result_ = 'PENDING' then access_code_id_ end)),
     add index cell_opening_open_door__idx ((case when result_ = 'OPENED' and closed_at_ is null then requested_at_ end));
 
 alter table payment_

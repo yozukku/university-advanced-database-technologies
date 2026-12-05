@@ -1924,7 +1924,7 @@ Pełne skrypty: `bench/ddl/pg/base/`.
 | `audit_event_entity_at__idx` | `audit_event_` | `entity_`, `entity_id_`, `at_` | btree |
 | `cell_opening__pkey` | `cell_opening_` | `id_` | primary |
 | `cell_opening_access_code__idx` | `cell_opening_` | `access_code_id_` | btree |
-| `cell_opening_code_live__uq` | `cell_opening_` | `access_code_id_` | unique |
+| `cell_opening_code_pending__uq` | `cell_opening_` | `access_code_id_` | unique |
 | `cell_opening_incident__idx` | `cell_opening_` | `incident_id_` | btree |
 | `cell_opening_open_door__idx` | `cell_opening_` | `requested_at_` | btree |
 | `customer__pkey` | `customer_` | `id_` | primary |
@@ -1986,7 +1986,7 @@ Pełne skrypty: `bench/ddl/mysql/base/`.
 | `audit_event_entity_at__idx` | `audit_event_` | `entity_`, `entity_id_`, `at_` | btree |
 | `PRIMARY` | `cell_opening_` | `id_` | primary |
 | `cell_opening_access_code__fk` | `cell_opening_` | `access_code_id_` | btree |
-| `cell_opening_code_live__uq` | `cell_opening_` | `CASE WHEN result_ in ('PENDING', 'OPENED') THEN access_code_id_ END` | functional |
+| `cell_opening_code_pending__uq` | `cell_opening_` | `CASE WHEN result_ = 'PENDING' THEN access_code_id_ END` | functional |
 | `cell_opening_incident__fk` | `cell_opening_` | `incident_id_` | btree |
 | `cell_opening_open_door__idx` | `cell_opening_` | `CASE WHEN result_ = 'OPENED' and closed_at_ is null THEN requested_at_ END` | functional |
 | `PRIMARY` | `customer_` | `id_` | primary |
