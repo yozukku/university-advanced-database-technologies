@@ -1,0 +1,17 @@
+<section class="slide" id="s-json" data-title="Indeks JSON: 21 zdarzeń zamiast 2,93 mln" data-section="JSON" data-builds="1">
+  <header class="hd"><p class="kicker rise" style="--i:0">Opcja 5.0: dane półstrukturalne · rozmiar L</p><h2 class="rise" style="--i:1">Indeks JSON: 21 zdarzeń zamiast 2,93&nbsp;mln, zapis droższy o 18–51%</h2></header>
+  <div class="jsonbox panel rise" style="--i:2">
+    <h3>audit_event_ · wiersz z wygenerowanych danych</h3>
+<pre><span class="k">entity_</span>  ORDER 17 · CREATED
+<span class="k">actor_</span>   {"kind": "CUSTOMER",
+          <span class="m">"email": "wojtynaalbert.50022@example.test"</span>,
+          "keycloak_id": "7f73bb26-b6df-…"}
+<span class="k">changes_</span> [{"f": "status_", "old": null,
+           "new": "AWAITING_PAYMENT"}]</pre>
+    <p>J2, RODO art. 15: zdarzenia osoby po e-mailu lub telefonie.</p>
+  </div>
+  <p class="jcost" data-b="1"><b>Koszt zapisu J1</b>PostgreSQL +18%, MySQL +51%; MongoDB +14%, w&nbsp;granicach rozrzutu.</p>
+  <div class="chart" style="left:820px;top:290px;width:972px;height:340px" data-chart="j2"></div>
+  <div class="chart" style="left:820px;top:672px;width:972px;height:240px" data-chart="j1" data-b="1"></div>
+  <div class="note"><p>Opcja pierwsza na 5.0: dane półstrukturalne. Tabela audit_event_: kto zmienił i co zmienił, w JSON. J2 to żądanie RODO: wszystkie zdarzenia osoby po e-mailu. Bez indeksu każda baza przegląda 2,93 miliona zdarzeń, z indeksem czyta 21. Od 750 do 2200 razy szybciej. Neo4j trzyma JSON jako tekst i nie indeksuje ścieżek.</p><p>Dalej: koszt. Zapis 10 tysięcy zdarzeń z indeksami JSON: PostgreSQL wolniej o 18 procent, MySQL o 51. MongoDB o 14, ale to w granicach rozrzutu.</p><p>Czas: około 40 s.</p></div>
+</section>

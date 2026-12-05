@@ -1,0 +1,12 @@
+<section class="slide" id="s-h1" data-title="H1 formalnie obalona: 45 z 49 komórek ją potwierdzają" data-section="Hipoteza H1" data-builds="1">
+  <header class="hd"><p class="kicker rise" style="--i:0">Hipoteza H1 · rozmiar L · IDX / BASE</p><h2 class="rise" style="--i:1">H1 formalnie obalona: 45 z 49 komórek ją potwierdzają</h2>
+  <p class="hyp rise" style="--i:2"><q>Zastosowanie indeksów znacząco poprawia wydajność operacji SELECT kosztem spadku wydajności operacji INSERT i UPDATE.</q></p></header>
+  <div class="chart" style="left:128px;top:300px;width:1664px;height:568px" data-chart="h1"></div>
+  <div class="tally rise" style="--i:4">
+    <span class="chip">SELECT <b>21 / 22</b></span><span class="chip">UPDATE <b>8 / 8</b></span><span class="chip">INSERT <b>16 / 19</b></span>
+    <span class="sep"></span>
+    <span class="verd"><b style="color:var(--ink)">Obalona</b>: PostgreSQL, Neo4j · <b style="color:var(--ink)">potwierdzona</b>: MySQL, MongoDB</span>
+  </div>
+  <p class="foot" data-b="1" style="bottom:120px;color:var(--ink-2);font-size:22px;line-height:32px"><b>×</b> PostgreSQL R5, C4 · Neo4j C3, C6. Strukturalnie tylko R5: planista pomija indeks; pozostałe trzy to różnice w szumie. W szumie przechodzą też C3 MySQL i C4 MongoDB; C4 MySQL (+8,5%, zakresy rozdzielone) to realny koszt.</p>
+  <div class="note"><p>Hipoteza z regulaminu, reguła ustalona przed pomiarem: odczyt musi być szybszy i używać nowego indeksu, zapis musi być wolniejszy. Kropka startuje z jedynki i jedzie do zmierzonego ilorazu.</p><p>Odczyty: 21 z 22 potwierdza, czasem tysiąckrotnie. Jedyny wyjątek R5 w PostgreSQL: planista zostaje przy skanie sekwencyjnym. Zapisy: UPDATE 8 z 8, INSERT 16 z 19.</p><p>Dalej: 4 krzyżyki. Strukturalny jest tylko R5 w PostgreSQL. C4 w PostgreSQL oraz C3 i C6 w Neo4j to krótkie transakcje, gdzie różnica mieści się w rozrzucie przebiegów. Uczciwie: MySQL i MongoDB formalnie potwierdzają, ale C3 w MySQL i C4 w MongoDB też są w granicach szumu; ich werdykt to rzut monetą. C4 w MySQL to realny koszt: wolniej o 8,5 procent, zakresy rozdzielone. Wyraźny koszt indeksów widać tam, gdzie zapis aktualizuje wiele indeksów: J1 do +51%, U1 w MySQL +58%, w Neo4j +31%. W krótkich transakcjach C3 i C4 różnica zwykle mieści się w rozrzucie. Wniosek: indeksy przyspieszają odczyty, które bez nich skanują tabelę; koszt przy zapisie jest realny, ale zależy od scenariusza. Formalnie: obalona dla PostgreSQL i Neo4j, więc ogólnie obalona.</p><p>Czas: około 70 s.</p></div>
+</section>

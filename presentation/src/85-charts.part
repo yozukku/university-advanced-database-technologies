@@ -1,0 +1,498 @@
+<script>
+(() => {
+  const D = window.DATA;
+  const NS = 'http://www.w3.org/2000/svg';
+  const E = ['pg', 'mysql', 'mongo', 'neo4j'];
+  const NAME = { pg: 'PostgreSQL', mysql: 'MySQL', mongo: 'MongoDB', neo4j: 'Neo4j' };
+  const COL = { pg: 'oklch(0.52 0.19 262)', mysql: 'oklch(0.65 0.135 65)', mongo: 'oklch(0.53 0.12 168)', neo4j: 'oklch(0.54 0.18 28)' };
+  const INK = 'oklch(0.22 0.006 264)', INK2 = 'oklch(0.40 0.006 264)', INK3 = 'oklch(0.50 0.006 264)', LINE = 'oklch(0.906 0.003 264)', LINE2 = 'oklch(0.845 0.004 264)', SURF = 'oklch(0.995 0.001 264)';
+  const T = D.times;
+  const nf = (v, d = 0) => v.toLocaleString('pl-PL', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const ms = v => v < 10 ? nf(v, 1) : nf(v, 0);
+  const msU = v => v >= 1000 ? `${nf(v / 1000, v >= 10000 ? 0 : 1)} s` : `${ms(v)} ms`;
+  const mult = x => x < 1.005 ? '1' : x < 1.05 ? nf(x, 2) : x < 10 ? nf(x, 1) : nf(x, 0);
+
+  function s(tag, attrs = {}, parent, text) {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== null) el.setAttribute(k, v);
+    if (text !== undefined) el.textContent = text;
+    if (parent) parent.append(el);
+    return el;
+  }
+  function svgIn(host) {
+    const w = host.clientWidth || parseFloat(host.style.width), h = host.clientHeight || parseFloat(host.style.height);
+    const sv = s('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img' });
+    host.append(sv);
+    return [sv, w, h];
+  }
+  function mark(p, e, x, y, size, filled, extra = {}) {
+    return s('use', Object.assign({ href: `#m-${e}`, x: x - size / 2, y: y - size / 2, width: size, height: size, fill: filled ? COL[e] : SURF, stroke: COL[e], 'stroke-width': filled ? 0 : 3 }, extra), p);
+  }
+  function cross(p, x, y, size, color) {
+    const g = s('g', { stroke: color, 'stroke-width': 3.5, 'stroke-linecap': 'round' }, p);
+    const r = size / 2;
+    s('path', { d: `M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}` }, g);
+    return g;
+  }
+  const lg = Math.log10;
+  const logS = (a, b, x0, x1) => v => x0 + (lg(v) - lg(a)) / (lg(b) - lg(a)) * (x1 - x0);
+  const linS = (a, b, x0, x1) => v => x0 + (v - a) / (b - a) * (x1 - x0);
+  const engLabel = (p, e, x, y, size = 24) => {
+    mark(p, e, x + 9, y - size * 0.32, 18, true);
+    s('text', { x: x + 28, y, 'font-size': size, 'font-weight': 650, fill: INK }, p, NAME[e]);
+  };
+  const H = {};
+
+  function lockers() {
+    const host = document.querySelector('.lockers');
+    const rows = [[0, 84], [96, 84], [192, 128], [332, 128], [472, 176], [660, 0]];
+    const cols = 8, cw = 80, gap = 12;
+    let n = 0;
+    rows.slice(0, 5).forEach(([top, h], r) => {
+      for (let c = 0; c < cols; c++) {
+        const d = document.createElement('div');
+        d.className = 'cell se';
+        if (r === 2 && c === 5) { d.classList.add('mine'); d.innerHTML = '<span>14</span>'; }
+        else if ((r * 3 + c * 5) % 7 === 1) d.classList.add('led');
+        d.style.cssText = `left:${c * (cw + gap)}px;top:${top}px;width:${cw}px;height:${h}px;--d:${(r + c) * 55}`;
+        host.append(d);
+        n++;
+      }
+    });
+    const cap = document.createElement('p');
+    cap.className = 'cap';
+    cap.textContent = 'Automat z 40 skrytkami S, M i L; kropka: skrytka zajęta';
+    host.append(cap);
+  }
+
+  function geo() {
+    const sv = document.querySelector('[data-geo]');
+    const cx = 260, cy = 150, R = 112;
+    s('circle', { class: 'ring', cx, cy, r: R, fill: 'oklch(0.52 0.19 262 / .08)', stroke: COL.pg, 'stroke-width': 2, 'stroke-dasharray': '6 6' }, sv);
+    const pts = [[92, 60], [150, 210], [196, 98], [228, 236], [300, 88], [338, 218], [352, 132], [196, 136], [412, 70], [440, 214], [470, 140], [60, 160], [120, 120], [372, 250], [280, 40], [168, 270], [96, 250], [452, 270]];
+    pts.forEach(([x, y]) => {
+      const dd = Math.hypot(x - cx, y - cy);
+      s('circle', { class: 'pt' + (dd < R - 6 ? ' in' : ''), cx: x, cy: y, r: 9, style: `--t:${Math.round(dd * 6)}` }, sv);
+    });
+    s('circle', { cx, cy, r: 12, fill: INK }, sv);
+    s('circle', { cx, cy, r: 4, fill: SURF }, sv);
+    s('text', { x: cx, y: cy + 38, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 650, fill: INK, stroke: SURF, 'stroke-width': 6, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, sv, 'Kraków Główny');
+    s('text', { x: cx + R + 8, y: cy - 6, 'font-size': 20, fill: INK2 }, sv, '5 km');
+  }
+
+  function erd() {
+    const sv = document.querySelector('[data-erd]');
+    const zones = [
+      ['Sieć automatów', 0, 0, 340, 400], ['Zamówienie i rezerwacja', 370, 0, 340, 400], ['Klient i pieniądze', 740, 0, 340, 690],
+      ['Dziennik zdarzeń (JSON)', 0, 430, 340, 260], ['Dostęp i incydenty', 370, 430, 340, 260]];
+    const W = 300, Hh = 52;
+    const tabs = {
+      lockermat_: [20, 56], lockermat_opening_hours_: [20, 176], lockermat_cell_: [20, 316],
+      shipment_: [390, 56], order_: [390, 176], reservation_: [390, 316],
+      customer_: [760, 56], tariff_: [760, 176], payment_: [760, 590],
+      audit_event_: [20, 486], access_code_: [390, 482], cell_opening_: [390, 552], incident_: [390, 622]};
+    zones.forEach(([n, x, y, w, h], i) => {
+      const g = s('g', { class: 'g', style: `--d:${i * 90}` }, sv);
+      s('rect', { class: 'zone se', x, y, width: w, height: h, rx: 20 }, g);
+      s('text', { class: 'zl', x: x + 20, y: y + 34 }, g, n);
+    });
+    const edges = [
+      [[170, 108], [170, 176]], [[20, 82], [6, 82], [6, 342], [20, 342]],
+      [[760, 82], [735, 82], [735, 190], [690, 190]], [[760, 214], [690, 214]],
+      [[540, 176], [540, 108]], [[540, 228], [540, 316]], [[690, 222], [718, 222], [718, 606], [760, 606]],
+      [[320, 342], [390, 342]], [[240, 368], [240, 412], [352, 412], [352, 662], [390, 662]],
+      [[390, 356], [364, 356], [364, 636], [390, 636]], [[640, 368], [640, 482]],
+      [[540, 534], [540, 552]], [[620, 622], [620, 604]], [[690, 642], [760, 642]],
+      [[1060, 600], [1078, 600], [1078, 632], [1060, 632]]];
+    const order = [2, 2, 3, 3, 2, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7];
+    edges.forEach((pts, i) => {
+      const d = 'M' + pts.map(p => p.join(' ')).join('L');
+      const delay = 500 + order[i] * 120;
+      s('path', { class: 'fk', d, pathLength: 1, style: `--d:${delay}` }, sv);
+      const [a, b] = pts.slice(-2);
+      const dx = Math.sign(b[0] - a[0]), dy = Math.sign(b[1] - a[1]);
+      const L = 12, Wd = 9;
+      const bx = b[0] - dx * L, by = b[1] - dy * L;
+      const px = -dy * Wd, py = dx * Wd;
+      if (i === 4) {
+        const [f0] = pts;
+        const t = (x, y) => `M${x + px} ${y + py}L${x - px} ${y - py}`;
+        s('path', { class: 'crow', d: t(bx, by) + t(f0[0] + dx * L, f0[1] + dy * L), style: `--d:${delay}` }, sv);
+        return;
+      }
+      s('path', { class: 'crow', d: `M${bx} ${by}L${b[0] + px} ${b[1] + py}M${bx} ${by}L${b[0]} ${b[1]}M${bx} ${by}L${b[0] - px} ${b[1] - py}`, style: `--d:${delay}` }, sv);
+    });
+    Object.entries(tabs).forEach(([n, [x, y]], i) => {
+      const g = s('g', { class: 'tb g' + (n === 'audit_event_' ? ' json' : ''), style: `--d:${150 + i * 30}` }, sv);
+      s('rect', { x, y, width: W, height: n === 'payment_' ? 64 : Hh, rx: 10, class: 'se' }, g);
+      s('text', { x: x + 18, y: y + (n === 'payment_' ? 39 : 33) }, g, n);
+    });
+    s('text', { x: 20, y: 580, 'font-size': 20, fill: INK3, class: 'g', style: '--d:700' }, sv, 'bez FK: entity_ + entity_id_');
+  }
+
+  function heat() {
+    const host = document.querySelector('[data-chart="heat"]');
+    const [sv, w] = svgIn(host);
+    const rows = D.heat.L.rows;
+    const groups = [['Create', 'C'], ['Read', 'R'], ['Update', 'U'], ['Delete', 'D']];
+    const x0 = 196, cw = 50, gap = 4, gg = 26, y0 = 72, rh = 68;
+    let x = x0, col = 0;
+    const pos = {};
+    groups.forEach(([gname, k]) => {
+      const sc = rows.filter(r => r.s[0] === k);
+      s('text', { x, y: 20, class: 'tick' }, sv, gname);
+      sc.forEach(r => { pos[r.s] = [x, col++]; s('text', { x: x + cw / 2, y: 56, 'text-anchor': 'middle', class: 'lab' }, sv, r.s); x += cw + gap; });
+      x += gg - gap;
+    });
+    const tone = v => {
+      const t = Math.min(1, Math.log(v) / Math.log(50));
+      return [0.975 - t * 0.66, t];
+    };
+    E.forEach((e, ri) => {
+      const y = y0 + ri * (rh + 6);
+      engLabel(sv, e, 0, y + rh / 2 + 8);
+      rows.forEach(r => {
+        const [cx, ci] = pos[r.s];
+        const v = r.x[e];
+        const win = v < 1.0005;
+        const [L] = tone(v);
+        const g = s('g', { class: 'c', style: `--d:${ci * 22 + ri * 40}` }, sv);
+        s('title', {}, g, `${r.s} · ${NAME[e]}: ${ms(r.ms[e])} ms, ×${mult(v)} najszybszego`);
+        s('rect', { x: cx, y, width: cw, height: rh, rx: 6, fill: win ? SURF : `oklch(${L.toFixed(3)} 0.006 264)`, stroke: win ? INK : 'none', 'stroke-width': win ? 3 : 0 }, g);
+        s('text', { x: cx + cw / 2, y: y + rh / 2 + 8, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': win ? 750 : 600, fill: L < 0.62 ? 'oklch(0.97 0.003 264)' : INK }, g, mult(v));
+      });
+    });
+    const ly = y0 + 4 * (rh + 6) + 18, lx = w - 480;
+    s('text', { x: lx - 16, y: ly + 18, 'text-anchor': 'end', class: 'tick' }, sv, 'krotność czasu najszybszego SZBD, ×1 w ramce; kolor logarytmicznie');
+    const grad = s('linearGradient', { id: 'hmg' }, s('defs', {}, sv));
+    for (let i = 0; i <= 10; i++) s('stop', { offset: i / 10, 'stop-color': `oklch(${(0.975 - i / 10 * 0.66).toFixed(3)} 0.006 264)` }, grad);
+    s('rect', { x: lx, y: ly, width: 480, height: 16, rx: 4, fill: 'url(#hmg)' }, sv);
+    [[1, '×1'], [3, '×3'], [10, '×10'], [50, '×50']].forEach(([v, t]) => {
+      const tx = lx + Math.log(v) / Math.log(50) * 480;
+      s('text', { x: tx, y: ly + 42, 'text-anchor': v === 1 ? 'start' : v === 50 ? 'end' : 'middle', class: 'tick' }, sv, t);
+    });
+  }
+
+  function geom() {
+    const host = document.querySelector('[data-chart="geo"]');
+    const [sv, w] = svgIn(host);
+    const g = D.heat.L.geomean, wins = D.heat.L.wins;
+    s('text', { x: 0, y: 24, class: 'lab' }, sv, 'Średnia geometryczna krotności z 26 scenariuszy, oś liniowa od 0');
+    const x0 = 196, x1 = 1196, sc = linS(0, 7, x0, x1);
+    for (let t = 0; t <= 7; t++) {
+      s('line', { x1: sc(t), x2: sc(t), y1: 44, y2: 226, class: t ? 'grid' : 'ax' }, sv);
+      s('text', { x: sc(t), y: 250, 'text-anchor': 'middle', class: 'tick' }, sv, t ? `×${t}` : '0');
+    }
+    E.forEach((e, i) => {
+      const y = 54 + i * 44;
+      engLabel(sv, e, 0, y + 24, 22);
+      s('rect', { class: 'barr', x: x0, y: y + 4, width: sc(g[e]) - x0, height: 28, rx: 4, fill: COL[e], style: `--d:${i * 90}` }, sv);
+      const t = s('text', { x: sc(g[e]) + 14, y: y + 27, 'font-size': 22, 'font-weight': 700, fill: INK, class: 'pop', style: `--d:${500 + i * 90}` }, sv, `${nf(g[e], 2)}×`);
+      s('tspan', { dx: 16, 'font-weight': 500, fill: INK3 }, t, wins[e] === 1 ? '1 wygrana' : `${wins[e]} ${wins[e] >= 2 && wins[e] <= 4 ? 'wygrane' : 'wygranych'}`);
+    });
+  }
+
+  function scale() {
+    const host = document.querySelector('[data-chart="scale"]');
+    const [sv, w, h] = svgIn(host);
+    const panels = [['R1', 'Szczegóły zamówienia', 'czas stały'], ['R3', 'Najbliższe automaty', 'rozjazd do ×38'], ['R6', 'Przychód punktów', 'rośnie z danymi']];
+    const pw = (w - 2 * 72) / 3;
+    const sizes = [['S', 5e5, '0,5 mln'], ['M', 1e6, '1 mln'], ['L', 1e7, '10 mln']];
+    panels.forEach(([sc, title, sub], pi) => {
+      const ox = pi * (pw + 72);
+      const g = s('g', {}, sv);
+      s('text', { x: ox, y: 28, 'font-size': 28, 'font-weight': 650, fill: INK }, g, `${sc} · ${title}`);
+      s('text', { x: ox, y: 62, 'font-size': 22, fill: INK3 }, g, sub);
+      const px0 = ox + 86, px1 = ox + pw - 120, py0 = 96, py1 = h - 96;
+      const X = logS(4e5, 1.25e7, px0, px1), Y = logS(10, 10000, py1, py0);
+      [[10, '10 ms'], [100, '100 ms'], [1000, '1 s'], [10000, '10 s']].forEach(([v, t]) => {
+        s('line', { x1: px0, x2: px1, y1: Y(v), y2: Y(v), class: 'grid' }, g);
+        s('text', { x: px0 - 12, y: Y(v) + 7, 'text-anchor': 'end', class: 'tick' }, g, t);
+      });
+      sizes.forEach(([k, v, t]) => {
+        s('text', { x: X(v), y: py1 + 34, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 650, fill: INK2 }, g, k);
+      });
+      s('line', { x1: px0, x2: px1, y1: py1, y2: py1, class: 'ax' }, g);
+      const ends = [];
+      E.forEach((e, ei) => {
+        const pts = sizes.map(([k, v]) => [X(v), Y(T[sc][e].idx[k].mean), T[sc][e].idx[k].mean, k]);
+        s('path', { class: 'draw', d: 'M' + pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L'), pathLength: 1, fill: 'none', stroke: COL[e], 'stroke-width': 3, 'stroke-linejoin': 'round', style: `--d:${200 + pi * 120 + ei * 60}` }, g);
+        pts.forEach((p, k) => {
+          const m = mark(g, e, p[0], p[1], 16, true, { class: 'pop', style: `--d:${300 + pi * 120 + ei * 60 + k * 300}`, stroke: SURF, 'stroke-width': 2 });
+          s('title', {}, m, `${sc} · ${NAME[e]} · ${p[3]}: ${ms(p[2])} ms`);
+        });
+        ends.push({ e, y: pts[2][1], v: pts[2][2] });
+      });
+      ends.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 26) ends[i].y = ends[i - 1].y + 26;
+      ends.forEach(o => {
+        mark(g, o.e, px1 + 22, o.y, 14, true, { class: 'pop', style: `--d:${1000 + pi * 120}` });
+        s('text', { x: px1 + 36, y: o.y + 7, 'font-size': 21, 'font-weight': 650, fill: INK, class: 'pop', style: `--d:${1000 + pi * 120}` }, g, msU(o.v));
+      });
+    });
+    const lgd = s('g', {}, sv);
+    let lx = 0;
+    E.forEach(e => { engLabel(lgd, e, lx, h - 18, 22); lx += 230; });
+  }
+
+  function dumbbell(host, cfg) {
+    const [sv, w, h] = svgIn(host);
+    const { rows, min, max, ticks, x0 = 220, x1 = w - 150, y0 = 70, rh = 64, unit = '', title, dir = 'faster', delay = 0, missing } = cfg;
+    const X = logS(min, max, x0, x1);
+    if (title) s('text', { x: 0, y: 26, class: 'lab' }, sv, title);
+    const lgx = w - 420;
+    mark(sv, 'pg', lgx, 18, 16, false, { stroke: INK2, fill: SURF });
+    s('text', { x: lgx + 16, y: 26, class: 'tick' }, sv, 'BASE');
+    mark(sv, 'pg', lgx + 110, 18, 16, true, { fill: INK2 });
+    s('text', { x: lgx + 126, y: 26, class: 'tick' }, sv, 'IDX');
+    s('text', { x: w, y: 26, 'text-anchor': 'end', class: 'tick' }, sv, 'oś logarytmiczna');
+    const yb = y0 + (rows.length + (missing ? 1 : 0)) * rh;
+    ticks.forEach(([v, t]) => {
+      s('line', { x1: X(v), x2: X(v), y1: y0 - 10, y2: yb - 16, class: 'grid' }, sv);
+      s('text', { x: X(v), y: yb + 14, 'text-anchor': 'middle', class: 'tick' }, sv, t);
+    });
+    rows.forEach((r, i) => {
+      const y = y0 + i * rh + rh / 2 - 8;
+      engLabel(sv, r.e, 0, y + 8);
+      const xb = X(r.base), xi = X(r.idx);
+      const lo = Math.min(xb, xi), hi = Math.max(xb, xi);
+      const ln = s('rect', { x: lo, y: y - 2, width: hi - lo, height: 4, rx: 2, fill: INK3, class: 'grow', style: `transform-origin:${dir === 'faster' ? 'right' : 'left'} center;--d:${delay + i * 120}` }, sv);
+      ln.dataset.grow = '1';
+      mark(sv, r.e, xb, y, 22, false);
+      const mi = mark(sv, r.e, xi, y, 22, true, { class: 'trav', style: `--dx:${(xb - xi).toFixed(1)}px;--d:${delay + i * 120}` });
+      mi.dataset.trav = '1';
+      s('title', {}, mi, `${NAME[r.e]}: BASE ${ms(r.base)} ms → IDX ${ms(r.idx)} ms`);
+      const left = dir === 'faster';
+      s('text', { x: left ? xi - 18 : xi + 18, y: y + 8, 'text-anchor': left ? 'end' : 'start', 'font-size': 21, 'font-weight': 600, fill: INK2, class: 'pop', style: `--d:${delay + 800 + i * 120}` }, sv, `${ms(r.idx)}${unit}`);
+      s('text', { x: left ? xb + 18 : xb - 18, y: y + 8, 'text-anchor': left ? 'start' : 'end', 'font-size': 21, fill: INK3, class: 'pop', style: `--d:${delay + i * 120}` }, sv, `${ms(r.base)}${unit}`);
+      const ratio = dir === 'faster' ? `${nf(r.base / r.idx, 0)}× szybciej` : `+${nf((r.idx / r.base - 1) * 100, 0)}%`;
+      s('text', { x: (xb + xi) / 2, y: y - 16, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: INK, class: 'pop', style: `--d:${delay + 950 + i * 120}` }, sv, ratio);
+    });
+    if (missing) {
+      const y = y0 + rows.length * rh + rh / 2 - 8;
+      engLabel(sv, missing, 0, y + 8);
+      s('rect', { x: x0, y: y - 20, width: x1 - x0, height: 40, rx: 8, fill: 'url(#hatch)' }, sv);
+      s('rect', { x: x0 + 16, y: y - 14, width: 470, height: 28, rx: 6, fill: SURF }, sv);
+      s('text', { x: x0 + 28, y: y + 7, 'font-size': 20, fill: INK2 }, sv, 'brak: JSON jako tekst, bez indeksów ścieżek');
+    }
+    return sv;
+  }
+
+  function r4() {
+    const rows = E.map(e => ({ e, base: T.R4[e].base.L.mean, idx: T.R4[e].idx.L.mean }));
+    dumbbell(document.querySelector('[data-chart="r4"]'), { rows, min: 1, max: 100000, unit: ' ms', title: 'Czas przebiegu, 100 numerów telefonu', ticks: [[1, '1 ms'], [10, '10 ms'], [100, '100 ms'], [1000, '1 s'], [10000, '10 s'], [100000, '100 s']], rh: 66, y0: 64 });
+    const ex = Object.fromEntries(D.explain.filter(r => r.scenario === 'R4').map(r => [`${r.engine}-${r.config}`, r]));
+    const lbl = { pg: ['Seq Scan on shipment_', 'Bitmap Index Scan, ix1__idx'], mysql: ['ALL (pełny skan shipment_)', 'ref, ix1__idx'], mongo: ['COLLSCAN (orders)', 'IXSCAN, ix1__idx'], neo4j: ['NodeByLabelScan', 'NodeIndexSeek, ix1__idx'] };
+    const tb = document.querySelector('[data-plans]');
+    E.forEach(e => {
+      const b = +ex[`${e}-base`].rows_examined, i = +ex[`${e}-idx`].rows_examined;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><span class="eng c-${e}"><span class="mk"><svg style="fill:var(--c)"><use href="#m-${e}"/></svg></span>${NAME[e]}</span></td><td class="p">${lbl[e][0]}</td><td class="r">${nf(b)}</td><td class="arrow">→</td><td class="p">${lbl[e][1]}</td><td class="r" data-from="${b}" data-to="${i}">${nf(i)}</td>`;
+      tb.append(tr);
+    });
+  }
+
+  function json() {
+    const rows = ['pg', 'mysql', 'mongo'].map(e => ({ e, base: T.J2[e].base.L.mean, idx: T.J2[e].idx.L.mean }));
+    dumbbell(document.querySelector('[data-chart="j2"]'), { rows, missing: 'neo4j', min: 1, max: 300000, unit: ' ms', title: 'J2 · 2,93 mln → 21 zdarzeń', ticks: [[1, '1 ms'], [10, '10 ms'], [100, '100 ms'], [1000, '1 s'], [10000, '10 s'], [100000, '100 s']], rh: 62, y0: 62 });
+    const rows1 = ['pg', 'mysql', 'mongo'].map(e => ({ e, base: T.J1[e].base.L.mean, idx: T.J1[e].idx.L.mean }));
+    dumbbell(document.querySelector('[data-chart="j1"]'), { rows: rows1, dir: 'slower', min: 50, max: 2000, unit: ' ms', title: 'J1 · zapis 10 000 zdarzeń', ticks: [[50, '50 ms'], [100, '100 ms'], [200, '200 ms'], [500, '500 ms'], [1000, '1 s'], [2000, '2 s']], rh: 52, y0: 60 });
+  }
+
+  function pipe() {
+    const host = document.querySelector('[data-pipe]');
+    const grp = (x, y, w, h, t) => { const g = document.createElement('div'); g.className = 'grp se'; g.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; g.innerHTML = `<b>${t}</b>`; host.append(g); };
+    grp(0, 0, 1664, 148, 'dla każdego rozmiaru: S, M, L');
+    grp(0, 172, 780, 128, 'na końcu wywołania');
+    host.lastChild.querySelector('b').style.cssText = 'left:auto;right:28px;top:52px';
+    const steps1 = [['data', 'Parquet'], ['validate', 'DuckDB'], ['load', '×4 SZBD'], ['verify', 'SHA-256'], ['snapshots', 'BASE, IDX'], ['bench', '×4 SZBD'], ['explain', 'plany S, L'], ['qa', 'kontrola']];
+    const steps2 = [['h1', 'werdykt'], ['charts', 'wykresy'], ['report', 'DOCX, PDF']];
+    const sv = s('svg', { viewBox: '0 0 1664 300' }, host);
+    const node = (x, y, n, sub, i) => { const d = document.createElement('div'); d.className = 'st se'; d.style.cssText = `left:${x}px;top:${y}px;--d:${300 + i * 85}`; d.innerHTML = `<span>${n}</span><small>${sub}</small>`; host.append(d); };
+    const gx = (1664 - 48 - 8 * 160) / 7;
+    steps1.forEach(([n, sub], i) => {
+      const x = 24 + i * (160 + gx);
+      node(x, 52, n, sub, i);
+      if (i) s('path', { d: `M${x - gx + 6} 88H${x - 6}`, stroke: INK3, 'stroke-width': 2, 'marker-end': 'url(#arr)' }, sv);
+    });
+    steps2.forEach(([n, sub], i) => {
+      const x = 24 + i * (160 + 26);
+      node(x, 216, n, sub, 8 + i);
+      if (i) s('path', { d: `M${x - 20} 252H${x - 6}`, stroke: INK3, 'stroke-width': 2, 'marker-end': 'url(#arr)' }, sv);
+    });
+    const defs = s('defs', {}, sv);
+    const m = s('marker', { id: 'arr', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto' }, defs);
+    s('path', { d: 'M0 0L10 5L0 10z', fill: INK3 }, m);
+    const qx = 24 + 7 * (160 + gx) + 80;
+    s('path', { d: `M${qx} 124V160H104V210`, fill: 'none', stroke: INK3, 'stroke-width': 2, 'marker-end': 'url(#arr)' }, sv);
+    const tb = document.querySelector('[data-tbar]');
+    const by = D.full.by_step_s;
+    const tot = Object.values(by).reduce((a, b) => a + b, 0);
+    const rest = tot - by.bench - by.verify - by.load - by.snapshots;
+    const segs = [['bench', by.bench, 'pomiary'], ['verify', by.verify, 'weryfikacja'], ['load', by.load, 'ładowanie'], ['snap', by.snapshots + rest, 'migawki, plany, reszta']];
+    const hm = v => { const m = Math.round(v / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
+    tb.innerHTML = `<div class="lbl"><span>Łączny czas dla L, S i M: 3 wywołania, bez kroku report</span><b>${hm(tot)}</b></div><div class="track"></div><div class="keys"></div>`;
+    const tr = tb.querySelector('.track'), ks = tb.querySelector('.keys');
+    const shades = ['var(--accent)', 'oklch(0.45 0.006 264)', 'oklch(0.62 0.006 264)', 'oklch(0.76 0.004 264)'];
+    segs.forEach(([k, v, t], i) => {
+      const sg = document.createElement('div');
+      sg.className = `seg l${i + 1}`;
+      sg.style.cssText = `flex:${v} 0 0;--d:${1200 + i * 120}`;
+      sg.title = `${t}: ${hm(v)}`;
+      tr.append(sg);
+      const kd = document.createElement('span');
+      kd.innerHTML = `<i style="background:${shades[i]}"></i>${t} <b style="color:var(--ink)">${hm(v)}</b>`;
+      ks.append(kd);
+    });
+  }
+
+  function h1() {
+    const host = document.querySelector('[data-chart="h1"]');
+    const [sv, w, h] = svgIn(host);
+    const cells = D.h1.cells.filter(c => c.size === 'L');
+    const off = { pg: -19.5, mysql: -6.5, mongo: 6.5, neo4j: 19.5 };
+    const pw = (w - 64) / 2;
+    const P = [
+      { ox: 0, rows: ['R4', 'R5', 'R6', 'R7', 'J2', 'J4'], t: 'SELECT · skala logarytmiczna', X: logS(0.0001, 2, 96, pw - 20), ticks: [[0.0001, '0,0001'], [0.001, '0,001'], [0.01, '0,01'], [0.1, '0,1'], [1, '1']], hint: '← szybciej z indeksem' },
+      { ox: pw + 64, rows: ['C2', 'C3', 'C4', 'C6', 'J1', 'U1', 'U5'], t: 'INSERT i UPDATE · skala liniowa', X: linS(0.9, 1.9, 96, pw - 20), ticks: [[0.9, '0,9'], [1, '1'], [1.2, '1,2'], [1.4, '1,4'], [1.6, '1,6'], [1.8, '1,8']], hint: 'wolniej z indeksem →' }];
+    const rh = 60, y0 = 64;
+    const lgd = s('g', {}, sv);
+    let lx = 0;
+    E.forEach(e => { engLabel(lgd, e, lx, 24, 20); lx += lgd.lastChild.getBBox().width + 28 + 40; });
+    lgd.setAttribute('transform', `translate(${w - lx + 40} 0)`);
+    s('text', { x: 0, y: 24, class: 'lab' }, sv, 'Iloraz średnich czasów IDX / BASE; 1 = bez zmiany');
+    P.forEach((p, pi) => {
+      const g = s('g', { transform: `translate(${p.ox} 0)` }, sv);
+      const yb = y0 + 22 + p.rows.length * rh;
+      s('text', { x: 0, y: y0 + 4, 'font-size': 22, 'font-weight': 650, fill: INK }, g, p.t);
+      p.ticks.forEach(([v, t]) => {
+        s('line', { x1: p.X(v), x2: p.X(v), y1: y0 + 18, y2: yb, class: v === 1 ? 'ax' : 'grid', 'stroke-width': v === 1 ? 2.5 : 1, stroke: v === 1 ? INK2 : null }, g);
+        s('text', { x: p.X(v), y: yb + 28, 'text-anchor': 'middle', class: 'tick' }, g, t);
+      });
+      s('text', { x: pw - 20, y: y0 + 4, 'text-anchor': 'end', 'font-size': 20, 'font-weight': 600, fill: INK2 }, g, p.hint);
+      p.rows.forEach((r, ri) => {
+        const cy = y0 + 22 + ri * rh + rh / 2;
+        if (ri) s('line', { x1: 60, x2: pw - 20, y1: cy - rh / 2, y2: cy - rh / 2, stroke: LINE, 'stroke-width': 1 }, g);
+        s('text', { x: 0, y: cy + 8, 'font-size': 22, 'font-weight': 700, fill: INK }, g, r);
+        cells.filter(c => c.scenario === r).forEach((c, ci) => {
+          const v = Math.max(c.ratio, 0.0001);
+          const x = p.X(v), y = cy + off[c.engine];
+          const from = p.X(1) - x;
+          const d = 200 + pi * 200 + ri * 70 + ci * 25;
+          const gg = s('g', { class: 'trav h1m' + (c.holds ? '' : ' fail'), style: `--dx:${from.toFixed(1)}px;--d:${d}` }, g);
+          gg.dataset.trav = '1';
+          if (c.holds) mark(gg, c.engine, x, y, 20, true, { stroke: SURF, 'stroke-width': 1.5 });
+          else cross(gg, x, y, 16, COL[c.engine]);
+          s('title', {}, gg, `${r} · ${NAME[c.engine]}: IDX / BASE ${nf(c.ratio, c.ratio < 0.01 ? 4 : 3)}${c.holds ? '' : ', nie potwierdza'}`);
+        });
+      });
+    });
+  }
+
+  function backups() {
+    const fail = D.h1.verdicts.overall.failing.map(f => f.split(' '));
+    const why = { R5: 'plan IDX bez IX2: skan sekwencyjny', C3: 'krótka transakcja, zakresy się nakładają', C4: 'krótka transakcja, zakresy się nakładają', C6: 'ten sam plan, rozrzut większy niż różnica' };
+    const tb = document.querySelector('[data-fail]');
+    fail.forEach(([sc, e]) => {
+      const c = D.h1.cells.find(x => x.size === 'L' && x.scenario === sc && x.engine === e);
+      const b = T[sc][e].base.L, i = T[sc][e].idx.L;
+      const overlap = !(i.max < b.min || i.min > b.max);
+      const w = sc === 'R5' ? why.R5 : overlap ? 'zakresy przebiegów się nakładają' : 'zakresy się nie nakładają: IDX szybszy o kilka %';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><b>${sc}</b> · ${NAME[e]}</td><td class="n">${ms(b.mean)} (${ms(b.min)}–${ms(b.max)})</td><td class="n">${ms(i.mean)} (${ms(i.min)}–${ms(i.max)})</td><td class="n">${nf(c.ratio, 3)}</td><td>${w}</td>`;
+      tb.append(tr);
+    });
+    const pre = document.querySelector('[data-plan]');
+    pre.textContent = D.plans['R5-pg-idx'].map(l => `${'  '.repeat(l.d)}${l.d ? '-> ' : ''}${l.t}${' '.repeat(Math.max(2, 46 - l.t.length - l.d * 2 - (l.d ? 2 : 0)))}${nf(l.rows).padStart(9)} wierszy${l.loops > 1 ? ' ×' + l.loops : ''}`).join('\n');
+    const lt = document.querySelector('[data-load]');
+    E.forEach(e => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><span class="eng c-${e}"><span class="mk"><svg style="fill:var(--c)"><use href="#m-${e}"/></svg></span>${NAME[e]}</span></td>` + ['S', 'M', 'L'].map(z => { const v = D.load[z].engines[e]; return `<td class="n">${nf(v.load_s, 0)} s</td><td class="n">${v.disk_mb >= 1000 ? nf(v.disk_mb / 1000, 1) + ' GB' : nf(v.disk_mb) + ' MB'}</td>`; }).join('');
+      lt.append(tr);
+    });
+  }
+
+  function demo() {
+    const sl = document.getElementById('s-demo');
+    sl.querySelectorAll('img[data-shot]').forEach(im => { im.src = window.SHOTS[im.dataset.shot]; im.decoding = 'async'; });
+    const targets = [[540, 800], [470, 340], [880, 540], [980, 540]];
+    const zooms = [[0, 700, 1.25], [0, 0, 1.35], [1440, 592, 1.68], [1440, 592, 1.68]];
+    const k = 1100 / 1440;
+    const cur = sl.querySelector('.cursor');
+    const zm = sl.querySelector('.zoom');
+    let timer = null, auto = null;
+    H['s-demo'] = (slide, n, instant) => {
+      sl.querySelectorAll('.steps li').forEach(li => { const j = +li.dataset.k; li.classList.toggle('cur', j === n); li.classList.toggle('past', j < n); });
+      sl.querySelectorAll('img[data-shot]').forEach(im => im.classList.toggle('cur', +im.dataset.k === n));
+      clearTimeout(timer);
+      cur.classList.remove('press');
+      const [tx, ty] = targets[n];
+      const go = () => { cur.style.transform = `translate(${(tx * k).toFixed(1)}px,${(ty * k).toFixed(1)}px)`; };
+      zm.style.setProperty('--ox', `${(zooms[n][0] * k).toFixed(0)}px`);
+      zm.style.setProperty('--oy', `${(zooms[n][1] * k).toFixed(0)}px`);
+      zm.style.setProperty('--zs', zooms[n][2]);
+      zm.style.transition = 'none';
+      zm.classList.toggle('z', !!instant);
+      void zm.offsetWidth;
+      zm.style.transition = '';
+      if (instant) { go(); return; }
+      if (!cur.style.transform) cur.style.transform = `translate(${(tx * k + 160).toFixed(1)}px,${(ty * k + 120).toFixed(1)}px)`;
+      requestAnimationFrame(go);
+      timer = setTimeout(() => { void cur.offsetWidth; cur.classList.add('press'); timer = setTimeout(() => zm.classList.add('z'), 520); }, 820);
+    };
+    H['s-demo:leave'] = () => { stopAuto(); };
+    const ind = sl.querySelector('[data-ui="auto"]');
+    function stopAuto() { clearInterval(auto); auto = null; ind.hidden = true; }
+    addEventListener('keydown', e => {
+      if ((e.key === 'p' || e.key === 'P') && window.DECK && document.getElementById('s-demo').classList.contains('is-active')) {
+        if (auto) return stopAuto();
+        ind.hidden = false;
+        auto = setInterval(() => { if (window.DECK.step < 3) window.DECK.next(); else stopAuto(); }, 5000);
+      }
+    });
+  }
+
+  function counters(slide, instant) {
+    slide.querySelectorAll('[data-count]').forEach(el => {
+      const to = +el.dataset.count;
+      const small = el.querySelector('small');
+      const set = v => { el.firstChild.nodeValue = nf(v); };
+      if (instant) return set(to);
+      const t0 = performance.now();
+      const tick = t => {
+        const p = Math.min(1, (t - t0) / 600);
+        set(Math.round(to * (1 - Math.pow(1 - p, 4))));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+
+  H['s-idx'] = (slide, n, instant) => {
+    slide.querySelectorAll('[data-to]').forEach(td => {
+      const a = +td.dataset.from, b = +td.dataset.to;
+      if (n < 1 || instant) { td.textContent = nf(n < 1 ? a : b); return; }
+      const t0 = performance.now();
+      const tick = t => {
+        const p = Math.min(1, (t - t0) / 600);
+        const e = 1 - Math.pow(1 - p, 4);
+        td.textContent = nf(Math.round(Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * e)));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  };
+  H['s-h1'] = (slide, n) => { slide.classList.toggle('focus-fail', n >= 1); };
+
+  function nbsp() {
+    const walker = document.createTreeWalker(document.querySelector('.deck'), NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('pre,code,.mono,svg,.tb,script,style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const list = [];
+    while (walker.nextNode()) list.push(walker.currentNode);
+    list.forEach(n => { n.nodeValue = n.nodeValue.replace(/(^|[\s(])([aiouwzAIOUWZ]) /g, '$1$2\u00a0').replace(/(\d) (?=\p{L})/gu, '$1\u00a0'); });
+  }
+
+  nbsp(); lockers(); geo(); erd(); heat(); geom(); scale(); r4(); json(); pipe(); h1(); backups(); demo();
+  window.SLIDE_HOOKS = H;
+  window.DECK_FX = { counters };
+})();
+</script>
