@@ -142,7 +142,8 @@ def verdicts(results):
         return None
     if len(groups) == 1 and sum(map(len, groups.values())) == len(ENGINES):
         return f"*{next(iter(groups))}* dla każdego z czterech SZBD"
-    return " oraz ".join(f"*{verdict}* dla {', '.join(names)}" for verdict, names in groups.items())
+    return " oraz ".join(f"*{verdict}* dla {' i '.join([', '.join(names[:-1]), names[-1]] if len(names) > 1 else names)}"
+                         for verdict, names in groups.items())
 
 
 def duration(results):

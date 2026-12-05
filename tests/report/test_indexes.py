@@ -37,7 +37,8 @@ def test_verdict_table_equals_h1_json():
     assert [row[0] for row in table] == [*ENGINES.values(), "Ogółem"]
     for row, key in zip(table, [*ENGINES, "overall"]):
         assert row[1] == f"*{found[key]['verdict']}*"
-        assert row[2] == ", ".join(f"{cell.split()[0]} {ENGINES[cell.split()[1]]}" for cell in found[key]["failing"])
+        assert row[2] == (", ".join(f"{cell.split()[0]} {ENGINES[cell.split()[1]]}" for cell in found[key]["failing"])
+                          or "—")
 
 
 def test_every_ba_scenario_has_a_pair_chart_in_the_report():

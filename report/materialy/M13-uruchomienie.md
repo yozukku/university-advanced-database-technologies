@@ -4,9 +4,9 @@ Dodatek opisuje, jak odtworzyć pomiary i dokumenty jednym poleceniem `make full
 
 ## Wymagania wstępne
 
-- Komputer z procesorem ARM64, na którym działa Docker z Docker Compose v2. Pomiary w tym sprawozdaniu wykonaliśmy na komputerze: {{ stand() }} (rozdz. M4). `make ping` sprawdza, że baza działa w architekturze `aarch64`.
-- Maszyna wirtualna Dockera z co najmniej 16 GB pamięci RAM. Kontener SZBD ma limit 8 GB pamięci, a obok niego działają kontenery `runner` i `report`.
-- Wolne miejsce na dysku maszyny wirtualnej Dockera, według zajętości zmierzonej przy ładowaniu: około 15 GB dla rozmiaru S lub M i około 30 GB dla rozmiaru L, do tego około 6,5 GB na obrazy. Najwięcej zajmuje MySQL: każda kopia jego woluminu, czyli wolumin roboczy i migawki BASE i IDX, zawiera własny dziennik redo o rozmiarze 4 GB. `make clean SIZE=…` usuwa dane i migawki rozmiaru, a wyniki w `results/` zostawia.
+- Komputer z procesorem ARM64 lub x86-64, na którym działa Docker z Docker Compose v2. Pomiary w tym sprawozdaniu wykonaliśmy na komputerze: {{ stand() }} (rozdz. M4). Makefile wybiera platformę obrazów według architektury hosta (`ZTB_PLATFORM`), a `make ping` sprawdza, że baza działa w tej architekturze.
+- Co najmniej 16 GB pamięci RAM dostępnej dla Dockera. Kontener SZBD ma limit 8 GB pamięci, a obok niego działają kontenery `runner` i `report`.
+- Wolne miejsce na dysku woluminów Dockera, według zajętości zmierzonej przy ładowaniu: około 15 GB dla rozmiaru S lub M i około 30 GB dla rozmiaru L, do tego około 6,5 GB na obrazy. Najwięcej zajmuje MySQL: każda kopia jego woluminu, czyli wolumin roboczy i migawki BASE i IDX, zawiera własny dziennik redo o rozmiarze 4 GB. `make clean SIZE=…` usuwa dane i migawki rozmiaru, a wyniki w `results/` zostawia.
 - Najlepiej system plików Dockera z obsługą kopii reflink. Migawki kopiujemy poleceniem `cp -a --reflink=auto` (rozdz. M4), a @tab:env podaje, czy kopie przy naszym pomiarze były wykonane jako reflink. Bez reflinku kopia jest pełna: zajmuje więcej miejsca, a odtworzenie migawki przed każdym przebiegiem zapisu trwa dłużej. Odtworzenie migawki odbywa się poza mierzonym czasem scenariusza, więc reflink zmienia czasy kroków w @tab:steps, a nie czasy scenariuszy.
 - Git, GNU Make i Python 3. Python na hoście uruchamia tylko kontrole `make check`. Generator, ładowanie, pomiary, wykresy i dokumenty działają w kontenerach.
 

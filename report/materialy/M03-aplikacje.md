@@ -96,7 +96,7 @@ Aplikacja testowa działa w Pythonie 3.13, a zależności instaluje uv 0.13.8. T
 
 ## Docker i Docker Compose
 
-Wszystkie usługi działają w Dockerze na hoście ARM64. Dwa pliki Compose dzielą projekt na część pomiarową i aplikację.
+Wszystkie usługi działają w Dockerze na hoście ARM64 lub x86-64. Dwa pliki Compose dzielą projekt na część pomiarową i aplikację.
 
 `compose.bench.yaml` ma usługi `pg`, `mysql`, `mongo` i `neo4j`. Każda baza ma własny profil Compose, własny wolumin danych, konfigurację z `docker/conf/` i limit 6 CPU oraz 8 GB pamięci. Obrazy MySQL, MongoDB i Neo4j mają ustalony digest. PostgreSQL ma własny obraz `docker/postgres-postgis/`: `postgres:17` z ustalonym digestem i pakietem PostGIS w ustalonej wersji. MongoDB działa jako jednowęzłowy zbiór replik, bo transakcje go wymagają. Usługa `runner` uruchamia aplikację testową. Widzi gniazdo Dockera, więc sama zatrzymuje, uruchamia i odtwarza bazy. Migawkę BASE lub IDX zapisuje kopia zatrzymanego woluminu (`cp -a --reflink=auto`) w kontenerze pomocniczym. Usługa `report` ma Pandoc i LibreOffice i buduje wykresy, sprawozdanie i prezentację.
 

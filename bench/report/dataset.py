@@ -251,13 +251,23 @@ def present(value):
     return bool(value) and value != "—"
 
 
+MODEL_WORDS = ((" w/ ", " z "), ("boost off", "boost wyłączony"))
+
+
+def model(text):
+    for english, polish in MODEL_WORDS:
+        text = text.replace(english, polish)
+    name, _, mode = text.partition("; quiet mode: ")
+    return f"{name}, tryb cichy ({mode})" if mode else name
+
+
 def stand(results):
     found = environments(results)
     if not found:
         return None
     entry = found.get("L") or list(found.values())[-1]
     host, docker = entry["host"], entry["docker"]
-    parts = [host["model"]]
+    parts = [model(host["model"])]
     if present(host.get("macos")):
         parts.append(f"macOS {host['macos']}")
     if present(host.get("orbstack")):
@@ -283,14 +293,14 @@ def env(results):
     if not found:
         return None
     rows = [
-        ("Komputer", lambda e: e["host"]["model"]),
+        ("Komputer", lambda e: model(e["host"]["model"])),
         ("macOS", lambda e: e["host"]["macos"]),
         ("OrbStack", lambda e: orbstack(e["host"]["orbstack"])),
         ("Docker Engine", lambda e: e["docker"]["server_version"]),
         ("System Dockera", lambda e: f"{e['docker']['operating_system']}, {e['docker']['architecture']}"),
         ("Jądro Linuksa", lambda e: e["docker"]["kernel"]),
-        ("Procesory maszyny wirtualnej", lambda e: str(e["docker"]["cpus"])),
-        ("Pamięć maszyny wirtualnej [GiB]", lambda e: gibibytes(e["docker"]["memory_bytes"])),
+        ("Procesory dostępne dla Dockera", lambda e: str(e["docker"]["cpus"])),
+        ("Pamięć dostępna dla Dockera [GiB]", lambda e: gibibytes(e["docker"]["memory_bytes"])),
         ("Kopia migawki reflink", lambda e: "tak" if e["reflink"] else "nie"),
         ("Python runnera", lambda e: e["runner"]["python"]),
         ("Limit procesorów runnera", lambda e: str(e["runner"]["service"]["cpus"])),

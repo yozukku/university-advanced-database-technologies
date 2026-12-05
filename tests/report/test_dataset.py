@@ -88,7 +88,7 @@ def test_env_table_reads_env_json():
     env = json.loads((FIXTURE / "env.json").read_text(encoding="utf-8"))["S"]
     table = {row[0]: row[1:] for row in rows(dataset.env(FIXTURE))}
     assert table["Parametr"] == ["S"]
-    assert table["macOS"] == [env["host"]["macos"]] and table["Procesory maszyny wirtualnej"] == ["11"]
+    assert table["macOS"] == [env["host"]["macos"]] and table["Procesory dostępne dla Dockera"] == ["11"]
     assert table["PostgreSQL: wersja"] == [env["engines"]["pg"]["version"]]
     assert table["MySQL: obraz"] == ["`mysql:8.4` (`a81d043930e5`)"] and table["Neo4j: limit pamięci [GiB]"] == ["8,0"]
     assert table["Sterownik psycopg"] == [env["runner"]["drivers"]["psycopg"]]

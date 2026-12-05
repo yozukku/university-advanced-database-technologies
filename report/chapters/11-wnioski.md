@@ -4,9 +4,9 @@
 
 1. **PostgreSQL jest najszybszy w większości scenariuszy** i ma najmniejszą średnią krotność czasu względem najszybszego SZBD (@tab:summary-L). Wygrywa odczyty ze złączeniami i agregacją oraz odczyt przestrzenny R3, w którym indeks ograniczenia EXCLUDE od razu wskazuje zajęte skrytki.
 2. **Model danych decyduje o wyniku tam, gdzie zmienia ilość pracy.** Osadzenie w MongoDB przyspiesza operacje, w których jedna zmiana dokumentu obejmuje też dane osadzone (D5, U3, U4) i przejście po gotowych połączeniach (R8), ale spowalnia dopisywanie i usuwanie pojedynczych wpisów osadzonych (C2, D3). Neo4j nie wygrywa żadnego scenariusza, także zapytania o zasięg sieci R8.
-3. **MySQL wygrywa aktualizacje wielu wierszy jednej tabeli** (U1, U5, U6), bo InnoDB zmienia tylko wiersz w indeksie klastrowym, a PostgreSQL przy zmianie kolumny z predykatu indeksu zapisuje nowe wpisy we wszystkich indeksach tabeli.
-4. **Indeksy przyspieszają odczyty selektywne o rzędy wielkości** (R4, J2), odczyty okien czasu R5–R7 słabiej, a zapisy zmieniające klucze indeksu spowalniają (U1, U5, J1). Ścisła reguła obala jednak H1 dla każdego SZBD (rozdz. 9): w PostgreSQL planista nie używa IX2 w R5, a w krótkich transakcjach biznesowych (C3, C4) koszt indeksów jest mniejszy od zmienności między sesjami pomiaru.
-5. **JSON:** indeksy na ścieżkach JSON dają największy zysk w projekcie (J2, RODO art. 15) i największy koszt zapisu (J1 w MySQL). Neo4j bez map we właściwościach nie obsługuje danych półstrukturalnych.
+3. **MySQL wygrywa aktualizacje wielu wierszy jednej tabeli** (U1, U6; w U5 prawie remisuje z PostgreSQL), bo InnoDB zmienia tylko wiersz w indeksie klastrowym, a PostgreSQL przy zmianie kolumny z predykatu indeksu zapisuje nowe wpisy we wszystkich indeksach tabeli.
+4. **Indeksy przyspieszają odczyty selektywne o rzędy wielkości** (R4, J2), odczyty okien czasu R5–R7 słabiej, a zapisy zmieniające klucze indeksu spowalniają (U1, U5, J1). Ścisła reguła obala jednak H1 dla PostgreSQL i Neo4j, a więc także ogólnie (rozdz. 9). Jedyna przyczyna strukturalna to R5 w PostgreSQL, w którym planista nie używa IX2. W pozostałych takich komórkach (C3, C4, C6) koszt indeksów jest mniejszy od rozrzutu przebiegów. W MySQL i MongoDB hipoteza się potwierdza, ale część ich komórek wstawień też mieści się w tym rozrzucie.
+5. **JSON:** indeksy na ścieżkach JSON dają największy zysk w projekcie (J2, RODO art. 15) i największy koszt wstawienia (J1 w MySQL). Neo4j bez map we właściwościach nie obsługuje danych półstrukturalnych.
 
 ## Rekomendacja dla Bagażomatu
 
