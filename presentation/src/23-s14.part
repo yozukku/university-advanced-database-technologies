@@ -2,14 +2,14 @@
   <header class="hd"><p class="kicker rise" style="--i:0">Wnioski</p><h2 class="rise" style="--i:1">Rekomendacja: PostgreSQL, z kosztem w aktualizacjach zbiorczych</h2></header>
   <div class="rec">
     <ol class="rise" style="--i:2">
-      <li><b>Wydajność</b>17 z 26 scenariuszy, średnio 1,29× najszybszego</li>
+      <li><b>Wydajność</b>20 z 26 scenariuszy, średnio 1,20× najszybszego</li>
       <li><b>Integralność w bazie</b>EXCLUDE odrzuca kolizje rezerwacji</li>
       <li><b>Komplet w jednym SZBD</b>PostGIS dla mapy, jsonb dla historii i RODO</li>
     </ol>
     <div class="rise" style="--i:3">
       <div class="others">
         <div><span class="eng c-pg"><span class="mk"><svg style="fill:var(--c)"><use href="#m-pg"/></svg></span>PostgreSQL</span><span>wolniejszy we wsadowych: wycofanie automatów, unieważnienie kodów</span></div>
-        <div><span class="eng c-mysql"><span class="mk"><svg style="fill:var(--c)"><use href="#m-mysql"/></svg></span>MySQL</span><span>wygrywa 5: zapisy rezerwacji i nadania, 3 aktualizacje</span></div>
+        <div><span class="eng c-mysql"><span class="mk"><svg style="fill:var(--c)"><use href="#m-mysql"/></svg></span>MySQL</span><span>wygrywa 2: zamknięcie zamówień, unieważnienie kodów</span></div>
         <div><span class="eng c-mongo"><span class="mk"><svg style="fill:var(--c)"><use href="#m-mongo"/></svg></span>MongoDB</span><span>wygrywa 4 CRUD i 3 z 6 JSON</span></div>
         <div><span class="eng c-neo4j"><span class="mk"><svg style="fill:var(--c)"><use href="#m-neo4j"/></svg></span>Neo4j</span><span>bez wygranej, nie wykonuje serii J</span></div>
       </div>
@@ -17,5 +17,5 @@
     </div>
   </div>
   <p class="thanks" data-b="1">Dziękujemy<small>Pytania?</small></p>
-  <div class="note"><p>Rekomendacja dla Bagażomatu: PostgreSQL, ten sam, na którym aplikacja już działa. Najszybszy w 17 z 26 scenariuszy CRUD, w tym we wszystkich odczytach aplikacji R1–R4. Reguły rezerwacji pilnuje sama baza, mapa i historia w jednym SZBD.</p><p>Koszt: aktualizacje zbiorcze U4 i U6, czyli zadania wsadowe, nie ścieżka klienta. MySQL wygrywa U1, U5, U6 oraz przy L zapisy C3 i C4; przy S kolejność w C3 się odwraca. MongoDB wygrywa U3, U4, D5, R8 (kolekcja połączeń) i J1, J4, J5. Z analizy indeksów: IX2 w PostgreSQL nie jest używany, można go pominąć.</p><p>Ograniczenia: jedno stanowisko, trzy przebiegi, jeden klient, dane syntetyczne. Za kartą „Dziękujemy” są slajdy zapasowe.</p><p>Czas: około 50 s.</p></div>
+  <div class="note"><p>Rekomendacja dla Bagażomatu: PostgreSQL, ten sam, na którym aplikacja już działa. Najszybszy w 20 z 26 scenariuszy CRUD, w tym we wszystkich zapisach C i odczytach R1–R7. Reguły rezerwacji pilnuje sama baza, mapa i historia w jednym SZBD.</p><p>Koszt: aktualizacje zbiorcze U4 i U6, czyli zadania wsadowe, nie ścieżka klienta. MySQL wygrywa U1 i U6. MongoDB wygrywa U3, U4, D5, R8 (kolekcja połączeń) oraz J1, J4 i J5; J5 to praktycznie remis z MySQL. Z analizy indeksów: IX2 w PostgreSQL nie jest używany, można go pominąć.</p><p>Ograniczenia: jedno stanowisko, trzy przebiegi, jeden klient, dane syntetyczne. Za kartą „Dziękujemy” są slajdy zapasowe.</p><p>Czas: około 50 s.</p></div>
 </section>
