@@ -87,20 +87,20 @@
           "executionStats": {
             "executionSuccess": true,
             "nReturned": 80945,
-            "executionTimeMillis": 126,
+            "executionTimeMillis": 215,
             "totalKeysExamined": 80945,
             "totalDocsExamined": 80945,
             "executionStages": {
               "isCached": false,
               "stage": "PROJECTION_SIMPLE",
               "nReturned": 80945,
-              "executionTimeMillisEstimate": 14,
+              "executionTimeMillisEstimate": 36,
               "works": 80946,
               "advanced": 80945,
               "needTime": 0,
               "needYield": 0,
-              "saveState": 28,
-              "restoreState": 28,
+              "saveState": 29,
+              "restoreState": 29,
               "isEOF": 1,
               "transformBy": {
                 "reservations": 1,
@@ -109,26 +109,26 @@
               "inputStage": {
                 "stage": "FETCH",
                 "nReturned": 80945,
-                "executionTimeMillisEstimate": 14,
+                "executionTimeMillisEstimate": 17,
                 "works": 80946,
                 "advanced": 80945,
                 "needTime": 0,
                 "needYield": 0,
-                "saveState": 28,
-                "restoreState": 28,
+                "saveState": 29,
+                "restoreState": 29,
                 "isEOF": 1,
                 "docsExamined": 80945,
                 "alreadyHasObj": 0,
                 "inputStage": {
                   "stage": "IXSCAN",
                   "nReturned": 80945,
-                  "executionTimeMillisEstimate": 3,
+                  "executionTimeMillisEstimate": 6,
                   "works": 80946,
                   "advanced": 80945,
                   "needTime": 0,
                   "needYield": 0,
-                  "saveState": 28,
-                  "restoreState": 28,
+                  "saveState": 29,
+                  "restoreState": 29,
                   "isEOF": 1,
                   "keyPattern": {
                     "status": 1,
@@ -163,14 +163,14 @@
           }
         },
         "nReturned": 80945,
-        "executionTimeMillisEstimate": 110
+        "executionTimeMillisEstimate": 120
       },
       {
         "$unwind": {
           "path": "$reservations"
         },
         "nReturned": 98404,
-        "executionTimeMillisEstimate": 114
+        "executionTimeMillisEstimate": 149
       },
       {
         "$match": {
@@ -182,7 +182,7 @@
           }
         },
         "nReturned": 80945,
-        "executionTimeMillisEstimate": 123
+        "executionTimeMillisEstimate": 174
       },
       {
         "$group": {
@@ -203,7 +203,7 @@
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
         "nReturned": 2475,
-        "executionTimeMillisEstimate": 123
+        "executionTimeMillisEstimate": 207
       },
       {
         "$sort": {
@@ -218,12 +218,12 @@
         "spills": 0,
         "spilledDataStorageSize": 0,
         "nReturned": 20,
-        "executionTimeMillisEstimate": 123
+        "executionTimeMillisEstimate": 207
       }
     ],
     "queryShapeHash": "0A5B94CD3356C6D3A2DD7F6563605913C393509762FDF688D7AF38705F9161C8",
     "serverInfo": {
-      "host": "3e937261ce17",
+      "host": "7db5d318b025",
       "port": 27017,
       "version": "8.0.38",
       "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
@@ -294,7 +294,7 @@
     "$clusterTime": {
       "clusterTime": {
         "$timestamp": {
-          "t": 1795301329,
+          "t": 1796437267,
           "i": 2
         }
       },
@@ -310,7 +310,7 @@
     },
     "operationTime": {
       "$timestamp": {
-        "t": 1795301329,
+        "t": 1796437267,
         "i": 2
       }
     }

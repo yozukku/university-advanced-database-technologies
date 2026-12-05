@@ -9,7 +9,7 @@
           "scope": "auditEvents"
         },
         {
-          "bytes": 88756224,
+          "bytes": 88047616,
           "keys": [
             "_id"
           ],
@@ -172,7 +172,7 @@
           "scope": "orders"
         },
         {
-          "bytes": 27738112,
+          "bytes": 27291648,
           "keys": [
             "_id"
           ],
@@ -361,7 +361,7 @@
           "scope": "auditEvents"
         },
         {
-          "bytes": 88756224,
+          "bytes": 88047616,
           "keys": [
             "_id"
           ],
@@ -563,7 +563,7 @@
           "scope": "orders"
         },
         {
-          "bytes": 27738112,
+          "bytes": 27291648,
           "keys": [
             "_id"
           ],
@@ -802,43 +802,43 @@
           "bytes": 2224128,
           "kind": "btree",
           "scope": "orders",
-          "seconds": 0.828
+          "seconds": 1.536
         },
         "ix2__idx": {
           "bytes": 10702848,
           "kind": "btree",
           "scope": "orders",
-          "seconds": 0.826
+          "seconds": 1.282
         },
         "ix3__idx": {
           "bytes": 11591680,
           "kind": "btree",
           "scope": "orders",
-          "seconds": 1.052
+          "seconds": 1.637
         },
         "ix4__idx": {
           "bytes": 12795904,
           "kind": "btree",
           "scope": "orders",
-          "seconds": 1.508
+          "seconds": 2.098
         },
         "jx1_email__idx": {
           "bytes": 13828096,
           "kind": "btree",
           "scope": "auditEvents",
-          "seconds": 2.585
+          "seconds": 3.586
         },
         "jx1_phone__idx": {
           "bytes": 901120,
           "kind": "btree",
           "scope": "auditEvents",
-          "seconds": 0.822
+          "seconds": 1.161
         },
         "jx2__idx": {
           "bytes": 13721600,
           "kind": "btree",
           "scope": "auditEvents",
-          "seconds": 2.602
+          "seconds": 4.355
         }
       },
       "statistics": {}
@@ -1022,12 +1022,12 @@
           "scope": "cell_opening_"
         },
         {
-          "bytes": 36257792,
+          "bytes": 25772032,
           "keys": [
-            "(case when (`result_` in (_utf8mb4\\'PENDING\\',_utf8mb4\\'OPENED\\')) then `access_code_id_` end)"
+            "(case when (`result_` = _utf8mb4\\'PENDING\\') then `access_code_id_` end)"
           ],
           "kind": "functional",
-          "name": "cell_opening_code_live__uq",
+          "name": "cell_opening_code_pending__uq",
           "scope": "cell_opening_",
           "unique": true
         },
@@ -2147,12 +2147,12 @@
           "scope": "cell_opening_"
         },
         {
-          "bytes": 36257792,
+          "bytes": 25772032,
           "keys": [
-            "(case when (`result_` in (_utf8mb4\\'PENDING\\',_utf8mb4\\'OPENED\\')) then `access_code_id_` end)"
+            "(case when (`result_` = _utf8mb4\\'PENDING\\') then `access_code_id_` end)"
           ],
           "kind": "functional",
-          "name": "cell_opening_code_live__uq",
+          "name": "cell_opening_code_pending__uq",
           "scope": "cell_opening_",
           "unique": true
         },
@@ -3107,47 +3107,47 @@
           "bytes": 5783552,
           "kind": "btree",
           "scope": "shipment_",
-          "seconds": 0.679
+          "seconds": 0.761
         },
         "ix2__idx": {
           "bytes": 31014912,
           "kind": "btree",
           "scope": "order_",
-          "seconds": 2.907
+          "seconds": 3.662
         },
         "ix3__idx": {
           "bytes": 24690688,
           "kind": "btree",
           "scope": "payment_",
-          "seconds": 1.613
+          "seconds": 3.202
         },
         "ix4__idx": {
           "bytes": 38354944,
           "kind": "btree",
           "scope": "cell_opening_",
-          "seconds": 2.326
+          "seconds": 3.799
         },
         "jx1_email__idx": {
           "bytes": 111968256,
           "kind": "functional",
           "scope": "audit_event_",
-          "seconds": 5.941
+          "seconds": 8.077
         },
         "jx1_phone__idx": {
           "bytes": 50937856,
           "kind": "functional",
           "scope": "audit_event_",
-          "seconds": 3.454
+          "seconds": 5.922
         },
         "jx2__idx": {
           "bytes": 85622784,
           "kind": "multi_valued",
           "scope": "audit_event_",
-          "seconds": 5.038
+          "seconds": 8.007
         }
       },
       "statistics": {
-        "analyze table audit_event_": 0.006
+        "analyze table audit_event_": 0.031
       }
     },
     "neo4j": {
@@ -3477,7 +3477,7 @@
           "state": "ONLINE"
         },
         {
-          "bytes": 5783552,
+          "bytes": 5775360,
           "keys": [],
           "kind": "lookup",
           "name": "node_label_lookup",
@@ -3860,7 +3860,7 @@
           "state": "ONLINE"
         },
         {
-          "bytes": 5783552,
+          "bytes": 5775360,
           "keys": [],
           "kind": "lookup",
           "name": "node_label_lookup",
@@ -3881,30 +3881,30 @@
           "bytes": 4939776,
           "kind": "range",
           "scope": "Shipment",
-          "seconds": 0.717
+          "seconds": 0.859
         },
         "ix2__idx": {
           "bytes": 67108864,
           "kind": "range",
           "scope": "Order",
-          "seconds": 1.953
+          "seconds": 2.0
         },
         "ix3__idx": {
           "bytes": 29024256,
           "kind": "range",
           "scope": "Payment",
-          "seconds": 1.232
+          "seconds": 1.167
         },
         "ix4__idx": {
           "bytes": 67108864,
           "kind": "range",
           "scope": "CellOpening",
-          "seconds": 2.191
+          "seconds": 1.938
         }
       },
       "statistics": {
-        "call db.awaitIndexes(3600)": 0.017,
-        "call db.resampleOutdatedIndexes()": 0.015
+        "call db.awaitIndexes(3600)": 0.022,
+        "call db.resampleOutdatedIndexes()": 0.02
       }
     },
     "pg": {
@@ -3938,7 +3938,7 @@
           "scope": "access_code_"
         },
         {
-          "bytes": 254074880,
+          "bytes": 254681088,
           "keys": [
             "code_hmac_",
             "tstzrange(valid_from_, valid_to_, '[)'::text)"
@@ -4077,12 +4077,12 @@
           "scope": "cell_opening_"
         },
         {
-          "bytes": 32325632,
+          "bytes": 40960,
           "keys": [
             "access_code_id_"
           ],
           "kind": "unique",
-          "name": "cell_opening_code_live__uq",
+          "name": "cell_opening_code_pending__uq",
           "predicate": true,
           "scope": "cell_opening_"
         },
@@ -4730,7 +4730,7 @@
           "scope": "reservation_"
         },
         {
-          "bytes": 40976384,
+          "bytes": 40984576,
           "keys": [
             "cell_id_",
             "tstzrange(deposited_at_, collected_at_, '[)'::text)"
@@ -4793,7 +4793,7 @@
           "scope": "reservation_"
         },
         {
-          "bytes": 41369600,
+          "bytes": 41304064,
           "keys": [
             "cell_id_",
             "tstzrange(from_, to_, '[)'::text)"
@@ -4973,7 +4973,7 @@
           "scope": "access_code_"
         },
         {
-          "bytes": 254074880,
+          "bytes": 254681088,
           "keys": [
             "code_hmac_",
             "tstzrange(valid_from_, valid_to_, '[)'::text)"
@@ -5142,12 +5142,12 @@
           "scope": "cell_opening_"
         },
         {
-          "bytes": 32325632,
+          "bytes": 40960,
           "keys": [
             "access_code_id_"
           ],
           "kind": "unique",
-          "name": "cell_opening_code_live__uq",
+          "name": "cell_opening_code_pending__uq",
           "predicate": true,
           "scope": "cell_opening_"
         },
@@ -5826,7 +5826,7 @@
           "scope": "reservation_"
         },
         {
-          "bytes": 40976384,
+          "bytes": 40984576,
           "keys": [
             "cell_id_",
             "tstzrange(deposited_at_, collected_at_, '[)'::text)"
@@ -5889,7 +5889,7 @@
           "scope": "reservation_"
         },
         {
-          "bytes": 41369600,
+          "bytes": 41304064,
           "keys": [
             "cell_id_",
             "tstzrange(from_, to_, '[)'::text)"
@@ -6054,49 +6054,49 @@
           "bytes": 2826240,
           "kind": "btree",
           "scope": "shipment_",
-          "seconds": 0.067
+          "seconds": 0.093
         },
         "ix2__idx": {
           "bytes": 32407552,
           "kind": "btree",
           "scope": "order_",
-          "seconds": 0.398
+          "seconds": 0.591
         },
         "ix3__idx": {
           "bytes": 22421504,
           "kind": "btree",
           "scope": "payment_",
-          "seconds": 0.169
+          "seconds": 0.255
         },
         "ix4__idx": {
           "bytes": 35594240,
           "kind": "btree",
           "scope": "cell_opening_",
-          "seconds": 0.278
+          "seconds": 0.431
         },
         "jx1_email__idx": {
           "bytes": 26378240,
           "kind": "btree",
           "scope": "audit_event_",
-          "seconds": 0.762
+          "seconds": 0.982
         },
         "jx1_phone__idx": {
           "bytes": 21422080,
           "kind": "btree",
           "scope": "audit_event_",
-          "seconds": 0.409
+          "seconds": 0.623
         },
         "jx2__idx": {
           "bytes": 9764864,
           "kind": "gin",
           "scope": "audit_event_",
-          "seconds": 0.781
+          "seconds": 1.225
         }
       },
       "statement_timeout": "0",
       "statistics": {
-        "analyze audit_event_": 0.184,
-        "vacuum": 0.803
+        "analyze audit_event_": 0.274,
+        "vacuum": 0.141
       }
     }
   },
@@ -6273,7 +6273,7 @@
           "scope": "orders"
         },
         {
-          "bytes": 2560000,
+          "bytes": 2555904,
           "keys": [
             "_id"
           ],
@@ -6664,7 +6664,7 @@
           "scope": "orders"
         },
         {
-          "bytes": 2560000,
+          "bytes": 2555904,
           "keys": [
             "_id"
           ],
@@ -6903,43 +6903,43 @@
           "bytes": 221184,
           "kind": "btree",
           "scope": "orders",
-          "seconds": 0.228
+          "seconds": 0.323
         },
         "ix2__idx": {
           "bytes": 1069056,
           "kind": "btree",
           "scope": "orders",
-          "seconds": 0.198
+          "seconds": 0.26
         },
         "ix3__idx": {
           "bytes": 1150976,
           "kind": "btree",
           "scope": "orders",
-          "seconds": 0.227
+          "seconds": 0.288
         },
         "ix4__idx": {
           "bytes": 1265664,
           "kind": "btree",
           "scope": "orders",
-          "seconds": 0.28
+          "seconds": 0.346
         },
         "jx1_email__idx": {
           "bytes": 1277952,
           "kind": "btree",
           "scope": "auditEvents",
-          "seconds": 0.341
+          "seconds": 0.442
         },
         "jx1_phone__idx": {
           "bytes": 102400,
           "kind": "btree",
           "scope": "auditEvents",
-          "seconds": 0.201
+          "seconds": 0.236
         },
         "jx2__idx": {
           "bytes": 1392640,
           "kind": "btree",
           "scope": "auditEvents",
-          "seconds": 0.419
+          "seconds": 0.523
         }
       },
       "statistics": {}
@@ -7123,12 +7123,12 @@
           "scope": "cell_opening_"
         },
         {
-          "bytes": 3686400,
+          "bytes": 2637824,
           "keys": [
-            "(case when (`result_` in (_utf8mb4\\'PENDING\\',_utf8mb4\\'OPENED\\')) then `access_code_id_` end)"
+            "(case when (`result_` = _utf8mb4\\'PENDING\\') then `access_code_id_` end)"
           ],
           "kind": "functional",
-          "name": "cell_opening_code_live__uq",
+          "name": "cell_opening_code_pending__uq",
           "scope": "cell_opening_",
           "unique": true
         },
@@ -8248,12 +8248,12 @@
           "scope": "cell_opening_"
         },
         {
-          "bytes": 3686400,
+          "bytes": 2637824,
           "keys": [
-            "(case when (`result_` in (_utf8mb4\\'PENDING\\',_utf8mb4\\'OPENED\\')) then `access_code_id_` end)"
+            "(case when (`result_` = _utf8mb4\\'PENDING\\') then `access_code_id_` end)"
           ],
           "kind": "functional",
-          "name": "cell_opening_code_live__uq",
+          "name": "cell_opening_code_pending__uq",
           "scope": "cell_opening_",
           "unique": true
         },
@@ -9208,47 +9208,47 @@
           "bytes": 524288,
           "kind": "btree",
           "scope": "shipment_",
-          "seconds": 0.11
+          "seconds": 0.136
         },
         "ix2__idx": {
           "bytes": 3686400,
           "kind": "btree",
           "scope": "order_",
-          "seconds": 0.412
+          "seconds": 0.46
         },
         "ix3__idx": {
           "bytes": 2637824,
           "kind": "btree",
           "scope": "payment_",
-          "seconds": 0.296
+          "seconds": 0.37
         },
         "ix4__idx": {
           "bytes": 4734976,
           "kind": "btree",
           "scope": "cell_opening_",
-          "seconds": 0.439
+          "seconds": 0.554
         },
         "jx1_email__idx": {
           "bytes": 11059200,
           "kind": "functional",
           "scope": "audit_event_",
-          "seconds": 0.895
+          "seconds": 1.58
         },
         "jx1_phone__idx": {
           "bytes": 5783552,
           "kind": "functional",
           "scope": "audit_event_",
-          "seconds": 0.375
+          "seconds": 0.884
         },
         "jx2__idx": {
           "bytes": 8929280,
           "kind": "multi_valued",
           "scope": "audit_event_",
-          "seconds": 0.576
+          "seconds": 1.286
         }
       },
       "statistics": {
-        "analyze table audit_event_": 0.005
+        "analyze table audit_event_": 0.032
       }
     },
     "neo4j": {
@@ -9586,7 +9586,7 @@
           "state": "ONLINE"
         },
         {
-          "bytes": 630784,
+          "bytes": 622592,
           "keys": [],
           "kind": "lookup",
           "name": "relationship_type_lookup",
@@ -9969,7 +9969,7 @@
           "state": "ONLINE"
         },
         {
-          "bytes": 630784,
+          "bytes": 622592,
           "keys": [],
           "kind": "lookup",
           "name": "relationship_type_lookup",
@@ -9982,30 +9982,30 @@
           "bytes": 532480,
           "kind": "range",
           "scope": "Shipment",
-          "seconds": 0.289
+          "seconds": 0.335
         },
         "ix2__idx": {
           "bytes": 3710976,
           "kind": "range",
           "scope": "Order",
-          "seconds": 0.365
+          "seconds": 0.43
         },
         "ix3__idx": {
           "bytes": 2949120,
           "kind": "range",
           "scope": "Payment",
-          "seconds": 0.155
+          "seconds": 0.199
         },
         "ix4__idx": {
           "bytes": 4603904,
           "kind": "range",
           "scope": "CellOpening",
-          "seconds": 0.261
+          "seconds": 0.251
         }
       },
       "statistics": {
-        "call db.awaitIndexes(3600)": 0.021,
-        "call db.resampleOutdatedIndexes()": 0.024
+        "call db.awaitIndexes(3600)": 0.022,
+        "call db.resampleOutdatedIndexes()": 0.019
       }
     },
     "pg": {
@@ -10039,7 +10039,7 @@
           "scope": "access_code_"
         },
         {
-          "bytes": 24879104,
+          "bytes": 24977408,
           "keys": [
             "code_hmac_",
             "tstzrange(valid_from_, valid_to_, '[)'::text)"
@@ -10178,12 +10178,12 @@
           "scope": "cell_opening_"
         },
         {
-          "bytes": 3252224,
+          "bytes": 40960,
           "keys": [
             "access_code_id_"
           ],
           "kind": "unique",
-          "name": "cell_opening_code_live__uq",
+          "name": "cell_opening_code_pending__uq",
           "predicate": true,
           "scope": "cell_opening_"
         },
@@ -10831,7 +10831,7 @@
           "scope": "reservation_"
         },
         {
-          "bytes": 4276224,
+          "bytes": 4259840,
           "keys": [
             "cell_id_",
             "tstzrange(deposited_at_, collected_at_, '[)'::text)"
@@ -10894,7 +10894,7 @@
           "scope": "reservation_"
         },
         {
-          "bytes": 4153344,
+          "bytes": 4128768,
           "keys": [
             "cell_id_",
             "tstzrange(from_, to_, '[)'::text)"
@@ -11074,7 +11074,7 @@
           "scope": "access_code_"
         },
         {
-          "bytes": 24879104,
+          "bytes": 24977408,
           "keys": [
             "code_hmac_",
             "tstzrange(valid_from_, valid_to_, '[)'::text)"
@@ -11243,12 +11243,12 @@
           "scope": "cell_opening_"
         },
         {
-          "bytes": 3252224,
+          "bytes": 40960,
           "keys": [
             "access_code_id_"
           ],
           "kind": "unique",
-          "name": "cell_opening_code_live__uq",
+          "name": "cell_opening_code_pending__uq",
           "predicate": true,
           "scope": "cell_opening_"
         },
@@ -11927,7 +11927,7 @@
           "scope": "reservation_"
         },
         {
-          "bytes": 4276224,
+          "bytes": 4259840,
           "keys": [
             "cell_id_",
             "tstzrange(deposited_at_, collected_at_, '[)'::text)"
@@ -11990,7 +11990,7 @@
           "scope": "reservation_"
         },
         {
-          "bytes": 4153344,
+          "bytes": 4128768,
           "keys": [
             "cell_id_",
             "tstzrange(from_, to_, '[)'::text)"
@@ -12155,49 +12155,49 @@
           "bytes": 294912,
           "kind": "btree",
           "scope": "shipment_",
-          "seconds": 0.024
+          "seconds": 0.028
         },
         "ix2__idx": {
           "bytes": 3342336,
           "kind": "btree",
           "scope": "order_",
-          "seconds": 0.089
+          "seconds": 0.061
         },
         "ix3__idx": {
           "bytes": 2285568,
           "kind": "btree",
           "scope": "payment_",
-          "seconds": 0.035
+          "seconds": 0.032
         },
         "ix4__idx": {
           "bytes": 3596288,
           "kind": "btree",
           "scope": "cell_opening_",
-          "seconds": 0.037
+          "seconds": 0.047
         },
         "jx1_email__idx": {
           "bytes": 2654208,
           "kind": "btree",
           "scope": "audit_event_",
-          "seconds": 0.128
+          "seconds": 0.117
         },
         "jx1_phone__idx": {
           "bytes": 2162688,
           "kind": "btree",
           "scope": "audit_event_",
-          "seconds": 0.078
+          "seconds": 0.083
         },
         "jx2__idx": {
           "bytes": 1105920,
           "kind": "gin",
           "scope": "audit_event_",
-          "seconds": 0.167
+          "seconds": 0.131
         }
       },
       "statement_timeout": "0",
       "statistics": {
-        "analyze audit_event_": 0.155,
-        "vacuum": 0.129
+        "analyze audit_event_": 0.194,
+        "vacuum": 0.06
       }
     }
   },
@@ -13004,43 +13004,43 @@
           "bytes": 118784,
           "kind": "btree",
           "scope": "orders",
-          "seconds": 0.147
+          "seconds": 0.22
         },
         "ix2__idx": {
           "bytes": 552960,
           "kind": "btree",
           "scope": "orders",
-          "seconds": 0.16
+          "seconds": 0.185
         },
         "ix3__idx": {
           "bytes": 593920,
           "kind": "btree",
           "scope": "orders",
-          "seconds": 0.167
+          "seconds": 0.203
         },
         "ix4__idx": {
           "bytes": 659456,
           "kind": "btree",
           "scope": "orders",
-          "seconds": 0.193
+          "seconds": 0.247
         },
         "jx1_email__idx": {
           "bytes": 643072,
           "kind": "btree",
           "scope": "auditEvents",
-          "seconds": 0.218
+          "seconds": 0.278
         },
         "jx1_phone__idx": {
           "bytes": 57344,
           "kind": "btree",
           "scope": "auditEvents",
-          "seconds": 0.163
+          "seconds": 0.186
         },
         "jx2__idx": {
           "bytes": 700416,
           "kind": "btree",
           "scope": "auditEvents",
-          "seconds": 0.253
+          "seconds": 0.322
         }
       },
       "statistics": {}
@@ -13224,12 +13224,12 @@
           "scope": "cell_opening_"
         },
         {
-          "bytes": 2637824,
+          "bytes": 1589248,
           "keys": [
-            "(case when (`result_` in (_utf8mb4\\'PENDING\\',_utf8mb4\\'OPENED\\')) then `access_code_id_` end)"
+            "(case when (`result_` = _utf8mb4\\'PENDING\\') then `access_code_id_` end)"
           ],
           "kind": "functional",
-          "name": "cell_opening_code_live__uq",
+          "name": "cell_opening_code_pending__uq",
           "scope": "cell_opening_",
           "unique": true
         },
@@ -14349,12 +14349,12 @@
           "scope": "cell_opening_"
         },
         {
-          "bytes": 2637824,
+          "bytes": 1589248,
           "keys": [
-            "(case when (`result_` in (_utf8mb4\\'PENDING\\',_utf8mb4\\'OPENED\\')) then `access_code_id_` end)"
+            "(case when (`result_` = _utf8mb4\\'PENDING\\') then `access_code_id_` end)"
           ],
           "kind": "functional",
-          "name": "cell_opening_code_live__uq",
+          "name": "cell_opening_code_pending__uq",
           "scope": "cell_opening_",
           "unique": true
         },
@@ -15309,47 +15309,47 @@
           "bytes": 278528,
           "kind": "btree",
           "scope": "shipment_",
-          "seconds": 0.052
+          "seconds": 0.091
         },
         "ix2__idx": {
           "bytes": 1589248,
           "kind": "btree",
           "scope": "order_",
-          "seconds": 0.192
+          "seconds": 0.262
         },
         "ix3__idx": {
           "bytes": 1589248,
           "kind": "btree",
           "scope": "payment_",
-          "seconds": 0.161
+          "seconds": 0.221
         },
         "ix4__idx": {
           "bytes": 2637824,
           "kind": "btree",
           "scope": "cell_opening_",
-          "seconds": 0.214
+          "seconds": 0.31
         },
         "jx1_email__idx": {
           "bytes": 5783552,
           "kind": "functional",
           "scope": "audit_event_",
-          "seconds": 0.685
+          "seconds": 0.812
         },
         "jx1_phone__idx": {
           "bytes": 2637824,
           "kind": "functional",
           "scope": "audit_event_",
-          "seconds": 0.279
+          "seconds": 0.42
         },
         "jx2__idx": {
           "bytes": 4734976,
           "kind": "multi_valued",
           "scope": "audit_event_",
-          "seconds": 0.353
+          "seconds": 0.66
         }
       },
       "statistics": {
-        "analyze table audit_event_": 0.007
+        "analyze table audit_event_": 0.03
       }
     },
     "neo4j": {
@@ -15679,7 +15679,7 @@
           "state": "ONLINE"
         },
         {
-          "bytes": 319488,
+          "bytes": 327680,
           "keys": [],
           "kind": "lookup",
           "name": "node_label_lookup",
@@ -16062,7 +16062,7 @@
           "state": "ONLINE"
         },
         {
-          "bytes": 319488,
+          "bytes": 327680,
           "keys": [],
           "kind": "lookup",
           "name": "node_label_lookup",
@@ -16083,30 +16083,30 @@
           "bytes": 286720,
           "kind": "range",
           "scope": "Shipment",
-          "seconds": 0.271
+          "seconds": 0.288
         },
         "ix2__idx": {
           "bytes": 1875968,
           "kind": "range",
           "scope": "Order",
-          "seconds": 0.291
+          "seconds": 0.34
         },
         "ix3__idx": {
           "bytes": 1499136,
           "kind": "range",
           "scope": "Payment",
-          "seconds": 0.13
+          "seconds": 0.139
         },
         "ix4__idx": {
           "bytes": 2326528,
           "kind": "range",
           "scope": "CellOpening",
-          "seconds": 0.161
+          "seconds": 0.18
         }
       },
       "statistics": {
-        "call db.awaitIndexes(3600)": 0.024,
-        "call db.resampleOutdatedIndexes()": 0.02
+        "call db.awaitIndexes(3600)": 0.026,
+        "call db.resampleOutdatedIndexes()": 0.026
       }
     },
     "pg": {
@@ -16140,7 +16140,7 @@
           "scope": "access_code_"
         },
         {
-          "bytes": 12353536,
+          "bytes": 12550144,
           "keys": [
             "code_hmac_",
             "tstzrange(valid_from_, valid_to_, '[)'::text)"
@@ -16279,12 +16279,12 @@
           "scope": "cell_opening_"
         },
         {
-          "bytes": 1630208,
+          "bytes": 40960,
           "keys": [
             "access_code_id_"
           ],
           "kind": "unique",
-          "name": "cell_opening_code_live__uq",
+          "name": "cell_opening_code_pending__uq",
           "predicate": true,
           "scope": "cell_opening_"
         },
@@ -16932,7 +16932,7 @@
           "scope": "reservation_"
         },
         {
-          "bytes": 2048000,
+          "bytes": 2064384,
           "keys": [
             "cell_id_",
             "tstzrange(deposited_at_, collected_at_, '[)'::text)"
@@ -17175,7 +17175,7 @@
           "scope": "access_code_"
         },
         {
-          "bytes": 12353536,
+          "bytes": 12550144,
           "keys": [
             "code_hmac_",
             "tstzrange(valid_from_, valid_to_, '[)'::text)"
@@ -17344,12 +17344,12 @@
           "scope": "cell_opening_"
         },
         {
-          "bytes": 1630208,
+          "bytes": 40960,
           "keys": [
             "access_code_id_"
           ],
           "kind": "unique",
-          "name": "cell_opening_code_live__uq",
+          "name": "cell_opening_code_pending__uq",
           "predicate": true,
           "scope": "cell_opening_"
         },
@@ -18028,7 +18028,7 @@
           "scope": "reservation_"
         },
         {
-          "bytes": 2048000,
+          "bytes": 2064384,
           "keys": [
             "cell_id_",
             "tstzrange(deposited_at_, collected_at_, '[)'::text)"
@@ -18256,49 +18256,49 @@
           "bytes": 155648,
           "kind": "btree",
           "scope": "shipment_",
-          "seconds": 0.012
+          "seconds": 0.023
         },
         "ix2__idx": {
           "bytes": 1687552,
           "kind": "btree",
           "scope": "order_",
-          "seconds": 0.037
+          "seconds": 0.04
         },
         "ix3__idx": {
           "bytes": 1155072,
           "kind": "btree",
           "scope": "payment_",
-          "seconds": 0.015
+          "seconds": 0.02
         },
         "ix4__idx": {
           "bytes": 1794048,
           "kind": "btree",
           "scope": "cell_opening_",
-          "seconds": 0.023
+          "seconds": 0.03
         },
         "jx1_email__idx": {
           "bytes": 1335296,
           "kind": "btree",
           "scope": "audit_event_",
-          "seconds": 0.048
+          "seconds": 0.061
         },
         "jx1_phone__idx": {
           "bytes": 1081344,
           "kind": "btree",
           "scope": "audit_event_",
-          "seconds": 0.04
+          "seconds": 0.043
         },
         "jx2__idx": {
           "bytes": 614400,
           "kind": "gin",
           "scope": "audit_event_",
-          "seconds": 0.065
+          "seconds": 0.068
         }
       },
       "statement_timeout": "0",
       "statistics": {
-        "analyze audit_event_": 0.188,
-        "vacuum": 0.06
+        "analyze audit_event_": 0.204,
+        "vacuum": 0.055
       }
     }
   }

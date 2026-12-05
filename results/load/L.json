@@ -94,14 +94,14 @@
           "rows": 184685
         }
       },
-      "disk_bytes": 970399744,
+      "disk_bytes": 965980160,
       "distance_km": 251.601,
       "load_phases": {
-        "import": 162.8,
-        "index": 10.7,
-        "transform": 28.4
+        "import": 156.1,
+        "index": 16.4,
+        "transform": 40.7
       },
-      "load_seconds": 202.0,
+      "load_seconds": 213.2,
       "problem_count": 0,
       "problems": [],
       "tables": {
@@ -158,17 +158,7 @@
           "rows": 9
         }
       },
-      "verify_seconds": 100.4,
-      "warmup": {
-        "base": {
-          "restore_seconds": 3.0,
-          "warmup_seconds": 4.9
-        },
-        "idx": {
-          "restore_seconds": 3.0,
-          "warmup_seconds": 12.5
-        }
-      }
+      "verify_seconds": 168.1
     },
     "mysql": {
       "derived": {
@@ -177,15 +167,15 @@
           "rows": 2927711
         }
       },
-      "disk_bytes": 2833694720,
+      "disk_bytes": 2825306112,
       "distance_km": 251.322,
       "load_phases": {
-        "analyze": 0.1,
-        "data": 35.6,
+        "analyze": 0.2,
+        "data": 62.1,
         "foreign keys": 21.4,
-        "indexes": 42.3
+        "indexes": 62.1
       },
-      "load_seconds": 99.5,
+      "load_seconds": 145.8,
       "problem_count": 0,
       "problems": [],
       "tables": {
@@ -242,17 +232,7 @@
           "rows": 9
         }
       },
-      "verify_seconds": 133.7,
-      "warmup": {
-        "base": {
-          "restore_seconds": 3.4,
-          "warmup_seconds": 2.4
-        },
-        "idx": {
-          "restore_seconds": 2.9,
-          "warmup_seconds": 13.7
-        }
-      }
+      "verify_seconds": 239.4
     },
     "neo4j": {
       "derived": {
@@ -261,14 +241,14 @@
           "rows": 184685
         }
       },
-      "disk_bytes": 4184760320,
+      "disk_bytes": 4184752128,
       "distance_km": 251.603,
       "load_phases": {
-        "base": 19.7,
-        "import": 39.9,
-        "transform": 5.3
+        "base": 22.3,
+        "import": 42.8,
+        "transform": 6.5
       },
-      "load_seconds": 64.9,
+      "load_seconds": 71.6,
       "problem_count": 0,
       "problems": [],
       "tables": {
@@ -325,28 +305,18 @@
           "rows": 9
         }
       },
-      "verify_seconds": 331.3,
-      "warmup": {
-        "base": {
-          "restore_seconds": 7.7,
-          "warmup_seconds": 7.9
-        },
-        "idx": {
-          "restore_seconds": 8.0,
-          "warmup_seconds": 15.4
-        }
-      }
+      "verify_seconds": 504.1
     },
     "pg": {
       "derived": {},
-      "disk_bytes": 2852845235,
+      "disk_bytes": 2821109427,
       "distance_km": 251.505,
       "load_phases": {
-        "base": 109.6,
-        "copy": 28.7,
-        "vacuum": 1.1
+        "base": 137.8,
+        "copy": 33.6,
+        "vacuum": 1.5
       },
-      "load_seconds": 139.4,
+      "load_seconds": 172.9,
       "problem_count": 0,
       "problems": [],
       "tables": {
@@ -403,17 +373,7 @@
           "rows": 9
         }
       },
-      "verify_seconds": 74.5,
-      "warmup": {
-        "base": {
-          "restore_seconds": 3.1,
-          "warmup_seconds": 1.6
-        },
-        "idx": {
-          "restore_seconds": 3.0,
-          "warmup_seconds": 4.0
-        }
-      }
+      "verify_seconds": 121.4
     }
   },
   "equal": true,

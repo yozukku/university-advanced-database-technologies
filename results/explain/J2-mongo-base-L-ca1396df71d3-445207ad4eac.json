@@ -70,31 +70,31 @@
     "executionStats": {
       "executionSuccess": true,
       "nReturned": 21,
-      "executionTimeMillis": 1154,
+      "executionTimeMillis": 1724,
       "totalKeysExamined": 0,
       "totalDocsExamined": 2927711,
       "executionStages": {
         "isCached": false,
         "stage": "SUBPLAN",
         "nReturned": 21,
-        "executionTimeMillisEstimate": 1109,
+        "executionTimeMillisEstimate": 1679,
         "works": 2927734,
         "advanced": 21,
         "needTime": 2927712,
         "needYield": 0,
-        "saveState": 75,
-        "restoreState": 75,
+        "saveState": 90,
+        "restoreState": 90,
         "isEOF": 1,
         "inputStage": {
           "stage": "SORT",
           "nReturned": 21,
-          "executionTimeMillisEstimate": 1109,
+          "executionTimeMillisEstimate": 1671,
           "works": 2927734,
           "advanced": 21,
           "needTime": 2927712,
           "needYield": 0,
-          "saveState": 75,
-          "restoreState": 75,
+          "saveState": 90,
+          "restoreState": 90,
           "isEOF": 1,
           "sortPattern": {
             "at": 1,
@@ -123,13 +123,13 @@
               ]
             },
             "nReturned": 21,
-            "executionTimeMillisEstimate": 1067,
+            "executionTimeMillisEstimate": 1640,
             "works": 2927712,
             "advanced": 21,
             "needTime": 2927690,
             "needYield": 0,
-            "saveState": 75,
-            "restoreState": 75,
+            "saveState": 90,
+            "restoreState": 90,
             "isEOF": 1,
             "direction": "forward",
             "docsExamined": 2927711
@@ -164,7 +164,7 @@
       "$db": "bagazomat"
     },
     "serverInfo": {
-      "host": "3e937261ce17",
+      "host": "7db5d318b025",
       "port": 27017,
       "version": "8.0.38",
       "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
@@ -185,7 +185,7 @@
     "$clusterTime": {
       "clusterTime": {
         "$timestamp": {
-          "t": 1795301338,
+          "t": 1796437280,
           "i": 2
         }
       },
@@ -201,7 +201,7 @@
     },
     "operationTime": {
       "$timestamp": {
-        "t": 1795301338,
+        "t": 1796437280,
         "i": 2
       }
     }

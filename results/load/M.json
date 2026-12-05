@@ -94,14 +94,14 @@
           "rows": 18467
         }
       },
-      "disk_bytes": 95719424,
+      "disk_bytes": 95744000,
       "distance_km": 251.601,
       "load_phases": {
-        "import": 20.6,
-        "index": 1.8,
-        "transform": 3.4
+        "import": 19.8,
+        "index": 2.9,
+        "transform": 5.0
       },
-      "load_seconds": 25.8,
+      "load_seconds": 27.6,
       "problem_count": 0,
       "problems": [],
       "tables": {
@@ -158,7 +158,7 @@
           "rows": 9
         }
       },
-      "verify_seconds": 9.4
+      "verify_seconds": 16.8
     },
     "mysql": {
       "derived": {
@@ -170,12 +170,12 @@
       "disk_bytes": 366903296,
       "distance_km": 251.322,
       "load_phases": {
-        "analyze": 0.0,
-        "data": 5.2,
-        "foreign keys": 2.7,
-        "indexes": 5.2
+        "analyze": 0.2,
+        "data": 11.9,
+        "foreign keys": 4.3,
+        "indexes": 11.8
       },
-      "load_seconds": 13.1,
+      "load_seconds": 28.2,
       "problem_count": 0,
       "problems": [],
       "tables": {
@@ -232,7 +232,7 @@
           "rows": 9
         }
       },
-      "verify_seconds": 13.6
+      "verify_seconds": 24.2
     },
     "neo4j": {
       "derived": {
@@ -241,14 +241,14 @@
           "rows": 18467
         }
       },
-      "disk_bytes": 441810944,
+      "disk_bytes": 441802752,
       "distance_km": 251.603,
       "load_phases": {
-        "base": 2.7,
-        "import": 24.2,
-        "transform": 0.8
+        "base": 4.1,
+        "import": 30.6,
+        "transform": 1.0
       },
-      "load_seconds": 27.8,
+      "load_seconds": 35.6,
       "problem_count": 0,
       "problems": [],
       "tables": {
@@ -305,18 +305,18 @@
           "rows": 9
         }
       },
-      "verify_seconds": 32.3
+      "verify_seconds": 51.3
     },
     "pg": {
       "derived": {},
-      "disk_bytes": 301364915,
+      "disk_bytes": 298210995,
       "distance_km": 251.505,
       "load_phases": {
-        "base": 6.7,
-        "copy": 3.1,
-        "vacuum": 0.6
+        "base": 9.5,
+        "copy": 4.7,
+        "vacuum": 0.9
       },
-      "load_seconds": 10.4,
+      "load_seconds": 15.1,
       "problem_count": 0,
       "problems": [],
       "tables": {
@@ -373,7 +373,7 @@
           "rows": 9
         }
       },
-      "verify_seconds": 6.9
+      "verify_seconds": 11.6
     }
   },
   "equal": true,
