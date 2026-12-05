@@ -1,13 +1,13 @@
 {
- "sha": "eb197209bf3d9e1a93b972aa33acb574b140f0f0",
- "date": "2026-11-22T02:22:17Z",
+ "sha": "6d4f451a90e4da9d83b17e29acca899c12dcc7a4",
+ "date": "2026-12-05T06:02:52Z",
  "sizes": "XS",
  "exit": 0,
  "steps": [
   {
    "engine": null,
    "exit": 0,
-   "seconds": 0.48,
+   "seconds": 0.666,
    "size": "XS",
    "state_id": "ebbbe7a4b345e914d82a0e5d78892f3a388df9c5d2b1f8d5610fc05d2baa012e",
    "step": "data"
@@ -15,31 +15,31 @@
   {
    "engine": null,
    "exit": 0,
-   "seconds": 0.336,
+   "seconds": 0.608,
    "size": "XS",
-   "state_id": "3727a95322ae65e145cc66603bc7702a23cfd6036fd6a90dd28b1fd710c6d2a0",
+   "state_id": "86dfaf879ca63ced9b1b852f4d8374703ef286bcd68ae4432e4dfbd60a8fc52e",
    "step": "validate"
   },
   {
    "engine": "pg",
    "exit": 0,
-   "seconds": 3.809,
+   "seconds": 7.394,
    "size": "XS",
-   "state_id": "a9193fbda1dab3a2e505d9d4b06f1f3df7daea0552b99781d445abc5b2e8eb4b",
+   "state_id": "bf15b627b99a7938c168e62d9a3b24ca1fdada247e1d87d9bb8375fb2a77f2c7",
    "step": "load"
   },
   {
    "engine": "mysql",
    "exit": 0,
-   "seconds": 11.843,
+   "seconds": 24.376,
    "size": "XS",
-   "state_id": "db17c4d394e51b20871c270d4fc9aae25a9b630fe507a13f13f353d972ae71ff",
+   "state_id": "5a87caad5e4d06225be81af744059174c592cd2a9fc98384df62149280350640",
    "step": "load"
   },
   {
    "engine": "mongo",
    "exit": 0,
-   "seconds": 9.385,
+   "seconds": 12.943,
    "size": "XS",
    "state_id": "82cbe9c216a42c822c5a0591d5c8fdbb3e6dcf39fe9427aa571cf650ed28729e",
    "step": "load"
@@ -47,7 +47,7 @@
   {
    "engine": "neo4j",
    "exit": 0,
-   "seconds": 40.837,
+   "seconds": 52.599,
    "size": "XS",
    "state_id": "56cb7cf0ba11af96530acbabf95192056ce96fa2679faf31613010e434ffe5bb",
    "step": "load"
@@ -55,23 +55,23 @@
   {
    "engine": "pg",
    "exit": 0,
-   "seconds": 3.438,
+   "seconds": 3.881,
    "size": "XS",
-   "state_id": "a9193fbda1dab3a2e505d9d4b06f1f3df7daea0552b99781d445abc5b2e8eb4b",
+   "state_id": "bf15b627b99a7938c168e62d9a3b24ca1fdada247e1d87d9bb8375fb2a77f2c7",
    "step": "verify"
   },
   {
    "engine": "mysql",
    "exit": 0,
-   "seconds": 4.428,
+   "seconds": 5.642,
    "size": "XS",
-   "state_id": "db17c4d394e51b20871c270d4fc9aae25a9b630fe507a13f13f353d972ae71ff",
+   "state_id": "5a87caad5e4d06225be81af744059174c592cd2a9fc98384df62149280350640",
    "step": "verify"
   },
   {
    "engine": "mongo",
    "exit": 0,
-   "seconds": 3.668,
+   "seconds": 4.123,
    "size": "XS",
    "state_id": "82cbe9c216a42c822c5a0591d5c8fdbb3e6dcf39fe9427aa571cf650ed28729e",
    "step": "verify"
@@ -79,7 +79,7 @@
   {
    "engine": "neo4j",
    "exit": 0,
-   "seconds": 20.099,
+   "seconds": 22.254,
    "size": "XS",
    "state_id": "56cb7cf0ba11af96530acbabf95192056ce96fa2679faf31613010e434ffe5bb",
    "step": "verify"
@@ -87,31 +87,31 @@
   {
    "engine": null,
    "exit": 0,
-   "seconds": 0.55,
+   "seconds": 0.933,
    "size": "XS",
-   "state_id": "7866e030ec09c2568dc6191dab41217d2adb0f823a731b9ac99910afa7b60345",
+   "state_id": "6e1655709ba0db0cd113646c4c48a9a284a11502bb9a12214dae008b39e2af22",
    "step": "verify"
   },
   {
    "engine": "pg",
    "exit": 0,
-   "seconds": 5.87,
+   "seconds": 8.436,
    "size": "XS",
-   "state_id": "18b55306962acf117fe1c93846f797ec165fad5587c42f0fe83b10322e3b5233",
+   "state_id": "fc92c669094a33c8d619deaba0d2ddeb0d6346ce9b5db2c138d6edaa3a5ea259",
    "step": "snapshots"
   },
   {
    "engine": "mysql",
    "exit": 0,
-   "seconds": 9.352,
+   "seconds": 17.592,
    "size": "XS",
-   "state_id": "e4623d5d837c0af4aad43b5ad8a0c55b13804bb103194118e7cdf597391a8233",
+   "state_id": "03a572f7cd4081bda9b0acaea5680d26204e90804a4621f90163609f4266dd75",
    "step": "snapshots"
   },
   {
    "engine": "mongo",
    "exit": 0,
-   "seconds": 7.712,
+   "seconds": 9.389,
    "size": "XS",
    "state_id": "fd07fde89919f1291969faa770bbbccf51c9968758288eaa56839f3ae0878ac5",
    "step": "snapshots"
@@ -119,7 +119,7 @@
   {
    "engine": "neo4j",
    "exit": 0,
-   "seconds": 40.728,
+   "seconds": 46.218,
    "size": "XS",
    "state_id": "021377a5cbb3966b14377f000e718f72aaa7056e83575d5e68944bdb15f4c1fc",
    "step": "snapshots"
@@ -127,23 +127,23 @@
   {
    "engine": "pg",
    "exit": 0,
-   "seconds": 308.05,
+   "seconds": 368.962,
    "size": "XS",
-   "state_id": "18b55306962acf117fe1c93846f797ec165fad5587c42f0fe83b10322e3b5233",
+   "state_id": "fc92c669094a33c8d619deaba0d2ddeb0d6346ce9b5db2c138d6edaa3a5ea259",
    "step": "bench"
   },
   {
    "engine": "mysql",
    "exit": 0,
-   "seconds": 325.718,
+   "seconds": 620.6,
    "size": "XS",
-   "state_id": "e4623d5d837c0af4aad43b5ad8a0c55b13804bb103194118e7cdf597391a8233",
+   "state_id": "03a572f7cd4081bda9b0acaea5680d26204e90804a4621f90163609f4266dd75",
    "step": "bench"
   },
   {
    "engine": "mongo",
    "exit": 0,
-   "seconds": 315.195,
+   "seconds": 366.191,
    "size": "XS",
    "state_id": "fd07fde89919f1291969faa770bbbccf51c9968758288eaa56839f3ae0878ac5",
    "step": "bench"
@@ -151,7 +151,7 @@
   {
    "engine": "neo4j",
    "exit": 0,
-   "seconds": 766.452,
+   "seconds": 970.768,
    "size": "XS",
    "state_id": "021377a5cbb3966b14377f000e718f72aaa7056e83575d5e68944bdb15f4c1fc",
    "step": "bench"
@@ -159,23 +159,23 @@
   {
    "engine": "pg",
    "exit": 0,
-   "seconds": 6.628,
+   "seconds": 7.834,
    "size": "XS",
-   "state_id": "18b55306962acf117fe1c93846f797ec165fad5587c42f0fe83b10322e3b5233",
+   "state_id": "fc92c669094a33c8d619deaba0d2ddeb0d6346ce9b5db2c138d6edaa3a5ea259",
    "step": "explain"
   },
   {
    "engine": "mysql",
    "exit": 0,
-   "seconds": 6.78,
+   "seconds": 14.976,
    "size": "XS",
-   "state_id": "e4623d5d837c0af4aad43b5ad8a0c55b13804bb103194118e7cdf597391a8233",
+   "state_id": "03a572f7cd4081bda9b0acaea5680d26204e90804a4621f90163609f4266dd75",
    "step": "explain"
   },
   {
    "engine": "mongo",
    "exit": 0,
-   "seconds": 6.983,
+   "seconds": 7.953,
    "size": "XS",
    "state_id": "fd07fde89919f1291969faa770bbbccf51c9968758288eaa56839f3ae0878ac5",
    "step": "explain"
@@ -183,7 +183,7 @@
   {
    "engine": "neo4j",
    "exit": 0,
-   "seconds": 17.804,
+   "seconds": 22.558,
    "size": "XS",
    "state_id": "021377a5cbb3966b14377f000e718f72aaa7056e83575d5e68944bdb15f4c1fc",
    "step": "explain"
@@ -191,7 +191,7 @@
   {
    "engine": null,
    "exit": 0,
-   "seconds": 0.498,
+   "seconds": 0.911,
    "size": "XS",
    "state_id": null,
    "step": "qa"
@@ -199,7 +199,7 @@
   {
    "engine": null,
    "exit": 0,
-   "seconds": 0.345,
+   "seconds": 0.671,
    "size": null,
    "state_id": null,
    "step": "h1"
@@ -207,7 +207,7 @@
   {
    "engine": null,
    "exit": 0,
-   "seconds": 5.786,
+   "seconds": 10.699,
    "size": null,
    "state_id": null,
    "step": "charts"
@@ -215,7 +215,7 @@
   {
    "engine": null,
    "exit": 0,
-   "seconds": 7.74,
+   "seconds": 17.511,
    "size": null,
    "state_id": null,
    "step": "report"
