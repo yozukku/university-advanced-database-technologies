@@ -6,13 +6,13 @@
 <section class="slide bk" id="z-r5" data-title="Zapas: plan R5 w PostgreSQL" data-section="Zapas" data-backup>
   <header class="hd"><p class="kicker"><b>Z2</b> Zapas · EXPLAIN ANALYZE · R5 · PostgreSQL · rozmiar L · IDX</p><h2>R5: planista szacuje 3 razy więcej wierszy i zostaje przy skanie sekwencyjnym</h2></header>
   <pre data-plan></pre>
-  <p class="small" style="margin-top:16px">Plan BASE ma te same węzły; IX2 nie występuje w planie IDX. Wiersze: na jeden proces, ×3 to proces główny i dwa robocze.</p>
+  <p class="small" style="margin-top:16px">Plan BASE ma te same węzły; IX2 nie występuje w planie IDX. Szacunek dla order_: 79 966 wierszy, rzeczywiście 26 982. Wiersze: na jeden proces, ×3 to proces główny i dwa robocze.</p>
   <div class="note"><p>Plan IDX dla R5 w PostgreSQL. Indeks IX2 istnieje, ale optymalizator uznaje skan sekwencyjny za tańszy przy tej selektywności i i tak łączy wynik z całą tabelą rezerwacji.</p></div>
 </section>
 <section class="slide bk" id="z-threats" data-title="Zapas: zagrożenia trafności" data-section="Zapas" data-backup>
   <header class="hd"><p class="kicker"><b>Z3</b> Zapas</p><h2>Zagrożenia trafności</h2></header>
   <ul>
-    <li><b>Jedno stanowisko</b>AMD Ryzen 7 7840HS w stałym trybie cichym; przenosimy proporcje, nie wartości.</li>
+    <li><b>Jedno stanowisko</b>AMD Ryzen 7 7840HS w stałym trybie oszczędzania energii (bez turbo); przenosimy proporcje, nie wartości.</li>
     <li><b>Trzy przebiegi</b>Bez testu statystycznego; przy ilorazach bliskich 1 werdykt zależy od rozrzutu.</li>
     <li><b>Jeden klient</b>Bez pracy równoległej; blokady mogą zmienić kolejność w C3 i C4.</li>
     <li><b>Dane syntetyczne</b>Inna selektywność warunków może zmienić plan, np. w R5.</li>

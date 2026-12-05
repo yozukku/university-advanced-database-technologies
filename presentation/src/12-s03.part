@@ -41,8 +41,8 @@
         </g></svg></div>
       <pre>create index jx1_email__idx
   on audit_event_ ((actor_ -&gt;&gt; 'email'));</pre>
-      <p>Indeks wyrażenia obsługuje żądania RODO.</p>
+      <p>Indeks wyrażenia (JX1 z pomiaru) obsługuje żądania RODO.</p>
     </div>
   </div>
-  <div class="note"><p>Aplikacja powstała na PostgreSQL przed pomiarami, z trzech powodów. Ograniczenie EXCLUDE: dwie rezerwacje tej samej skrytki nie mogą nakładać się w czasie, bazę pilnuje tego sama. PostGIS: wyszukiwanie najbliższych automatów. jsonb: dziennik zdarzeń z migawką wykonawcy, indeksowany pod żądania RODO.</p><p>Czas: około 40 s.</p></div>
+  <div class="note"><p>Aplikacja powstała na PostgreSQL przed pomiarami, z trzech powodów. Ograniczenie EXCLUDE: dwie rezerwacje tej samej skrytki nie mogą nakładać się w czasie, bazę pilnuje tego sama. PostGIS: wyszukiwanie najbliższych automatów. jsonb: dziennik zdarzeń z migawką wykonawcy; indeks wyrażenia na e-mailu (JX1, konfiguracja IDX) obsługuje żądania RODO.</p><p>Czas: około 40 s.</p></div>
 </section>

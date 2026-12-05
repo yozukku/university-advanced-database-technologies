@@ -331,7 +331,7 @@
     const rest = tot - by.bench - by.verify - by.load - by.snapshots;
     const segs = [['bench', by.bench, 'pomiary'], ['verify', by.verify, 'weryfikacja'], ['load', by.load, 'ładowanie'], ['snap', by.snapshots + rest, 'migawki, plany, reszta']];
     const hm = v => { const m = Math.round(v / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
-    tb.innerHTML = `<div class="lbl"><span>Łączny czas dla L, S i M: 3 wywołania</span><b>${hm(tot)}</b></div><div class="track"></div><div class="keys"></div>`;
+    tb.innerHTML = `<div class="lbl"><span>Łączny czas dla L, S i M: 3 wywołania, bez kroku report</span><b>${hm(tot)}</b></div><div class="track"></div><div class="keys"></div>`;
     const tr = tb.querySelector('.track'), ks = tb.querySelector('.keys');
     const shades = ['var(--accent)', 'oklch(0.45 0.006 264)', 'oklch(0.62 0.006 264)', 'oklch(0.76 0.004 264)'];
     segs.forEach(([k, v, t], i) => {
@@ -350,15 +350,16 @@
     const host = document.querySelector('[data-chart="h1"]');
     const [sv, w, h] = svgIn(host);
     const cells = D.h1.cells.filter(c => c.size === 'L');
-    const off = { pg: -21, mysql: -7, mongo: 7, neo4j: 21 };
+    const off = { pg: -19.5, mysql: -6.5, mongo: 6.5, neo4j: 19.5 };
     const pw = (w - 64) / 2;
     const P = [
       { ox: 0, rows: ['R4', 'R5', 'R6', 'R7', 'J2', 'J4'], t: 'SELECT · skala logarytmiczna', X: logS(0.0001, 2, 96, pw - 20), ticks: [[0.0001, '0,0001'], [0.001, '0,001'], [0.01, '0,01'], [0.1, '0,1'], [1, '1']], hint: '← szybciej z indeksem' },
       { ox: pw + 64, rows: ['C2', 'C3', 'C4', 'C6', 'J1', 'U1', 'U5'], t: 'INSERT i UPDATE · skala liniowa', X: linS(0.9, 1.9, 96, pw - 20), ticks: [[0.9, '0,9'], [1, '1'], [1.2, '1,2'], [1.4, '1,4'], [1.6, '1,6'], [1.8, '1,8']], hint: 'wolniej z indeksem →' }];
-    const rh = 56, y0 = 64;
+    const rh = 60, y0 = 64;
     const lgd = s('g', {}, sv);
-    let lx = w - 4 * 190;
-    E.forEach(e => { engLabel(lgd, e, lx, 24, 20); lx += 190; });
+    let lx = 0;
+    E.forEach(e => { engLabel(lgd, e, lx, 24, 20); lx += lgd.lastChild.getBBox().width + 28 + 40; });
+    lgd.setAttribute('transform', `translate(${w - lx + 40} 0)`);
     s('text', { x: 0, y: 24, class: 'lab' }, sv, 'Iloraz średnich czasów IDX / BASE; 1 = bez zmiany');
     P.forEach((p, pi) => {
       const g = s('g', { transform: `translate(${p.ox} 0)` }, sv);
@@ -415,7 +416,7 @@
     const sl = document.getElementById('s-demo');
     sl.querySelectorAll('img[data-shot]').forEach(im => { im.src = window.SHOTS[im.dataset.shot]; im.decoding = 'async'; });
     const targets = [[540, 800], [470, 340], [880, 540], [980, 540]];
-    const zooms = [[0, 900, 1.25], [0, 0, 1.35], [1440, 592, 1.68], [1440, 592, 1.68]];
+    const zooms = [[0, 700, 1.25], [0, 0, 1.35], [1440, 592, 1.68], [1440, 592, 1.68]];
     const k = 1100 / 1440;
     const cur = sl.querySelector('.cursor');
     const zm = sl.querySelector('.zoom');
