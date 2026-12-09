@@ -8,6 +8,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from bench.check.parquet import connect
+from bench.transform.neo4j.transform import RELATIONSHIPS
 
 TABLES = (
     "lockermat_", "lockermat_opening_hours_", "lockermat_cell_", "tariff_", "customer_", "order_", "reservation_",
@@ -147,3 +148,9 @@ def canonical_rows(directory, schema):
             yield from batches(db.execute(query), name)
         for _, (id_, changes) in batches(db.execute("select id_, changes_ from audit_event_"), None):
             yield "changes_new_", (id_, string_values(changes))
+
+
+def relations(directory):
+    with connect(directory, TABLES) as db:
+        return {kind: db.execute(f"select count(*) from ({query})").fetchone()[0]
+                for kind, query in RELATIONSHIPS.items()}

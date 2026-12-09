@@ -22,6 +22,23 @@
         "rows": 18467
       }
     },
+    "relations": {
+      "ABOUT": 2770,
+      "AT_CELL": 2770,
+      "COMPENSATES": 0,
+      "HAS_CELL": 10000,
+      "HAS_CODE": 198534,
+      "HAS_HOURS": 1225,
+      "HAS_LEG": 110809,
+      "HAS_PAYMENT": 101576,
+      "IN_CELL": 110809,
+      "OPENED_FOR": 50441,
+      "OPENED_WITH": 109265,
+      "PLACED": 92342,
+      "PRICED_BY": 92342,
+      "REFUND_OF": 9234,
+      "SHIPS_TO": 18467
+    },
     "tables": {
       "access_code_": {
         "hash": "2a50e73a6d2c894942e933d3010e6da6fdee72f01b3070d14d862fcd5b5e3534",

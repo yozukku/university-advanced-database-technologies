@@ -22,6 +22,23 @@
         "rows": 184685
       }
     },
+    "relations": {
+      "ABOUT": 27703,
+      "AT_CELL": 27703,
+      "COMPENSATES": 0,
+      "HAS_CELL": 100000,
+      "HAS_CODE": 1985358,
+      "HAS_HOURS": 12250,
+      "HAS_LEG": 1108108,
+      "HAS_PAYMENT": 1015765,
+      "IN_CELL": 1108108,
+      "OPENED_FOR": 513393,
+      "OPENED_WITH": 1083667,
+      "PLACED": 923423,
+      "PRICED_BY": 923423,
+      "REFUND_OF": 92342,
+      "SHIPS_TO": 184685
+    },
     "tables": {
       "access_code_": {
         "hash": "1fbdb37a9b70df1d8a4796e4b83dc5e01030b90792e4bd2aa636b66ea24574fb",

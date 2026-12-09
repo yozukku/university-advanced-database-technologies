@@ -22,6 +22,23 @@
         "rows": 9235
       }
     },
+    "relations": {
+      "ABOUT": 1385,
+      "AT_CELL": 1385,
+      "COMPENSATES": 0,
+      "HAS_CELL": 5000,
+      "HAS_CODE": 99266,
+      "HAS_HOURS": 612,
+      "HAS_LEG": 55405,
+      "HAS_PAYMENT": 50787,
+      "IN_CELL": 55405,
+      "OPENED_FOR": 24717,
+      "OPENED_WITH": 55134,
+      "PLACED": 46170,
+      "PRICED_BY": 46170,
+      "REFUND_OF": 4617,
+      "SHIPS_TO": 9235
+    },
     "tables": {
       "access_code_": {
         "hash": "7bd3ae1c5af3a7952994ac597de43b11332cc55c51587cb011cd730ffaa6e3da",

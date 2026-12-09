@@ -16,6 +16,7 @@ from bench.scenarios.qhash import drivers, policy
 LOCK = ".bench-lock"
 HOST = {"macos": "ZTB_HOST_MACOS", "model": "ZTB_HOST_MODEL", "orbstack": "ZTB_HOST_ORBSTACK"}
 REFLINK = "head -c 65536 /dev/zero > /probe/a && cp --reflink=always /probe/a /probe/b"
+DISK = "grep ' /probe ' /proc/self/mountinfo; lsblk -J -l -o NAME,MAJ:MIN,PKNAME,MODEL,TRAN,ROTA"
 VERSIONS = {
     "pg": "show server_version",
     "mysql": "select version()",
@@ -58,6 +59,36 @@ def reflink(client):
         volume.remove(force=True)
 
 
+def probe(client, directory):
+    container = client.containers.run(HELPER, ["sh", "-euc", DISK], detach=True, network_mode="none",
+                                      platform=container_platform(),
+                                      mounts=[Mount("/probe", directory, type="bind", read_only=True)])
+    try:
+        return container.logs(stderr=False).decode() if container.wait()["StatusCode"] == 0 else ""
+    finally:
+        container.remove(force=True)
+
+
+def disk(client, directory):
+    try:
+        output = probe(client, directory)
+    except docker.errors.DockerException:
+        return {}
+    mount, _, listing = output.partition("\n")
+    if not listing:
+        return {}
+    try:
+        fields = mount.split()
+        separator = fields.index("-")
+        devices = json.loads(listing)["blockdevices"]
+        partition = next((entry for entry in devices if entry["maj:min"] == fields[2]), {})
+        whole = next((entry for entry in devices if entry["name"] == partition.get("pkname")), partition)
+        return {"root": directory, "source": fields[separator + 2], "filesystem": fields[separator + 1],
+                "model": whole.get("model"), "transport": whole.get("tran"), "rotational": whole.get("rota")}
+    except (ValueError, KeyError, IndexError, TypeError):
+        return {}
+
+
 def image(client, reference):
     try:
         found = client.images.get(reference)
@@ -81,6 +112,7 @@ def describe(client, timeout):
                    "kernel": info.get("KernelVersion"), "architecture": info.get("Architecture"), "cpus": info.get("NCPU"),
                    "memory_bytes": info.get("MemTotal"), "storage_driver": info.get("Driver")},
         "reflink": reflink(client),
+        "disk": disk(client, info.get("DockerRootDir")),
         "runner": {"python": platform.python_version(), "drivers": drivers(),
                    "service": {key: services["runner"].get(key) for key in ("cpus", "platform")}},
         "policy": policy(timeout),

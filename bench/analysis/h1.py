@@ -36,14 +36,15 @@ def plan_key(size, cell):
 def evaluate(kind, size, base, idx, names, found):
     entry = {"set": kind, "size": size, "base_mean": base and base.get("mean"), "idx_mean": idx and idx.get("mean"),
              "base_censored": bool(base) and base["state"] == "censored", "ratio": None, "direction": None,
-             "plan": None, "holds": None, "complete": False}
+             "plan": None, "holds": None, "overlap": None, "complete": False}
     if not idx or idx["state"] != "complete" or not base or base["state"] == "incomplete":
         return entry
     if entry["base_censored"]:
-        entry |= {"direction": "faster", "base_seconds": base["seconds"]}
+        entry |= {"direction": "faster", "base_seconds": base["seconds"], "overlap": False}
     else:
         entry |= {"ratio": idx["mean"] / base["mean"],
-                  "direction": "faster" if idx["mean"] < base["mean"] else "slower" if idx["mean"] > base["mean"] else "equal"}
+                  "direction": "faster" if idx["mean"] < base["mean"] else "slower" if idx["mean"] > base["mean"] else "equal",
+                  "overlap": idx["min"] <= base["max"] and base["min"] <= idx["max"]}
     if kind != READS:
         return entry | {"holds": entry["direction"] == "slower", "complete": True}
     used = found.get(plan_key(size, idx))

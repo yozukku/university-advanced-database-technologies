@@ -10,7 +10,7 @@ def cell(engine, config, scenario, seconds, statuses=("ok", "ok", "ok")):
     entry = {"engine": engine, "config": config, "scenario": scenario, "qhash": f"q-{scenario}",
              "state_id": f"s-{engine}-{config}", "seconds": list(seconds), "statuses": list(statuses)}
     if list(statuses) == ["ok"] * 3:
-        return entry | {"state": "complete", "mean": sum(seconds) / 3}
+        return entry | {"state": "complete", "mean": sum(seconds) / 3, "min": min(seconds), "max": max(seconds)}
     return entry | {"state": "censored"}
 
 
@@ -65,13 +65,22 @@ def test_a_faster_read_without_the_index_does_not_hold():
     assert (found["direction"], found["plan"], found["holds"]) == ("faster", False, False)
 
 
+def test_overlap_compares_the_min_max_ranges_of_base_and_idx():
+    qa, plans = holding()
+    replace(qa, "pg", "idx", "C3", [1.0, 1.1, 1.2])
+    replace(qa, "pg", "base", "C3", [1.15, 1.3, 1.4])
+    replace(qa, "mysql", "idx", "C3", [2.0, 2.1, 2.2])
+    replace(qa, "mysql", "base", "C3", [1.5, 1.6, 1.9])
+    assert [entry(qa, plans, "C3", engine)["overlap"] for engine in ("pg", "mysql")] == [True, False]
+
+
 def test_a_base_read_timeout_holds():
     qa, plans = holding()
     replace(qa, "mongo", "base", "J2", [600.3, None, None], ("timeout", "skipped", "skipped"))
     replace(qa, "mongo", "idx", "J2", [300.0] * 3)
     found = entry(qa, plans, "J2", "mongo")
     assert (found["base_censored"], found["ratio"], found["direction"], found["holds"]) == (True, None, "faster", True)
-    assert found["base_seconds"] == [600.3, None, None]
+    assert found["base_seconds"] == [600.3, None, None] and found["overlap"] is False
 
 
 def test_a_base_write_timeout_does_not_hold():

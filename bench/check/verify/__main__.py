@@ -6,7 +6,7 @@ from pathlib import Path
 
 from bench.gen.profiles import load_profile
 
-from .canonical import DERIVED, TABLES, canonical_rows, digest, kinds, read_schema
+from .canonical import DERIVED, TABLES, canonical_rows, digest, kinds, read_schema, relations
 from .engines import ENGINES
 from .results import read, record, write
 
@@ -101,6 +101,7 @@ def compare(size, directory):
         "canonical": {
             "tables": {table: canonical.get(table, EMPTY) for table in TABLES},
             "derived": {name: canonical.get(name, EMPTY) for name in DERIVED},
+            "relations": relations(directory),
         },
         "equal": not failures,
     })
