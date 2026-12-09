@@ -1,11 +1,13 @@
 import json
 import re
+import textwrap
 from pathlib import Path
 
 from bench.report.indexes import complete, milliseconds
 
 MISSING = "brak danych"
 LINES = 6
+WIDTH = 83
 CONFIGS = {"base": "BASE", "idx": "IDX"}
 PG_ACCESS = re.compile(r"^\s*(?:->\s+)?((?:Parallel )?(?:Seq|Index|Index Only|Bitmap Heap|Bitmap Index) Scan .*?)"
                        r"\s+\(cost=[^)]*\)\s+\(actual time=[^ ]+ (rows=\d+ loops=\d+)\)")
@@ -76,18 +78,26 @@ def neo4j(document):
 EXCERPTS = {"pg": pg, "mysql": mysql, "mongo": mongo, "neo4j": neo4j}
 
 
-def excerpt(results, scenario, engine, config, size):
+def excerpt(results, scenario, engine, config, size, limit=LINES):
     found = sorted((Path(results) / "explain").glob(f"{scenario}-{engine}-{config}-{size}-*.json"))
     if not found:
         return [MISSING]
     lines = EXCERPTS[engine](json.loads(found[-1].read_text(encoding="utf-8")))
-    return lines[:LINES] + (["…"] if len(lines) > LINES else [])
+    return lines[:limit] + (["…"] if len(lines) > limit else [])
 
 
-def plan(results, scenario, engine, size, caption):
-    parts = {label: excerpt(results, scenario, engine, config, size) for config, label in CONFIGS.items()}
+def folded(line):
+    indent = line[:len(line) - len(line.lstrip())]
+    return textwrap.wrap(line.lstrip().replace(" loops=", "\u00a0loops="), WIDTH, initial_indent=indent,
+                         subsequent_indent=indent + "    ",
+                         break_long_words=False, break_on_hyphens=False) or [line]
+
+
+def plan(results, scenario, engine, size, caption, configs=tuple(CONFIGS), limit=LINES):
+    parts = {CONFIGS[config]: excerpt(results, scenario, engine, config, size, limit) for config in configs}
     body = MISSING if all(lines == [MISSING] for lines in parts.values()) else "\n\n".join(
-        "\n".join([f"{label}:", *(f"  {line}" for line in lines)]) for label, lines in parts.items())
+        "\n".join([f"{label}:", *(part for line in lines for part in folded(f"  {line}"))])
+        for label, lines in parts.items())
     name = f"plan-{scenario}-{engine}"
     return f"::: {{#fig:{name} .figure .listing}}\n```\n{body}\n```\n\n{caption}\n:::"
 

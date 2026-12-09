@@ -2,6 +2,7 @@ import csv
 import json
 from pathlib import Path
 
+from bench.analysis.strip import shown
 from bench.report.crud import summed
 from bench.report.dataset import ENGINES, markdown, number, significant
 from bench.report.indexes import position, read
@@ -26,28 +27,30 @@ def cells(results, size):
 
 
 def order(scenario):
-    return OPS.index(scenario[0]), int(scenario[1:])
+    return (OPS + "J").index(scenario[0]), int(scenario[1:])
 
 
-def crud_means(results):
+def size_means(results, operations=OPS, engines=tuple(ENGINES)):
     found = {size: cells(results, size) for size in SIZES}
-    names = sorted({key[0] for size in SIZES for key in found[size] if key[0][0] in OPS}, key=order)
+    names = sorted({key[0] for size in SIZES for key in found[size] if key[0][0] in operations}, key=order)
     if not names:
         return None
     rows = []
     for scenario in names:
-        large = {engine: found["L"][scenario, engine, "idx"] for engine in ENGINES
-                 if (scenario, engine, "idx") in found["L"]}
-        best = min(large, key=large.get) if large else None
+        best = {}
+        for size in SIZES:
+            times = {engine: found[size][scenario, engine, "idx"] for engine in engines
+                     if (scenario, engine, "idx") in found[size]}
+            best[size] = min(times, key=times.get) if times else None
         row = [scenario]
-        for engine in ENGINES:
+        for engine in engines:
             for size in SIZES:
                 value = found[size].get((scenario, engine, "idx"))
                 text = "—" if value is None else significant(value)
-                row.append(f"**{text}**" if size == "L" and engine == best else text)
+                row.append(f"**{text}**" if engine == best[size] else text)
         rows.append(row)
-    header = ["Scen."] + [f"{name} {size}" if size == "S" else size for name in ENGINES.values() for size in SIZES]
-    return markdown(header, rows, ["---"] + ["--:"] * 12)
+    header = ["Scen."] + [f"{ENGINES[engine]} {size}" if size == "S" else size for engine in engines for size in SIZES]
+    return markdown(header, rows, ["---"] + ["--:"] * len(engines) * len(SIZES))
 
 
 def pairs(results, scenarios, engines):
@@ -146,6 +149,33 @@ def verdicts(results):
                          for verdict, names in groups.items())
 
 
+def growth(results, scenario, engine, small="S", large="L"):
+    before = cells(results, small).get((scenario, engine, "idx"))
+    after = cells(results, large).get((scenario, engine, "idx"))
+    return None if before is None or after is None else number(after / before, 1)
+
+
+def growths(results, scenarios, engines=tuple(ENGINES), small="S", large="L"):
+    before, after = cells(results, small), cells(results, large)
+    found = [after[scenario, engine, "idx"] / before[scenario, engine, "idx"]
+             for scenario in scenarios for engine in engines
+             if (scenario, engine, "idx") in before and (scenario, engine, "idx") in after]
+    return f"{number(min(found), 1)}–\u2060{number(max(found), 1)}" if found else None
+
+
+def excess(results, scenario, other, engine, size="L"):
+    found = cells(results, size)
+    if (scenario, engine, "idx") not in found or (other, engine, "idx") not in found:
+        return None
+    return number((found[scenario, engine, "idx"] / found[other, engine, "idx"] - 1) * 100)
+
+
+def multiple(results, scenario, engine, size="L"):
+    found = {other: mean for (name, other, config), mean in cells(results, size).items()
+             if name == scenario and config == "idx"}
+    return shown(found[engine] / min(found.values())) if engine in found else None
+
+
 def duration(results):
     path = Path(results) / "full-run.jsonl"
     if not path.is_file():
@@ -155,7 +185,8 @@ def duration(results):
 
 
 TABLES = {
-    "crud-means": crud_means,
+    "crud-means": size_means,
+    "json-means": lambda results: size_means(results, "J", JSON_ENGINES),
     "ba-core": lambda results: pairs(results, CORE_PAIRS, tuple(ENGINES)),
     "ba-json": lambda results: pairs(results, ("J1", "J2", "J3", "J4", "J5", "J6"), JSON_ENGINES),
     "access-L": access,
@@ -163,4 +194,5 @@ TABLES = {
 }
 
 
-VALUES = {"h1": h1_count, "ms": ms, "verdicts": verdicts, "duration": duration}
+VALUES = {"h1": h1_count, "ms": ms, "verdicts": verdicts, "duration": duration, "growth": growth, "growths": growths,
+          "excess": excess, "multiple": multiple}

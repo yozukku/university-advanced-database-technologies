@@ -14,15 +14,17 @@ Celem jest porównanie operacji CRUD w dwóch relacyjnych SZBD (PostgreSQL 17, M
 
 | Ocena | Wymaganie regulaminu | Realizacja | Rozdz. |
 |---|---|---|---|
-| 3.0 | Opis SZBD, zalety i wady, udogodnienia i ograniczenia, obszary biznesowe | 4 SZBD, dwie tabele porównawcze | 2 |
+| 3.0 | Cel i zakres pracy | cel, zakres i przypadek biznesowy | 1 |
+| 3.0 | Opis SZBD, zalety i wady, udogodnienia i ograniczenia, obszary biznesowe | 4 SZBD, tabele porównawcze | 2 |
 | 3.0 | Awaryjność, bezpieczeństwo, migracje, integracje, skalowalność | tabela teoretyczna | 2 |
 | 3.0, 4.0 | Zbiór danych, co najmniej 10 tabel relacyjnych | 13 tabel, diagram ER | 3 |
 | 3.0 | Aplikacja testowa: wymagania, technologie, działanie | aplikacja testowa i aplikacja Kwit | 4 |
 | 3.0, 4.0 | Co najmniej 24 scenariusze, po 6 na operację CRUD, średnia z 3 prób | 26 scenariuszy CRUD i 6 JSON, średnia z 3 przebiegów | 5 |
-| 3.0, 4.0 | Cztery SZBD, rozmiary 500 tys., 1 mln i 10 mln rekordów | rozmiary S, M i L | 3, 6 |
-| 4.0 | Co najmniej dwa modele danych | relacyjny, dokumentowy, grafowy | 3 |
+| 3.0, 4.0 | Cztery SZBD; mały, średni i duży zbiór (np. 10 tys., 100 tys. i 1 mln rekordów na 3.0, 500 tys., 1 mln i 10 mln na 4.0) | rozmiary S, M i L: 500 tys., 1 mln i 10 mln rekordów | 3, 6 |
+| 3.0 | Wyniki: opis i wizualizacja | tabele, wykresy i ich omówienie; prezentacja | 6–9 |
+| 4.0 | Co najmniej dwa modele danych | relacyjny, dokumentowy, grafowy | 3, 6.3, 11 |
 | 4.0 | Indeksy, porównanie przed i po, analiza EXPLAIN | konfiguracje BASE i IDX, plany | 7 |
-| 4.0 | Rozszerzona analiza wyników i wnioski | mechanizm każdego wyniku | 6–9, 11 |
+| 4.0 | Rozszerzona analiza wyników i wnioski | mechanizm wybranych wyników | 6–9, 11 |
 | 5.0 | Dane półstrukturalne (JSON) | dziennik `audit_event_` | 8 |
 | 5.0 | Hipoteza badawcza | H1 o indeksach | 9 |
 | 5.0 | Automatyzacja testów i generowania wyników | jedno polecenie `make full` | 10 |
@@ -30,6 +32,6 @@ Celem jest porównanie operacji CRUD w dwóch relacyjnych SZBD (PostgreSQL 17, M
 
 : Wymagania regulaminu i ich realizacja w sprawozdaniu {#tab:zakres}
 
-Szczegóły, pełne tabele wyników, wszystkie wykresy i teksty zapytań zawiera osobny dokument „Materiały dodatkowe” (rozdz. M1–M14). Kod źródłowy jest w repozytorium projektu.
+Szczegóły, pełne tabele wyników, wykresy pozostałych scenariuszy i teksty zapytań zawiera osobny dokument „Materiały dodatkowe” (rozdz. M1–M14). Kod źródłowy jest w repozytorium projektu.
 
 [^regulamin]: Politechnika Krakowska, „Zaawansowane technologie baz danych – Regulamin zajęć”, rok akademicki 2026/27, studia niestacjonarne, §3.

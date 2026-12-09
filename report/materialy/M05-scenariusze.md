@@ -19,7 +19,7 @@ Flagi w tabelach:
 - BA — pomiar w konfiguracjach BASE i IDX; pozostałe scenariusze mierzymy tylko w IDX;
 - H1-S, H1-I, H1-U — zbiory SELECT, INSERT i UPDATE hipotezy H1 (rozdz. M10).
 
-Kolumna „Indeks IDX” podaje dla odczytu indeks dodany w IDX, który go obsługuje, a dla zapisu dodane indeksy, które zapis utrzymuje (rozdz. M7).
+Kolumna „Indeks IDX” podaje dla odczytu indeks dodany w IDX, który go obsługuje, a dla zapisu dodane indeksy, które zapis utrzymuje (rozdz. M7). Dla usunięć kolumna ma „—”; dodane indeksy, z których usunięcia usuwają wpisy, wymienia tab. {{ ref("tab:idx-zestaw") }} sprawozdania.
 
 ## Scenariusze podstawowe
 
@@ -31,10 +31,10 @@ C2 dopisuje 100 000 wpisów do kodów aktywnych i ważnych w chwili T0: 3 763 ko
 
 ## Scenariusze JSON
 
-@Tab:scenarios-json zawiera 6 scenariuszy na dzienniku zdarzeń `audit_event_` z migawką aktora `actor_` i listą zmian `changes_` w JSON. Wynikają one z obowiązków RODO (dostęp do danych osoby, pseudonimizacja) i retencji dziennika.
+@Tab:scenarios-json zawiera 6 scenariuszy na dzienniku zdarzeń `audit_event_` (migawka aktora `actor_` i lista zmian `changes_` w JSON), wynikających z obowiązków RODO i retencji dziennika.
 
 {{ dataset("scenarios-json", "Scenariusze JSON w PostgreSQL, MySQL i MongoDB") }}
 
 ## Konfiguracje pomiaru
 
-W konfiguracji IDX mierzymy wszystkie scenariusze, a w BASE tylko scenariusze z flagą BA: 11 podstawowych i 4 JSON. Na jeden rozmiar daje to 122 komórki IDX (26 × 4 SZBD i 6 × 3 SZBD) i 56 komórek BASE (11 × 4 i 4 × 3). Komórka ma trzy przebiegi mierzone. Scenariusze z flagą BA tworzą zbiory hipotezy H1 oraz dwa scenariusze poza rozstrzygnięciem, U3 i J5 (rozdz. M10).
+W IDX mierzymy wszystkie scenariusze, a w BASE tylko 11 podstawowych i 4 JSON z flagą BA. Na rozmiar daje to 122 komórki IDX (26 × 4 i 6 × 3) i 56 komórek BASE (11 × 4 i 4 × 3). Scenariusze BA tworzą zbiory H1 i dwa scenariusze poza rozstrzygnięciem, U3 i J5 (rozdz. M10).

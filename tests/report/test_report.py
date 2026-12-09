@@ -13,8 +13,8 @@ from bench.report import document, slides
 from bench.report.document import MISSING, ReportError
 
 FIXTURE = Path(__file__).with_name("results-S")
-MAIN_MISSING = 17
-EXTRA_MISSING = 83
+MAIN_MISSING = 21
+EXTRA_MISSING = 52
 
 
 def parse(markdown, label="3"):
@@ -27,6 +27,11 @@ def parse(markdown, label="3"):
 
 def strings(blocks):
     return [node["c"] for node in document.nodes(blocks) if node["t"] == "Str"]
+
+
+def joined(blocks):
+    return "".join(" " if node["t"] == "Space" else node["c"] for node in document.nodes(blocks)
+                   if node["t"] in ("Str", "Space"))
 
 
 def docx_text(path):
@@ -86,6 +91,38 @@ def test_chapter_needs_one_top_heading():
         parse("# Jeden\n\n# Dwa\n")
 
 
+def test_single_letter_words_keep_the_next_word_in_text_tables_and_captions_but_not_in_headings():
+    blocks = parse("\n".join([
+        "# Zbiór i modele", "", "Czas w ms.", "", "| Kolumna |", "|---|", "| średnia z 3 prób |", "",
+        ": Czas w ms i liczba {#tab:czas}", "", "::: {#fig:wykres .figure}", "![](wykres.png)", "", "Wykres w skali",
+        ":::"]))
+    document.tie(blocks)
+    found = joined(blocks)
+    assert "3. Zbiór i modele" in found and "Czas w\u00a0ms." in found and "średnia z\u00a03 prób" in found
+    assert "Tab.\u00a03.1. Czas w\u00a0ms i\u00a0liczba" in found and "Rys.\u00a03.1. Wykres w\u00a0skali" in found
+
+
+def test_ref_marker_takes_the_number_from_the_main_report():
+    markers = document.cross_markers({"fig:R3": "6.2", "tab:models": "6.4"})
+    text = 'rys. {{ ref("fig:R3") }} i tab. {{ ref("tab:models") }} sprawozdania'
+    assert document.resolve(text, FIXTURE, "x.md", markers) == "rys. 6.2 i tab. 6.4 sprawozdania"
+
+
+@pytest.mark.parametrize("main", [None, {"fig:R8": "6.3"}])
+def test_ref_marker_fails_without_its_target_in_the_main_report(main):
+    with pytest.raises(ReportError, match="nierozwiązany znacznik"):
+        document.resolve('rys. {{ ref("fig:R3") }}', FIXTURE, "x.md", document.cross_markers(main))
+
+
+def test_hand_written_numbers_must_name_a_figure_or_table_of_the_main_report():
+    main = {"fig:R3": "6.2", "fig:R8": "6.3", "tab:models": "6.4"}
+    document.cross_check("Rys. 6.2, 6.3 sprawozdania, tab. 6.4 sprawozdania i rys. M6.9.", main, "x.md")
+    with pytest.raises(ReportError, match=r"x\.md:2: nieznane odwołanie do sprawozdania rys\. 6\.5"):
+        document.cross_check("Wstęp.\nZob. rys. 6.2 i 6.5 sprawozdania.", main, "x.md")
+    with pytest.raises(ReportError, match=r"tab\. 6\.2"):
+        document.cross_check("Zob. tab. 6.2 sprawozdania.", main, "x.md")
+
+
 def test_report_builds_from_s_only_results(tmp_path):
     document.build(FIXTURE, tmp_path)
     paragraphs, media = docx_text(tmp_path / "sprawozdanie.docx")
@@ -96,9 +133,9 @@ def test_report_builds_from_s_only_results(tmp_path):
     assert any(text.startswith("6. Wyniki CRUD") for text in toc)
     assert any(text.startswith("12. Harmonogram i podział prac") for text in toc)
     assert any(text.startswith("Rys.\u00a03.1. Diagram ER: 13 tabel") for text in texts)
-    assert any(text.startswith("Rys.\u00a03.2. Model grafowy w Neo4j") for text in texts)
+    assert any(text.startswith("Rys.\u00a03.3. Model grafowy w\u00a0Neo4j") for text in texts)
     assert any(text.startswith("Tab.\u00a03.1. Liczba rekordów") for text in texts)
-    assert any(text.startswith("Tab.\u00a06.1. Średni czas z 3 przebiegów") for text in texts)
+    assert any(text.startswith("Tab.\u00a06.1. Średni czas z\u00a03 przebiegów") for text in texts)
     assert any(text.startswith("Politechnika Krakowska, „Zaawansowane") for text in texts)
     assert "500\u00a0000" in texts and "`" not in "".join(texts) and len(media) == 5
     assert texts.count(MISSING) == MAIN_MISSING
@@ -110,9 +147,9 @@ def test_report_builds_from_s_only_results(tmp_path):
     toc = [text for style, text in paragraphs if style.startswith("TOC") or style.startswith("Contents")]
     assert any(text.startswith("M6. Wyniki CRUD") for text in toc)
     assert any(text.startswith("M14. Teksty zapytań") for text in toc)
-    assert any(text.startswith("Rys.\u00a0M2.1. Diagram ERD: przegląd 13 tabel") for text in texts)
+    assert any(text.startswith("Rys.\u00a0M2.2. Diagram ERD: sieć automatów") for text in texts)
     assert any(text.startswith("Tab.\u00a0M6.2. Średnie czasy scenariuszy odczytu") for text in texts)
-    assert "R2" in texts and len(media) == 10 and texts.count(MISSING) == EXTRA_MISSING
+    assert "R2" in texts and len(media) == 7 and texts.count(MISSING) == EXTRA_MISSING
     assert (tmp_path / "materialy-dodatkowe.pdf").read_bytes().startswith(b"%PDF")
 
 
@@ -120,7 +157,7 @@ def test_report_without_results_renders_brak_danych(tmp_path):
     document.build(tmp_path / "missing", tmp_path)
     counts = [[text for _, text in docx_text(tmp_path / f"{name}.docx")[0]].count(MISSING)
               for name in ("sprawozdanie", "materialy-dodatkowe")]
-    assert counts == [MAIN_MISSING + 2, EXTRA_MISSING + 6]
+    assert counts == [MAIN_MISSING + 4, EXTRA_MISSING + 4]
 
 
 def test_presentation_opens(tmp_path):

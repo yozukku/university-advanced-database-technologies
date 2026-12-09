@@ -25,7 +25,7 @@ Projekt ma dwie aplikacje. Aplikacja testowa (katalog `bench/`) generuje dane, �
 - Przedłużenie opłaconego przechowania o 1–3 pełne doby, najwyżej do 14 dni łącznie, z płatnością i kontrolą nakładania się rezerwacji.
 - Anulowanie opłaconej rezerwacji z pełnym zwrotem, dopóki bagaż nie trafi do skrytki.
 - **Wyślij**: paczka z automatu nadania do automatu odbioru dla odbiorcy wskazanego imieniem, nazwiskiem i numerem telefonu. W profilu deweloperskim przycisk symuluje kuriera.
-- **Do odbioru**: paczki do klienta, którego numer telefonu jest numerem odbiorcy, z kodem odbioru i zdalnym otwarciem skrytki.
+- **Odbiór** (ekran „Do odbioru”): paczki do klienta, którego numer telefonu jest numerem odbiorcy, z kodem odbioru i zdalnym otwarciem skrytki.
 - Automatyczne wygaśnięcie nieopłaconego zamówienia po terminie płatności.
 
 ## Wymagania niefunkcjonalne
@@ -33,7 +33,7 @@ Projekt ma dwie aplikacje. Aplikacja testowa (katalog `bench/`) generuje dane, �
 ### Aplikacja testowa
 
 - Powtarzalność: ten sam profil daje te same dane i te same parametry scenariuszy. Każdy scenariusz bierze „teraz” z parametru T0, a nie z zegara.
-- Jednakowe warunki: w czasie pomiaru działa tylko jedna baza. Każda baza ma te same limity kontenera (6 CPU, 8 GB pamięci), a obrazy mają ustalony digest.
+- Jednakowe warunki: w czasie pomiaru działa tylko jedna baza. Każda baza ma te same limity kontenera (6 CPU, 8 GiB pamięci), a obrazy mają ustalony digest.
 - Limit czasu: przebieg trwa najwyżej 600 s. Po przekroczeniu aplikacja testowa przerywa polecenie w bazie i zapisuje status `timeout`.
 - Wznawianie: wynik każdego przebiegu trafia od razu do `results/runs.jsonl`. Przerwany pomiar po ponownym uruchomieniu mierzy tylko brakujące przebiegi.
 - Przenośność: host potrzebuje tylko Dockera i make. Generator, bazy, pomiary i budowanie dokumentów działają w kontenerach.
@@ -52,10 +52,6 @@ Projekt ma dwie aplikacje. Aplikacja testowa (katalog `bench/`) generuje dane, �
 Aplikacja testowa działa w Pythonie 3.13, a zależności instaluje uv 0.13.8. Testowane SZBD to PostgreSQL 17 z PostGIS 3.6.4, MySQL 8.4, MongoDB 8.0 i Neo4j 5.26 Community. Backend Kwitu korzysta z Javy 21, Spring Boot 4.1.3, Maven 3.10.1, Spring Data JPA z Hibernate i Flyway. Frontend to moduły ES i TypeScript budowane przez Vite 8 na Node.js 22, bez frameworka interfejsu: logowanie `oidc-client-ts`, mapa MapLibre GL z kafelkami OpenFreeMap, kod QR `qrcode-generator` i font Hanken Grotesk. Logowanie obsługuje Keycloak 26.4. Sprawozdanie buduje Pandoc 3.1.11 z LibreOffice 25.2, a prezentację python-pptx.
 
 @Tab:biblioteki zestawia wszystkie bezpośrednie zależności z plików `pyproject.toml`, `app/backend/pom.xml`, `app/frontend/package.json` i `e2e/package.json`. Wersje Pythona pochodzą z `uv.lock`, a wersje npm z `package-lock.json`. Maven nie ma pliku blokady: wersje zależności bez numeru w `pom.xml` ustala Spring Boot 4.1.3 (`spring-boot-starter-parent`), a tabela podaje wersje rozwiązane przez Maven.
-
-```{=openxml}
-<w:p><w:pPr><w:pageBreakBefore/><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>
-```
 
 | Plik | Biblioteka | Wersja | Zastosowanie |
 |---|---|---|---|
@@ -98,7 +94,7 @@ Aplikacja testowa działa w Pythonie 3.13, a zależności instaluje uv 0.13.8. T
 
 Wszystkie usługi działają w Dockerze na hoście ARM64 lub x86-64. Dwa pliki Compose dzielą projekt na część pomiarową i aplikację.
 
-`compose.bench.yaml` ma usługi `pg`, `mysql`, `mongo` i `neo4j`. Każda baza ma własny profil Compose, własny wolumin danych, konfigurację z `docker/conf/` i limit 6 CPU oraz 8 GB pamięci. Obrazy MySQL, MongoDB i Neo4j mają ustalony digest. PostgreSQL ma własny obraz `docker/postgres-postgis/`: `postgres:17` z ustalonym digestem i pakietem PostGIS w ustalonej wersji. MongoDB działa jako jednowęzłowy zbiór replik, bo transakcje go wymagają. Usługa `runner` uruchamia aplikację testową. Widzi gniazdo Dockera, więc sama zatrzymuje, uruchamia i odtwarza bazy. Migawkę BASE lub IDX zapisuje kopia zatrzymanego woluminu (`cp -a --reflink=auto`) w kontenerze pomocniczym. Usługa `report` ma Pandoc i LibreOffice i buduje wykresy, sprawozdanie i prezentację.
+`compose.bench.yaml` ma usługi `pg`, `mysql`, `mongo` i `neo4j`. Każda baza ma własny profil Compose, własny wolumin danych, konfigurację z `docker/conf/` i limit 6 CPU oraz 8 GiB pamięci. Obrazy MySQL, MongoDB i Neo4j mają ustalony digest. PostgreSQL ma własny obraz `docker/postgres-postgis/`: `postgres:17` z ustalonym digestem i pakietem PostGIS w ustalonej wersji. MongoDB działa jako jednowęzłowy zbiór replik, bo transakcje go wymagają. Usługa `runner` uruchamia aplikację testową. Widzi gniazdo Dockera, więc sama zatrzymuje, uruchamia i odtwarza bazy. Migawkę BASE lub IDX zapisuje kopia zatrzymanego woluminu (`cp -a --reflink=auto`) w kontenerze pomocniczym. Usługa `report` ma Pandoc i LibreOffice i buduje wykresy, sprawozdanie i prezentację.
 
 `compose.app.yaml` uruchamia Kwit poleceniem `make app-up`: `postgres` (ten sam obraz z PostGIS), `keycloak` (import realmu `bagazomat`, własny wolumin), `backend` (Spring Boot) i `frontend` (Vite). Każda usługa ma healthcheck, a `depends_on` uruchamia backend dopiero po bazie i Keycloak, a frontend po backendzie. Porty są dostępne tylko na `localhost`: aplikacja na 5173, API na 8080, Keycloak na 8081.
 
@@ -120,4 +116,4 @@ Scenariusz to moduł Pythona z jednym zapytaniem na bazę i wspólnym selektorem
 
 ### Aplikacja Kwit
 
-Kwit ma cztery sekcje: Przechowaj, Wyślij, Do odbioru i Moje, z trasami w hashu adresu (`#/rezerwacja`, `#/wysylka`, `#/odbior`, `#/moje`). Testy end-to-end Playwright przechodzą przechowanie (płatność, kod, otwarcie, „Tylko coś wyjmuję”, przedłużenie, odbiór), odmowę BLIK, ostrzeżenie o godzinach otwarcia i wysyłkę aż do odbioru przez drugie konto. Zrzuty ekranu zawiera rozdz. 4 sprawozdania.
+Kwit ma cztery sekcje: Przechowaj, Wyślij, Odbiór i Moje, z trasami w hashu adresu (`#/rezerwacja`, `#/wysylka`, `#/odbior`, `#/moje`). Testy end-to-end Playwright przechodzą przechowanie (płatność, kod, otwarcie, „Tylko coś wyjmuję”, przedłużenie, odbiór), odmowę BLIK, ostrzeżenie o godzinach otwarcia i wysyłkę aż do odbioru przez drugie konto. Zrzuty ekranu zawiera rozdz. 4 sprawozdania.

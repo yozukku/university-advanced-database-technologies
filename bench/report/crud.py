@@ -27,13 +27,28 @@ def milliseconds(found, key):
     return significant(found[key]) if key in found else "—"
 
 
+def spreads(results):
+    path = Path(results) / "qa.json"
+    found = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    return {size: {(cell["scenario"], cell["engine"]): (cell["min"] * 1000, cell["max"] * 1000)
+                   for cell in found[size]["cells"] if cell["config"] == "idx" and cell["state"] == "complete"}
+            for size in SIZES if size in found}
+
+
+def ranged(found, spread, key):
+    if key not in found:
+        return "—"
+    low, high = spread[key]
+    return f"{significant(found[key])} ({significant(low)}–{significant(high)})"
+
+
 def operation(results, op):
-    found = means(results)
+    found, spread = means(results), spreads(results)
     names = sorted({scenario for cells in found.values() for scenario, _ in cells if scenario[0] == op}, key=order)
-    rows = [[scenario, size, *(milliseconds(cells, (scenario, engine)) for engine in ENGINES)]
+    rows = [[f"{scenario}\u00a0{size}", *(ranged(cells, spread[size], (scenario, engine)) for engine in ENGINES)]
             for scenario in names for size, cells in found.items()]
-    header = ["Scenariusz", "Rozmiar", *(f"{name} [ms]" for name in ENGINES.values())]
-    return markdown(header, rows, ["---", "---"] + ["--:"] * len(ENGINES)) if rows else None
+    header = ["Scenariusz", *(f"{name} [ms]" for name in ENGINES.values())]
+    return markdown(header, rows, ["---"] + ["--:"] * len(ENGINES)) if rows else None
 
 
 def slope(points):
@@ -99,13 +114,9 @@ def clean_clone(results):
     if not path.is_file():
         return None
     found = json.loads(path.read_text())
-    totals = {}
-    for (_, step), seconds in summed(found["steps"]).items():
-        totals[step] = totals.get(step, 0) + seconds
     rows = [["Commit", f"`{found['sha'][:12]}`"], ["Data", found["date"]],
             ["Polecenie", f"`make full SIZES={found['sizes']}`"], ["Kod wyjścia", str(found["exit"])],
-            *([f"`{step}` [s]", number(totals[step], 1)] for step in STEPS if step in totals),
-            ["**Razem [s]**", f"**{number(sum(totals.values()), 1)}**"]]
+            ["**Razem [s]**", f"**{number(sum(summed(found['steps']).values()), 1)}**"]]
     return markdown(["Pozycja", "Wartość"], rows, ["---", "---"])
 
 

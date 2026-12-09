@@ -1,14 +1,12 @@
 # Zbiór danych i modele danych
 
-Wszystkie cztery SZBD dostają ten sam zbiór danych Bagażomatu w trzech modelach: relacyjnym (PostgreSQL i MySQL), dokumentowym (MongoDB) i grafowym (Neo4j). Tabele i przykłady w tym rozdziale powstają automatycznie: liczby rekordów i skróty z wyników ładowania, odwzorowanie MySQL ze skryptów DDL i mapy indeksów, a przykładowe dokumenty z transformacji danych do MongoDB.
+Wszystkie cztery SZBD dostają ten sam zbiór danych Bagażomatu w trzech modelach: relacyjnym (PostgreSQL i MySQL), dokumentowym (MongoDB) i grafowym (Neo4j). Tabele i przykłady w tym rozdziale powstają automatycznie: skróty tabel z wyników ładowania, odwzorowanie MySQL ze skryptów DDL i mapy indeksów, a przykładowe dokumenty z transformacji danych do MongoDB.
 
 ## Schemat relacyjny
 
-Schemat ma 13 tabel: 12 tabel sieci przechowalni i tabelę `audit_event_` z dziennikiem zdarzeń w JSON. @Fig:erd-przeglad pokazuje wszystkie tabele z kluczami głównymi i obcymi, a @fig:erd-legenda objaśnia oznaczenia. Pełne kolumny tabel pokazują diagramy pięciu stref [@fig:erd-siec; @fig:erd-klient; @fig:erd-zamowienie; @fig:erd-dostep; @fig:erd-dziennik].
+Schemat ma 13 tabel: 12 tabel sieci przechowalni i tabelę `audit_event_` z dziennikiem zdarzeń w JSON. Wszystkie tabele z kluczami głównymi i obcymi pokazuje rys. {{ ref("fig:erd-przeglad") }} sprawozdania. @Fig:erd-legenda objaśnia oznaczenia diagramów, a pełne kolumny tabel pokazują diagramy pięciu stref, od @fig:erd-siec do @fig:erd-dziennik.
 
 Źródłem schematu jest plik `docs/design/schema.sql` w składni PostgreSQL. Reguł biznesowych pilnuje sama baza: klucze główne i obce, ograniczenia CHECK i UNIQUE, częściowe indeksy unikalne i pięć ograniczeń wykluczających EXCLUDE. Wykluczenia nie dopuszczają do nakładania się w czasie rezerwacji jednej skrytki, okresów taryf jednego rozmiaru i faktycznego zajęcia skrytki. Nie dopuszczają też dwóch aktywnych kodów tego samego celu w jednej rezerwacji ani tego samego skrótu kodu w nakładających się oknach ważności. Położenie automatu to punkt PostGIS w układzie WGS 84 (SRID 4326). Kwoty mają typ `numeric`, a znaczniki czasu typ `timestamptz`.
-
-![Diagram ERD: przegląd 13 tabel z kluczami](report/assets/erd/przeglad.png){#fig:erd-przeglad}
 
 ![Legenda diagramów ERD](report/assets/erd/legenda.png){#fig:erd-legenda}
 
@@ -44,9 +42,7 @@ Przed ładowaniem `make validate` sprawdza pliki Parquet w DuckDB, bez uruchamia
 
 ## Rozmiary zbioru danych
 
-Rekord to wiersz jednej z 13 tabel. @Tab:volume podaje liczbę rekordów w każdej tabeli dla każdego zmierzonego rozmiaru. Suma 13 tabel wynosi dokładnie 500 000 (S), 1 000 000 (M) i 10 000 000 (L) rekordów. Liczby w tabeli to wiersze odtworzone z baz po załadowaniu (`results/load/<rozmiar>.json`). Rozmiar XS (20 000 rekordów) służy tylko testom i nie wchodzi do wyników.
-
-{{ dataset("volume", "Liczba rekordów w tabelach zbioru danych") }}
+Rekord to wiersz jednej z 13 tabel. Tab. {{ ref("tab:volume") }} sprawozdania podaje liczbę rekordów w każdej tabeli dla każdego zmierzonego rozmiaru. Suma 13 tabel wynosi dokładnie 500 000 (S), 1 000 000 (M) i 10 000 000 (L) rekordów. Liczby w tabeli to wiersze odtworzone z baz po załadowaniu (`results/load/<rozmiar>.json`). Rozmiar XS (20 000 rekordów) służy tylko testom i nie wchodzi do wyników.
 
 ## Model dokumentowy
 
@@ -64,13 +60,11 @@ Walidatory `$jsonSchema` sprawdzają typy, pola wymagane i wartości wyliczeniow
 
 ## Model grafowy
 
-Neo4j ma 13 etykiet węzłów i 15 typów relacji (@fig:graf). Etykieta `Shipment` nie tworzy osobnych węzłów: węzeł zamówienia przesyłki ma obie etykiety, `Order` i `Shipment`. Relacja `SHIPS_TO` łączy punkt nadania z punktem odbioru. Węzeł `AuditEvent` nie ma relacji. Jego pola `actor` i `changes` są tekstem JSON, bo właściwość węzła w Neo4j nie może zawierać zagnieżdżonej mapy.
+Neo4j ma 13 etykiet węzłów i 15 typów relacji (rys. {{ ref("fig:graf") }} sprawozdania). Etykieta `Shipment` nie tworzy osobnych węzłów: węzeł zamówienia przesyłki ma obie etykiety, `Order` i `Shipment`. Relacja `SHIPS_TO` łączy automat nadania z automatem odbioru. Węzeł `AuditEvent` nie ma relacji. Jego pola `actor` i `changes` są tekstem JSON, bo właściwość węzła w Neo4j nie może zawierać zagnieżdżonej mapy.
 
 Wiersz tabeli to węzeł, a klucz obcy to relacja. Wyjątkiem jest `shipment_`: jego kolumny są właściwościami węzła zamówienia z etykietą `Shipment`. Relacja `SHIPS_TO` to dane pochodne, jak `shipLinks` w MongoDB. Niektóre węzły przechowują też id powiązanego węzła jako właściwość, np. `Order.customerId`, bo właściwość można indeksować. Weryfikacja sprawdza, że taka właściwość wskazuje ten sam węzeł co relacja.
 
 Unikalne `id` każdej etykiety pełni rolę klucza głównego. Neo4j Community nie ma ograniczeń istnienia właściwości, więc poprawność danych zapewnia PostgreSQL przed importem. Rezerwacja skrytki zwiększa właściwość `_guard` węzła `Cell`, co blokuje węzeł do końca transakcji. Pól JSON zapisanych jako tekst nie da się przeszukiwać po kluczu ani indeksować, dlatego Neo4j nie wykonuje scenariuszy JSON (rozdz. M8).
-
-![Model grafowy w Neo4j: etykiety węzłów z tabelami kanonicznymi i typy relacji](report/assets/graph/model.png){#fig:graf}
 
 ## Odwzorowanie schematu w MySQL
 
@@ -94,8 +88,6 @@ Dane ładuje `LOAD DATA` bez kluczy obcych. Klucze obce, indeksy funkcyjne i wyz
 
 Po załadowaniu `make verify` odtwarza z każdej bazy 13 tabel w postaci kanonicznej. PostgreSQL i MySQL czytają tabele wprost, MongoDB rozwija dokumenty osadzone, a Neo4j czyta węzły i końce relacji. Wartości przechodzą normalizację: czas to milisekundy UTC, kwoty to grosze, skrót kodu to tekst szesnastkowy, punkt to długość i szerokość geograficzna, a JSON jest parsowany, więc kolejność kluczy nie ma znaczenia. Skrót SHA-256 tabeli to suma skrótów jej wierszy modulo 2^256, więc kolejność wierszy też nie ma znaczenia.
 
-@Tab:parity podaje początek skrótu każdej tabeli. Skrót w komórce oznacza, że PostgreSQL, MySQL, MongoDB i Neo4j dały ten sam skrót co dane kanoniczne z plików Parquet. Każda różnica przerywa `make verify` błędem. Weryfikacja sprawdza też dane pochodne: `shipLinks` i id automatów w MongoDB, `SHIPS_TO` w Neo4j oraz `changes_new_` w MySQL. Ostatni wiersz tabeli podaje odległość Kraków Główny – Warszawa Centralna, którą każda baza liczy własną funkcją. Wynik musi mieścić się w przedziale 250–253 km. @Tab:load podaje czas ładowania i rozmiar bazy na dysku.
+@Tab:parity podaje początek skrótu każdej tabeli. Skrót w komórce oznacza, że PostgreSQL, MySQL, MongoDB i Neo4j dały ten sam skrót co dane kanoniczne z plików Parquet. Każda różnica przerywa `make verify` błędem. Weryfikacja sprawdza też dane pochodne: `shipLinks` i id automatów w MongoDB, `SHIPS_TO` w Neo4j oraz `changes_new_` w MySQL. Ostatni wiersz tabeli podaje odległość Kraków Główny – Warszawa Centralna, którą każda baza liczy własną funkcją. Wynik musi mieścić się w przedziale 250–253 km. Czas ładowania i rozmiar bazy na dysku podaje tab. {{ ref("tab:load") }} sprawozdania.
 
 {{ dataset("parity", "Skróty SHA-256 tabel (pierwsze 12 znaków) równe w czterech SZBD") }}
-
-{{ dataset("load", "Czas ładowania i rozmiar bazy na dysku") }}

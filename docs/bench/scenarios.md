@@ -470,7 +470,7 @@ FOREACH (code IN [item IN $codes WHERE item.leg = 'DESTINATION'] |
 RETURN oc.id, dc.id
 ```
 
-### C5 — tworzenie (INSERT)
+### C5 — tworzenie (UPSERT)
 
 Synchronizacja 10 000 klientów według identyfikatora Keycloak w transakcjach po 100: połowa istnieje i dostaje nowy telefon i regulamin, połowa zostaje wstawiona
 

@@ -10,7 +10,11 @@
 
 **Neo4j 5.26 Community** to grafowa baza danych w modelu grafu właściwości. Węzeł wskazuje bezpośrednio swoich sąsiadów, więc przejście po relacji nie wymaga indeksu[^neo-native]. Zapytania pisze się w języku Cypher[^neo-cypher]. Edycja Community na licencji GPLv3 działa na jednym serwerze, nie ma ról ani kopii online, a spośród ograniczeń integralności obsługuje tylko unikalność właściwości[^neo-constraints]. Właściwość nie może być mapą[^neo-types].
 
-@Tab:zalety zestawia zalety, wady, udogodnienia i ograniczenia, a @tab:teoria część teoretyczną: awaryjność, bezpieczeństwo, migracje, integracje, skalowalność i obszary biznesowe. Pełny opis każdego SZBD według jedenastu punktów, ze 150 źródłami, zawiera rozdz. M1.
+Pełny opis każdego SZBD według jedenastu punktów, ze 150 źródłami, zawiera rozdz. M1.
+
+## Zalety, wady, udogodnienia i ograniczenia
+
+@Tab:zalety zestawia zalety, wady, udogodnienia i ograniczenia czterech SZBD.
 
 | Cecha | PostgreSQL 17 | MySQL 8.4 LTS | MongoDB 8.0 | Neo4j 5.26 Community |
 |---|---|---|---|---|
@@ -21,6 +25,10 @@
 
 : Zalety, wady, udogodnienia i ograniczenia czterech SZBD. Źródło: opracowanie własne na podstawie dokumentacji producentów {#tab:zalety}
 
+## Awaryjność, bezpieczeństwo, migracje, integracje i skalowalność
+
+@Tab:teoria zestawia część teoretyczną: model i transakcje, awaryjność, bezpieczeństwo, migracje, integracje i skalowalność.
+
 | Cecha | PostgreSQL 17 | MySQL 8.4 LTS | MongoDB 8.0 | Neo4j 5.26 Community |
 |---|---|---|---|---|
 | Model i transakcje | obiektowo-relacyjny; ACID, domyślnie READ COMMITTED | relacyjny; ACID w InnoDB, domyślnie REPEATABLE READ | dokumentowy (BSON); atomowy dokument, ACID na wielu dokumentach | graf właściwości; ACID |
@@ -28,13 +36,22 @@
 | Bezpieczeństwo | role, RLS, SCRAM, TLS[^pg-roles] | role, SHA-256, TLS, szyfrowanie InnoDB[^my-roles] | RBAC, SCRAM, TLS; szyfrowanie plików i audyt w Enterprise[^mg-authz] | użytkownicy bez ról, TLS[^neo-users] |
 | Migracje | pg_dump, pg_upgrade, transakcyjny DDL[^pg-dump] | mysqldump, MySQL Shell, clone; atomowy, ale nietransakcyjny DDL[^my-dump] | mongodump, mongoimport, Relational Migrator[^mg-dump] | import CSV i zrzut offline[^neo-import] |
 | Integracje | libpq, FDW, dekodowanie logiczne[^pg-fdw] | sterowniki Connector, X DevAPI[^my-conn] | sterowniki, strumienie zmian, Kafka[^mg-cs] | Bolt, HTTP, Kafka, Spark[^neo-kafka] |
-| Skalowalność | zapytania równoległe, partycje, repliki do odczytu[^pg-parallel] | partycje, repliki, Group Replication[^my-gr] | wbudowany sharding, repliki do odczytu | jeden serwer, tylko w pionie[^neo-cluster] |
+| Skalowalność | zapytania równoległe, partycje, repliki do odczytu[^pg-parallel] | partycje, repliki, Group Replication[^my-gr] | wbudowany sharding, repliki do odczytu[^mg-shard] | jeden serwer, tylko w pionie[^neo-cluster] |
+
+: Awaryjność, bezpieczeństwo, migracje, integracje i skalowalność czterech SZBD {#tab:teoria}
+
+## Obszary biznesowe
+
+@Tab:obszary podaje typowe obszary biznesowych zastosowań każdego SZBD i jego rolę w projekcie.
+
+| Cecha | PostgreSQL 17 | MySQL 8.4 LTS | MongoDB 8.0 | Neo4j 5.26 Community |
+|---|---|---|---|---|
 | Obszary biznesowe | systemy transakcyjne, rezerwacje, GIS[^pg-about] | serwisy WWW, SaaS, LAMP[^my-why] | katalogi, treści, IoT, aplikacje mobilne[^mg-usecases] | oszustwa, rekomendacje, sieci, grafy wiedzy[^neo-usecases] |
 | Rola w projekcie | pomiary i aplikacja Kwit | pomiary | pomiary | pomiary bez scenariuszy JSON |
 
-: Awaryjność, bezpieczeństwo, migracje, integracje, skalowalność i obszary biznesowe czterech SZBD {#tab:teoria}
+: Obszary biznesowe czterech SZBD i ich rola w projekcie {#tab:obszary}
 
-Z @tab:teoria wynika podział ról. PostgreSQL i MySQL dają pełne bezpieczeństwo oparte na rolach i dojrzałe narzędzia migracji, więc pasują do systemów transakcyjnych. MongoDB jako jedyny skaluje zapis wbudowanym shardingiem i sam przełącza repliki po awarii. Neo4j Community działa tylko na jednym serwerze, bez replikacji i bez ról, więc nadaje się do analiz sieci, a nie do głównej bazy usługi. Dla Bagażomatu, który potrzebuje transakcji, reguł integralności i danych przestrzennych, najlepiej pasuje PostgreSQL.
+Z @tab:teoria i @tab:obszary wynika podział ról. PostgreSQL i MySQL dają pełne bezpieczeństwo oparte na rolach i dojrzałe narzędzia migracji, więc pasują do systemów transakcyjnych. MongoDB jako jedyny skaluje zapis wbudowanym shardingiem i sam przełącza repliki po awarii. Neo4j Community działa tylko na jednym serwerze, bez replikacji i bez ról, więc nadaje się do analiz sieci, a nie do głównej bazy usługi. Dla Bagażomatu, który potrzebuje transakcji, reguł integralności i danych przestrzennych, najlepiej pasuje PostgreSQL.
 
 [^pg-whatis]: Dokumentacja PostgreSQL 17, rozdz. 1, <https://www.postgresql.org/docs/17/intro-whatis.html>.
 [^pg-mvcc]: Dokumentacja PostgreSQL 17, rozdz. 13.1, <https://www.postgresql.org/docs/17/mvcc-intro.html>.

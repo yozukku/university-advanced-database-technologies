@@ -10,6 +10,11 @@ SCHEMA = Path("docs/design/schema.sql")
 INDEXES = Path("docs/bench/indexes.yaml")
 DDL = {engine: Path(f"bench/ddl/{engine}/base/tables.sql") for engine in ("pg", "mysql")}
 CATALOGUE = Path("docs/bench/scenarios.md")
+TRANSFORM = Path("bench/transform/neo4j/transform.py")
+RELATION = re.compile(r'\("([A-Z_]+)", "(\w+_)", \("\w+", "(\w+_)"\), \("\w+", "(\w+_)"\)\)')
+TABLE_BODY = re.compile(r"create table (\w+)\s*\(\n(.*?)\n\);", re.DOTALL)
+SCHEMA_COLUMN = re.compile(r"^ {4}(\w+_)\s+(.*)$")
+EXACTLY_ONE = re.compile(r"num_nonnulls\((\w+_), (\w+_)\) = 1")
 SAMPLES = {"order": Path("bench/load/tests/golden/shipment_order.json"),
            "audit": Path("bench/load/tests/golden/audit_event.json")}
 CREATE_TABLE = re.compile(r"^create table (\w+)", re.MULTILINE)
@@ -23,6 +28,13 @@ KINDS = {
 }
 INLINE = 72
 NBSP = " "
+BOUND = re.compile(r"(?<=\d) (?=\d{3}\b|h\b)")
+COLLECTIONS = {"lockermats": "lockermat_", "tariffs": "tariff_", "customers": "customer_", "orders": "order_",
+               "incidents": "incident_", "auditEvents": "audit_event_", "shipLinks": None}
+
+
+def bound(text):
+    return BOUND.sub(NBSP, text)
 
 
 def number(value, digits=0):
@@ -110,6 +122,70 @@ def loading(results):
             cells += [measured(data, engine, "load_seconds", 1, 1), measured(data, engine, "disk_bytes", 1_000_000, 1)]
         rows.append(cells)
     return markdown(header, rows)
+
+
+def documents(data, collection):
+    table = COLLECTIONS[collection]
+    return data["canonical"]["tables"][table]["rows"] if table else data["canonical"]["derived"]["shipLinks"]["rows"]
+
+
+def nodes(data):
+    return sum(table["rows"] for name, table in data["canonical"]["tables"].items() if name != "shipment_")
+
+
+def stored(results):
+    found = {size: data for size, data in loads(results).items() if "derived" in data["canonical"]}
+    if not found:
+        return None
+    rows = [[f"`{collection}`" + (" (dane pochodne)" if COLLECTIONS[collection] is None else ""),
+             *(number(documents(data, collection)) for data in found.values())] for collection in COLLECTIONS]
+    rows.append(["**Razem**",
+                 *(f"**{number(sum(documents(data, collection) for collection in COLLECTIONS))}**"
+                   for data in found.values())])
+    return markdown(["Kolekcja MongoDB", *(f"{size} [dokumenty]" for size in found)], rows)
+
+
+def required():
+    found, pairs = {}, {}
+    for name, body in TABLE_BODY.findall(SCHEMA.read_text(encoding="utf-8")):
+        for line in body.splitlines():
+            if column := SCHEMA_COLUMN.match(line):
+                found[name, column.group(1)] = bool(re.search(r"not null|primary key", column.group(2)))
+        for first, second in EXACTLY_ONE.findall(body):
+            pairs[name, first] = pairs[name, second] = (first, second)
+    return found, pairs
+
+
+def relations():
+    found = []
+    for kind, table, start, end in RELATION.findall(TRANSFORM.read_text(encoding="utf-8")):
+        found.append((kind, table, start if start != "id_" else end))
+    return found
+
+
+def optional(mandatory, pairs, key):
+    if mandatory[key]:
+        return ""
+    return " (jeden z dwóch kluczy)" if key in pairs else " (klucz opcjonalny)"
+
+
+def graph(results):
+    found = {size: data for size, data in loads(results).items() if "relations" in data["canonical"]}
+    if not found:
+        return None
+    mandatory, pairs = required()
+    rows = [["Węzły 13 etykiet", *(number(nodes(data)) for data in found.values())]]
+    counted = lambda kind: [number(data["canonical"]["relations"][kind]) for data in found.values()]
+    rows += [[f"`{kind}`{optional(mandatory, pairs, (table, column))}", *counted(kind)]
+             for kind, table, column in relations()]
+    rows.append(["`SHIPS_TO` (dane pochodne)", *counted("SHIPS_TO")])
+    return markdown(["Węzły i typy relacji Neo4j", *(f"{size} [liczba]" for size in found)], rows)
+
+
+def loaded(results, engine, size, phase=None):
+    entry = loads(results).get(size, {}).get("engines", {}).get(engine, {})
+    value = entry.get("load_phases", {}).get(phase) if phase else entry.get("load_seconds")
+    return None if value is None else number(value, 1)
 
 
 def columns(engine):
@@ -222,8 +298,27 @@ def shell(value, depth=0):
     return "{\n" + ",\n".join(lines) + f"\n{pad}}}"
 
 
-def sample(name):
-    return shell(json.loads(SAMPLES[name].read_text(encoding="utf-8")))
+def compact(value, fields, depth=0):
+    simple = scalar(value)
+    if simple is not None:
+        return simple
+    pad = "  " * (depth + 1)
+    if isinstance(value, list):
+        more = [f"… (jeszcze {len(value) - 1})"] if len(value) > 1 else []
+        return "[" + ", ".join([compact(value[0], fields, depth), *more]) + "]"
+    kept = [key for key in value if scalar(value[key]) is not None][:fields]
+    nested = [key for key in value if scalar(value[key]) is None]
+    parts = [*([", ".join(f"{key}: {scalar(value[key])}" for key in kept)] if kept else []),
+             *(f"{key}: {compact(value[key], fields, depth + 1)}" for key in nested)]
+    more = ["…"] if len(kept) + len(nested) < len(value) else []
+    if not nested:
+        return "{ " + ", ".join([*parts, *more]) + " }"
+    return "{ " + f",\n{pad}".join([*parts, *more]) + " }"
+
+
+def sample(name, fields=None):
+    found = json.loads(SAMPLES[name].read_text(encoding="utf-8"))
+    return shell(found) if fields is None else compact(found, fields)
 
 
 def environments(results):
@@ -252,6 +347,7 @@ def present(value):
 
 
 MODEL_WORDS = ((" w/ ", " z "), ("boost off", "boost wyłączony"))
+TRANSPORTS = {"nvme": "NVMe", "virtio": "virtio"}
 
 
 def model(text):
@@ -259,6 +355,14 @@ def model(text):
         text = text.replace(english, polish)
     name, _, mode = text.partition("; quiet mode: ")
     return f"{name}, tryb cichy ({mode})" if mode else name
+
+
+def drive(entry):
+    found = entry.get("disk") or {}
+    if not found.get("model"):
+        return None
+    transport = found.get("transport") or ""
+    return f"{TRANSPORTS.get(transport, transport.upper())} {found['model']}".strip(), found["filesystem"]
 
 
 def stand(results):
@@ -275,6 +379,11 @@ def stand(results):
         parts.append(f"Docker Engine {docker['server_version']} ({docker['architecture']})")
     else:
         parts.append(f"Docker Engine {docker['server_version']} na {docker['operating_system']} ({docker['architecture']})")
+    if docker.get("memory_bytes"):
+        parts.append(f"{gibibytes(docker['memory_bytes'])}{NBSP}GiB pamięci operacyjnej dostępnej dla Dockera")
+    if drive(entry):
+        name, filesystem = drive(entry)
+        parts.append(f"katalog Dockera na dysku {name} z systemem plików {filesystem}")
     return ", ".join(parts)
 
 
@@ -301,6 +410,7 @@ def env(results):
         ("Jądro Linuksa", lambda e: e["docker"]["kernel"]),
         ("Procesory dostępne dla Dockera", lambda e: str(e["docker"]["cpus"])),
         ("Pamięć dostępna dla Dockera [GiB]", lambda e: gibibytes(e["docker"]["memory_bytes"])),
+        ("Dysk katalogu Dockera", lambda e: ", ".join(drive(e)) if drive(e) else "—"),
         ("Kopia migawki reflink", lambda e: "tak" if e["reflink"] else "nie"),
         ("Python runnera", lambda e: e["runner"]["python"]),
         ("Limit procesorów runnera", lambda e: str(e["runner"]["service"]["cpus"])),
@@ -319,15 +429,20 @@ def env(results):
         ]
     body = [[label, *values] for label, values in ((label, [read(entry) for entry in found.values()])
                                                      for label, read in rows) if any(map(present, values))]
-    return markdown(["Parametr", *found], body, ["---"] * (len(found) + 1))
+    if len(found) == 1:
+        return markdown(["Parametr", *found], body, ["---", "---"])
+    rows = [[label, values[0] if len(set(values)) == 1 else "; ".join(f"{size}: {value}" for size, value in
+                                                                     zip(found, values))] for label, *values in body]
+    return markdown(["Parametr", f"Wartość ({', '.join(found)})"], rows, ["---", "---"])
 
 
 def scenarios(json_series):
     lines = CATALOGUE.read_text(encoding="utf-8").split("## Przegląd", 1)[1].split("\n## ", 1)[0].strip().splitlines()
-    rows = [line for line in lines[2:] if line.startswith("| J") == json_series]
+    rows = [bound(line) for line in lines[2:] if line.startswith("| J") == json_series]
     return "\n".join([lines[0], "|----|--------|--------------------------------------|----------|--------|", *rows])
 
 
-VALUES = {"stand": stand, "limit": limit}
-TABLES = {"volume": volume, "parity": parity, "load": loading, "types": types, "objects": objects, "env": env,
+VALUES = {"stand": stand, "limit": limit, "loaded": loaded}
+TABLES = {"volume": volume, "parity": parity, "load": loading, "stored": stored, "graph": graph, "types": types,
+          "objects": objects, "env": env,
           "scenarios-core": lambda results: scenarios(False), "scenarios-json": lambda results: scenarios(True)}

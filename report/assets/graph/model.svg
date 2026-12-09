@@ -1,114 +1,130 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1270 780" width="1270" height="780" role="img" aria-label="Model grafowy Bagażomatu w Neo4j">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 800" width="1260" height="800" role="img" aria-label="Model grafowy Bagażomatu w Neo4j">
   <style>
     @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap");
     svg { background: #fff; }
     text { font-family: "IBM Plex Mono", ui-monospace, monospace; }
-    .node rect { fill: oklch(99.9% 0.001 255); stroke: oklch(70% 0.012 260); stroke-width: 1.4; }
+    .node rect { fill: oklch(99.9% 0.001 255); stroke: oklch(70% 0.012 260); stroke-width: 1.6; }
     .node.lonely rect { stroke-dasharray: 6 4; }
-    .label { font-size: 17px; font-weight: 600; fill: oklch(25% 0.015 260); text-anchor: middle; }
+    .label { font-size: 22px; font-weight: 600; fill: oklch(25% 0.015 260); text-anchor: middle; }
     .extra { font-weight: 500; fill: oklch(51% 0.11 255); }
-    .table { font-size: 12.5px; fill: oklch(54% 0.013 260); text-anchor: middle; }
-    .note { font-size: 12.5px; fill: oklch(54% 0.013 260); text-anchor: middle; }
-    .edge { fill: none; stroke: oklch(47% 0.02 260); stroke-width: 1.5; marker-end: url(#arrow); }
-    .rel { font-size: 12.5px; font-weight: 500; fill: oklch(51% 0.11 255); text-anchor: middle; dominant-baseline: middle;
+    .table { font-size: 18px; fill: oklch(54% 0.013 260); text-anchor: middle; }
+    .note { font-size: 18px; fill: oklch(54% 0.013 260); text-anchor: middle; }
+    .edge { fill: none; stroke: oklch(47% 0.02 260); stroke-width: 1.8; marker-end: url(#arrow); }
+    .relbg { fill: #fff; }
+    .rel { font-size: 18px; font-weight: 500; fill: oklch(51% 0.11 255); text-anchor: middle; dominant-baseline: middle;
            paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
   </style>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <marker id="arrow" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 1 L10 5 L0 9 z" fill="oklch(47% 0.02 260)"/>
     </marker>
   </defs>
   <rect width="100%" height="100%" fill="#fff"/>
-  <path class="edge" d="M135 573 L135 667"/>
-  <text class="rel" x="135" y="620">HAS_HOURS</text>
-  <path class="edge" d="M238 540 L337 540"/>
-  <text class="rel" x="287.5" y="540">HAS_CELL</text>
-  <path class="edge" d="M518.4 93 L641.6 177"/>
-  <text class="rel" x="580" y="135">PLACED</text>
-  <path class="edge" d="M738.4 177 L861.6 93"/>
-  <text class="rel" x="800" y="135">PRICED_BY</text>
-  <path class="edge" d="M690 243 L690 347"/>
-  <text class="rel" x="690" y="295">HAS_LEG</text>
-  <path class="edge" d="M638.4 413 L491.6 507"/>
-  <text class="rel" x="565" y="460">IN_CELL</text>
-  <path class="edge" d="M690 413 L690 507"/>
-  <text class="rel" x="690" y="460">HAS_CODE</text>
-  <path class="edge" d="M1039.2 507 L780.8 413"/>
-  <text class="rel" x="910" y="460">ABOUT</text>
-  <path class="edge" d="M854.2 637 L745.8 573"/>
-  <text class="rel" x="800" y="605">OPENED_WITH</text>
-  <path class="edge" d="M965.8 637 L1074.2 573"/>
-  <text class="rel" x="1020" y="605">OPENED_FOR</text>
-  <path class="edge" d="M818 210 L1027 210"/>
-  <text class="rel" x="922.5" y="210">HAS_PAYMENT</text>
-  <path class="edge" d="M1130 243 L1130 507"/>
-  <text class="rel" x="1130" y="375">COMPENSATES</text>
-  <path class="edge" d="M1130 573 V743 Q1130 755 1118 755 H452 Q440 755 440 743 V573"/>
-  <text class="rel" x="785" y="755">AT_CELL</text>
-  <path class="edge" d="M95 507 C85 437 185 437 175 507"/>
-  <text class="rel" x="135" y="449">SHIPS_TO</text>
-  <path class="edge" d="M1090 177 C1080 107 1180 107 1170 177"/>
-  <text class="rel" x="1130" y="119">REFUND_OF</text>
+  <path class="edge" d="M140 581 L140 662"/>
+  <rect class="relbg" x="83.4" y="610" width="113.2" height="24" rx="3"/>
+  <text class="rel" x="140" y="622">HAS_HOURS</text>
+  <path class="edge" d="M260 545 L393 545"/>
+  <rect class="relbg" x="275.3" y="533" width="102.4" height="24" rx="3"/>
+  <text class="rel" x="326.5" y="545">HAS_CELL</text>
+  <path class="edge" d="M530 96 L630 177"/>
+  <rect class="relbg" x="539.6" y="125" width="80.8" height="24" rx="3"/>
+  <text class="rel" x="580" y="137">PLACED</text>
+  <path class="edge" d="M750 179 L850 98"/>
+  <rect class="relbg" x="743.4" y="125" width="113.2" height="24" rx="3"/>
+  <text class="rel" x="800" y="137">PRICED_BY</text>
+  <path class="edge" d="M690 251 L690 342"/>
+  <rect class="relbg" x="644.2" y="284" width="91.6" height="24" rx="3"/>
+  <text class="rel" x="690" y="296">HAS_LEG</text>
+  <path class="edge" d="M625 416 L545 507"/>
+  <rect class="relbg" x="539.2" y="449" width="91.6" height="24" rx="3"/>
+  <text class="rel" x="585" y="461">IN_CELL</text>
+  <path class="edge" d="M770 416 L800 507"/>
+  <rect class="relbg" x="733.8" y="449" width="102.4" height="24" rx="3"/>
+  <text class="rel" x="785" y="461">HAS_CODE</text>
+  <path class="edge" d="M1040 509 L812 396"/>
+  <rect class="relbg" x="890" y="440" width="70" height="24" rx="3"/>
+  <text class="rel" x="925" y="452">ABOUT</text>
+  <path class="edge" d="M850 664 L810 583"/>
+  <rect class="relbg" x="762.6" y="610" width="134.8" height="24" rx="3"/>
+  <text class="rel" x="830" y="622">OPENED_WITH</text>
+  <path class="edge" d="M980 664 L1070 583"/>
+  <rect class="relbg" x="963" y="610" width="124" height="24" rx="3"/>
+  <text class="rel" x="1025" y="622">OPENED_FOR</text>
+  <path class="edge" d="M825 215 L1008 215"/>
+  <rect class="relbg" x="849.1" y="203" width="134.8" height="24" rx="3"/>
+  <text class="rel" x="916.5" y="215">HAS_PAYMENT</text>
+  <path class="edge" d="M1130 251 L1130 507"/>
+  <rect class="relbg" x="1062.6" y="367" width="134.8" height="24" rx="3"/>
+  <text class="rel" x="1130" y="379">COMPENSATES</text>
+  <path class="edge" d="M1200 581 V768 Q1200 780 1188 780 H527 Q515 780 515 768 V583"/>
+  <rect class="relbg" x="604.2" y="768" width="91.6" height="24" rx="3"/>
+  <text class="rel" x="650" y="780">AT_CELL</text>
+  <path class="edge" d="M100 509 C90 435 190 435 180 509"/>
+  <rect class="relbg" x="88.8" y="440" width="102.4" height="24" rx="3"/>
+  <text class="rel" x="140" y="452">SHIPS_TO</text>
+  <path class="edge" d="M1090 179 C1080 105 1180 105 1170 179"/>
+  <rect class="relbg" x="1073.4" y="110" width="113.2" height="24" rx="3"/>
+  <text class="rel" x="1130" y="122">REFUND_OF</text>
   <g class="node lonely">
-    <rect x="35" y="30" width="200" height="60" rx="10"/>
-    <text class="label" x="135" y="56">AuditEvent</text>
-    <text class="table" x="135" y="77">audit_event_</text>
+    <rect x="40" y="24" width="240" height="72" rx="10"/>
+    <text class="label" x="160" y="56">AuditEvent</text>
+    <text class="table" x="160" y="83">audit_event_</text>
   </g>
   <g class="node">
-    <rect x="370" y="30" width="200" height="60" rx="10"/>
+    <rect x="350" y="24" width="240" height="72" rx="10"/>
     <text class="label" x="470" y="56">Customer</text>
-    <text class="table" x="470" y="77">customer_</text>
+    <text class="table" x="470" y="83">customer_</text>
   </g>
   <g class="node">
-    <rect x="810" y="30" width="200" height="60" rx="10"/>
+    <rect x="790" y="24" width="240" height="72" rx="10"/>
     <text class="label" x="910" y="56">Tariff</text>
-    <text class="table" x="910" y="77">tariff_</text>
+    <text class="table" x="910" y="83">tariff_</text>
   </g>
   <g class="node">
-    <rect x="565" y="180" width="250" height="60" rx="10"/>
-    <text class="label" x="690" y="206">Order<tspan class="extra"> :Shipment</tspan></text>
-    <text class="table" x="690" y="227">order_, shipment_</text>
+    <rect x="555" y="179" width="270" height="72" rx="10"/>
+    <text class="label" x="690" y="211">Order<tspan class="extra"> :Shipment</tspan></text>
+    <text class="table" x="690" y="238">order_, shipment_</text>
   </g>
   <g class="node">
-    <rect x="1030" y="180" width="200" height="60" rx="10"/>
-    <text class="label" x="1130" y="206">Payment</text>
-    <text class="table" x="1130" y="227">payment_</text>
+    <rect x="1010" y="179" width="240" height="72" rx="10"/>
+    <text class="label" x="1130" y="211">Payment</text>
+    <text class="table" x="1130" y="238">payment_</text>
   </g>
   <g class="node">
-    <rect x="590" y="350" width="200" height="60" rx="10"/>
+    <rect x="570" y="344" width="240" height="72" rx="10"/>
     <text class="label" x="690" y="376">Reservation</text>
-    <text class="table" x="690" y="397">reservation_</text>
+    <text class="table" x="690" y="403">reservation_</text>
   </g>
   <g class="node">
-    <rect x="35" y="510" width="200" height="60" rx="10"/>
-    <text class="label" x="135" y="536">Lockermat</text>
-    <text class="table" x="135" y="557">lockermat_</text>
+    <rect x="20" y="509" width="240" height="72" rx="10"/>
+    <text class="label" x="140" y="541">Lockermat</text>
+    <text class="table" x="140" y="568">lockermat_</text>
   </g>
   <g class="node">
-    <rect x="340" y="510" width="200" height="60" rx="10"/>
-    <text class="label" x="440" y="536">Cell</text>
-    <text class="table" x="440" y="557">lockermat_cell_</text>
+    <rect x="395" y="509" width="240" height="72" rx="10"/>
+    <text class="label" x="515" y="541">Cell</text>
+    <text class="table" x="515" y="568">lockermat_cell_</text>
   </g>
   <g class="node">
-    <rect x="590" y="510" width="200" height="60" rx="10"/>
-    <text class="label" x="690" y="536">AccessCode</text>
-    <text class="table" x="690" y="557">access_code_</text>
+    <rect x="680" y="509" width="240" height="72" rx="10"/>
+    <text class="label" x="800" y="541">AccessCode</text>
+    <text class="table" x="800" y="568">access_code_</text>
   </g>
   <g class="node">
-    <rect x="1030" y="510" width="200" height="60" rx="10"/>
-    <text class="label" x="1130" y="536">Incident</text>
-    <text class="table" x="1130" y="557">incident_</text>
+    <rect x="1010" y="509" width="240" height="72" rx="10"/>
+    <text class="label" x="1130" y="541">Incident</text>
+    <text class="table" x="1130" y="568">incident_</text>
   </g>
   <g class="node">
-    <rect x="810" y="640" width="200" height="60" rx="10"/>
-    <text class="label" x="910" y="666">CellOpening</text>
-    <text class="table" x="910" y="687">cell_opening_</text>
+    <rect x="790" y="664" width="240" height="72" rx="10"/>
+    <text class="label" x="910" y="696">CellOpening</text>
+    <text class="table" x="910" y="723">cell_opening_</text>
   </g>
   <g class="node">
-    <rect x="20" y="670" width="230" height="60" rx="10"/>
-    <text class="label" x="135" y="696">OpeningHours</text>
-    <text class="table" x="135" y="717">lockermat_opening_hours_</text>
+    <rect x="5" y="664" width="290" height="72" rx="10"/>
+    <text class="label" x="150" y="696">OpeningHours</text>
+    <text class="table" x="150" y="723">lockermat_opening_hours_</text>
   </g>
-  <text class="note" x="135" y="114">bez relacji; actor i changes</text>
-  <text class="note" x="135" y="132">jako tekst JSON</text>
+  <text class="note" x="160" y="122">bez relacji; actor i changes</text>
+  <text class="note" x="160" y="144">jako tekst JSON</text>
 </svg>

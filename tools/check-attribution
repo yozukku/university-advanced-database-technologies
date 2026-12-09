@@ -13,6 +13,7 @@ ATTRIBUTION = re.compile(
     re.IGNORECASE,
 )
 MESSAGE = re.compile(r"\b[g]enerated\b", re.IGNORECASE)
+DATA_URI = re.compile(r"data:[\w/+.-]+;base64,[A-Za-z0-9+/=]+")
 
 
 def check(path, pattern):
@@ -22,7 +23,7 @@ def check(path, pattern):
         return True
 
     for line, text in enumerate(source.splitlines(), 1):
-        if pattern.search(text):
+        if pattern.search(DATA_URI.sub("", text)):
             print(f"{path}:{line}: niedozwolony wpis o autorstwie", file=sys.stderr)
             return False
     return True

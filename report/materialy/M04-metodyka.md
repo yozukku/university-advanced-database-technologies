@@ -1,14 +1,14 @@
 # Stanowisko i metodyka pomiarów
 
-Rozdział opisuje stanowisko pomiarowe, ustawienia czterech SZBD, sposób mierzenia czasu, kolejność przebiegów, kontrolę zgodności wyników i zasady rysowania wykresów. Wszystkie kroki wykonuje aplikacja testowa (rozdz. M3) w kontenerze `runner`. Parametry stanowiska zapisuje ona na początku każdej sesji pomiarowej w pliku `results/env.json`, a @tab:env powstaje z tego pliku automatycznie.
+Rozdział opisuje stanowisko pomiarowe, ustawienia czterech SZBD, sposób mierzenia czasu, kolejność przebiegów, kontrolę zgodności wyników i zasady rysowania wykresów. Wszystkie kroki wykonuje aplikacja testowa (rozdz. M3) w kontenerze `runner`. Parametry stanowiska zapisuje ona na początku każdej sesji pomiarowej w pliku `results/env.json` (tylko dysk odczytaliśmy po pomiarach, na tym samym stanowisku), a @tab:env powstaje z tego pliku automatycznie.
 
 ## Stanowisko pomiarowe
 
-Pomiary wykonujemy na jednym komputerze: {{ stand() }}. W danej chwili działa tylko jeden kontener SZBD z limitem {{ limit("cpus") }} procesorów i {{ limit("memory") }} GiB pamięci, a obok niego kontener `runner` z limitem 4 procesorów. Oba kontenery łączy ta sama sieć Dockera. Runner odmawia pomiaru, gdy działa druga baza projektu. Na czas pomiaru wyłączyliśmy usypianie komputera, a procesor pracował w trybie cichym podanym w opisie stanowiska, bez podbijania taktowania. Przez cały pomiar istnieje plik blokady `results/.bench-lock`: w tym czasie na komputerze nie budujemy obrazów i nie uruchamiamy testów.
+Pomiary wykonujemy na jednym komputerze (@tab:env). W danej chwili działa tylko jeden kontener SZBD z limitem {{ limit("cpus") }} procesorów i {{ limit("memory") }} GiB pamięci, a obok niego kontener `runner` z limitem 4 procesorów. Oba kontenery łączy ta sama sieć Dockera. Runner odmawia pomiaru, gdy działa druga baza projektu. Na czas pomiaru wyłączyliśmy usypianie komputera, a procesor pracował w trybie cichym, bez podbijania taktowania. Przez cały pomiar istnieje plik blokady `results/.bench-lock`: w tym czasie na komputerze nie budujemy obrazów i nie uruchamiamy testów.
 
-Obrazy SZBD są wskazane przez digest, a obraz PostgreSQL z PostGIS budujemy z `docker/postgres-postgis/Dockerfile`. Wersje serwerów runner odczytuje z działających baz. Kopie migawek danych powstają poleceniem `cp -a --reflink=auto`. Gdy system plików woluminów Dockera obsługuje reflink, kopia współdzieli bloki z oryginałem i trwa krótko, a bez reflinku jest pełną kopią. @Tab:env podaje, czy kopie były wykonane jako reflink. W naszym pomiarze system plików woluminów nie obsługiwał reflinku, więc każde odtworzenie migawki przed przebiegiem zapisu kopiowało całe pliki bazy, przy L do kilku gigabajtów. Runner nie wywołuje po kopii `sync`, więc zapis kopii na dysk może jeszcze trwać w czasie rozgrzewki i pomiaru przebiegu zapisu, a skopiowane pliki leżą w pamięci podręcznej systemu hosta. Efekt dotyczy jednakowo BASE i IDX, ale zwiększa rozrzut przebiegów zapisu.
+Obrazy SZBD są wskazane przez digest, a obraz PostgreSQL z PostGIS budujemy z `docker/postgres-postgis/Dockerfile` przy każdym `make full`, więc każdy rozmiar ma w @tab:env inny identyfikator tego obrazu przy tej samej wersji serwera. Wersje serwerów runner odczytuje z działających baz. Kopie migawek danych powstają poleceniem `cp -a --reflink=auto`. Gdy system plików woluminów Dockera obsługuje reflink, kopia współdzieli bloki z oryginałem i trwa krótko, a bez reflinku jest pełną kopią. @Tab:env podaje, czy kopie były wykonane jako reflink. W naszym pomiarze system plików woluminów nie obsługiwał reflinku, więc każde odtworzenie migawki przed przebiegiem zapisu kopiowało całe pliki bazy, przy L do kilku gigabajtów. Runner nie wywołuje po kopii `sync`, więc zapis kopii na dysk może jeszcze trwać w czasie rozgrzewki i pomiaru przebiegu zapisu, a skopiowane pliki leżą w pamięci podręcznej systemu hosta. Efekt dotyczy jednakowo BASE i IDX, ale zwiększa rozrzut przebiegów zapisu.
 
-{{ dataset("env", "Stanowisko pomiarowe według results/env.json, kolumna na rozmiar zbioru danych") }}
+{{ dataset("env", "Stanowisko pomiarowe według results/env.json; wartość różna dla rozmiarów zbioru danych jest podana osobno dla każdego z nich") }}
 
 ## Konfiguracja SZBD i równe warunki
 
@@ -101,24 +101,26 @@ Plany zapisujemy w osobnym kroku po pomiarach, bez pomiaru czasu, na świeżo od
 
 | SZBD | Plan |
 |---|---|
-| PostgreSQL | `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` i ten sam plan tekstowo |
+| PostgreSQL | `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)`, a potem plan tekstowy `EXPLAIN (ANALYZE, BUFFERS)` z drugiego wykonania zapytania |
 | MySQL | `EXPLAIN FORMAT=JSON` i drzewo `EXPLAIN ANALYZE` |
 | MongoDB | `explain` z `executionStats` |
 | Neo4j | `PROFILE`: drzewo operatorów z liczbą wierszy i `dbHits` |
 
 : Sposób zapisu planu zapytania w każdym SZBD {#tab:plany}
 
-Plik `results/explain_summary.csv` zbiera z planów ścieżkę dostępu (skan tabeli albo indeks), użyty indeks oraz liczbę wierszy przejrzanych i zwróconych. Na nim opiera się kontrola planów hipotezy H1 (rozdz. M10) i analiza planów w rozdz. M7.
+Plik `results/explain_summary.csv` zbiera z planów ścieżkę dostępu (skan tabeli albo indeks), użyty indeks oraz liczbę wierszy przejrzanych i zwróconych. Liczba przejrzanych wierszy to suma po wszystkich krokach dostępu planu i wszystkich tabelach: w PostgreSQL wiersze zwrócone przez węzeł czytający tabelę razem z odrzuconymi przez filtr, pomnożone przez liczbę wykonań węzła, w MySQL wiersze kroków `scan`, `lookup` i `search` razy liczba wykonań, w MongoDB `totalDocsExamined`, a w Neo4j wiersze operatorów skanu i wyszukania. Może więc przekroczyć liczbę wierszy jednej tabeli. Na tym pliku opiera się kontrola planów hipotezy H1 (rozdz. M10) i analiza planów w rozdz. M7.
 
 ## Wykresy
 
-Wykresy rysuje aplikacja testowa (biblioteka matplotlib, PNG 300 dpi) z `results/runs.jsonl`. Na wykres trafia tylko pełna komórka bieżącej wersji: trzy przebiegi `ok`. Zasady są wspólne dla wszystkich wykresów:
+Wykresy rysuje aplikacja testowa (biblioteka matplotlib, PNG 300 dpi, czcionka Carlito) z `results/runs.jsonl`. Na wykres trafia tylko pełna komórka bieżącej wersji: trzy przebiegi `ok`. Zasady są wspólne dla wszystkich wykresów:
 
-- każdy SZBD ma stały kolor: PostgreSQL niebieski, MySQL pomarańczowy, MongoDB zielony, Neo4j bursztynowy; sąsiednie słupki są rozróżnialne także przy zaburzeniach widzenia barw;
-- oś wartości ma jednostkę: [ms], a [s], gdy najdłuższy przebieg na wykresie trwa co najmniej 1000 ms;
+- każdy SZBD ma stały kolor i kształt znacznika: PostgreSQL fioletowy (koło), MySQL różowy (kwadrat), MongoDB zielony (trójkąt), Neo4j pomarańczowy (romb), a etykiety podają nazwę SZBD, więc wykres da się czytać bez rozróżniania kolorów;
+- oś czasu ma jednostkę [ms] także dla przebiegów dłuższych niż 1000 ms, a oś ilorazu jednostkę [×];
 - liczby mają przecinek dziesiętny i spację tysięcy;
-- wykres scenariusza pokazuje konfigurację IDX: grupy słupków według rozmiaru, słupek na SZBD i wąsy min–max;
-- wykres pary BASE / IDX ma panel na SZBD z parą słupków dla każdego rozmiaru i ilorazem IDX / BASE nad parą. Takie wykresy są tylko w rozdz. M7, 9 i 11, a pozostałe wykresy i tabele porównawcze pokazują IDX.
-- mapa cieplna (rozdz. M6) ma wiersz na scenariusz podstawowy i kolumnę na SZBD; komórka to średni czas w IDX podzielony przez czas najszybszego SZBD w scenariuszu, a kolor jednego odcienia ciemnieje na skali logarytmicznej.
+- wykres scenariusza (rozdz. 6 i M6) pokazuje konfigurację IDX: linię na SZBD od S do L, średni czas na osi pionowej i liczbę rekordów na osi poziomej, odcinek min–max, gdy rozrzut wystaje poza znacznik, a przy L średnią i krotność czasu najszybszego SZBD (×n). Gdy znaczniki by się nakładały, punkty są rozsunięte w poziomie;
+- siatka grupy (rozdz. M6 i M8) zestawia wszystkie scenariusze jednej operacji ze wspólnymi skalami obu osi;
+- wykres pary BASE / IDX (rozdz. 7, 8, M7 i M8) ma wiersz na SZBD i rozmiar: słupek od 1 do ilorazu IDX / BASE, wąs, czyli zakres ilorazu z min–max przebiegów (od min IDX / max BASE do max IDX / min BASE), oraz kolumny z ilorazem i średnimi BASE → IDX. Pusty słupek i iloraz w nawiasie oznaczają, że zakresy BASE i IDX się nakładają. Spośród pozostałych wykresów BASE i IDX porównuje tylko macierz H1 (rozdz. 9), a reszta pokazuje IDX;
+- mapa krotności (rozdz. 6 i M6) ma wiersz na SZBD i kolumnę na scenariusz podstawowy. Komórka to średni czas w IDX podzielony przez czas najszybszego SZBD, a kolor ciemnieje w progach 2, 5, 10, 20 i 50. Ramka ciągła oznacza najszybszy SZBD, a przerywana remis, czyli zakres min–max nakładający się na zakres najszybszego;
+- macierz H1 (rozdz. 9) ma komórkę na scenariusz i SZBD: dla odczytów krotność przyspieszenia w IDX [×], dla zapisów zmianę czasu w IDX [%], kolor według potwierdzenia H1, a w ostatnim wierszu werdykt SZBD.
 
-Zasada osi logarytmicznej: wykres scenariusza ma oś logarytmiczną, gdy największa średnia jest co najmniej 50 razy większa od najmniejszej. Wykres pary BASE / IDX ma zawsze oś logarytmiczną. Oś logarytmiczna ma dopisek „skala logarytmiczna”, a podpis takiego wykresu w sprawozdaniu zawiera te same słowa.
+Oś czasu wykresu scenariusza i siatki jest logarytmiczna, bo czasy różnią się o kilka rzędów wielkości. Oś liczby rekordów też jest logarytmiczna: rozmiary rosną 2 i 10 razy, a nachylenie linii odpowiada wtedy wykładnikowi skalowania (rozdz. M6). Oś ilorazu wykresu pary jest logarytmiczna, bo przyspieszenie i spowolnienie o ten sam czynnik leżą wtedy równo daleko od 1, a ilorazy odczytów schodzą poniżej 0,001. Podpis takiego wykresu ma dopisek „skala logarytmiczna” albo „skala logarytmiczna na obu osiach”.

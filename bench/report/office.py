@@ -1,4 +1,5 @@
 import contextlib
+import math
 import os
 import subprocess
 import sys
@@ -11,10 +12,25 @@ from com.sun.star.beans import PropertyValue
 from com.sun.star.connection import NoConnectException
 from com.sun.star.lang import DisposedException
 from com.sun.star.style.BreakType import NONE as PAGE_NONE
+from com.sun.star.style.BreakType import PAGE_BEFORE
 from com.sun.star.style.ParagraphAdjust import CENTER
 
-WHOLE_ROWS = 10
 CHAPTER_GAP = 900
+CODE_SCALE = 0.9
+CODE_STYLE = "Verbatim Char"
+CODE_PARAGRAPH = "Source Code"
+CAPTION_PARAGRAPH = "Image Caption"
+TABLE_CAPTION = "Table Caption"
+STUB = 3300
+LEAD = 3
+SHORT = 200
+WHOLE_LISTING = 30
+TABLE_GAP = 282
+TEXT_WIDTH = 453
+TALL = 150
+GLYPH = 0.5
+LEADING = 1.2
+PADDING = 4
 GROUPS = ("PostgreSQL", "MySQL", "MongoDB", "Neo4j")
 HEAD_PARAGRAPH = ("CharWeight", "CharColor", "CharFontName", "ParaAdjust", "ParaStyleName")
 
@@ -50,6 +66,105 @@ def chapters(document):
                 paragraph.setPropertyValue("BreakType", PAGE_NONE)
                 paragraph.setPropertyValue("ParaTopMargin", CHAPTER_GAP)
             first = False
+
+
+def spaced(document):
+    found = document.getText().createEnumeration()
+    after, previous, leading = False, None, None
+    while found.hasMoreElements():
+        element = found.nextElement()
+        if element.supportsService("com.sun.star.text.TextTable"):
+            after, previous = True, None
+            continue
+        if element.supportsService("com.sun.star.text.Paragraph"):
+            if after:
+                element.setPropertyValue("ParaTopMargin", max(element.ParaTopMargin, TABLE_GAP))
+            starts = element.ParaStyleName == CODE_PARAGRAPH and previous is not None
+            if starts and previous.ParaStyleName != CODE_PARAGRAPH:
+                previous.setPropertyValue("ParaKeepTogether", True)
+                leading = previous
+            if element.ParaStyleName == CAPTION_PARAGRAPH and previous is not None \
+                    and previous.ParaStyleName == CODE_PARAGRAPH and previous.getString().count("\n") < WHOLE_LISTING:
+                previous.setPropertyValue("ParaKeepTogether", True)
+                previous.setPropertyValue("ParaSplit", False)
+                if leading is not None and not leading.ParaStyleName.startswith("Heading"):
+                    leading.setPropertyValue("ParaKeepTogether", False)
+            if element.ParaStyleName != CODE_PARAGRAPH:
+                leading = None
+            previous = element
+        after = False
+
+
+def centered(document):
+    graphics = document.getGraphicObjects()
+    for position in range(graphics.getCount()):
+        for side in ("LeftMargin", "RightMargin"):
+            graphics.getByIndex(position).setPropertyValue(side, 0)
+
+
+def place(view, table, row):
+    view.gotoRange(table.getCellByPosition(0, row).getText().getStart(), False)
+    return view.getPage(), view.getPosition().Y
+
+
+def stub(view, table):
+    first, rows = table.HeaderRowCount, table.getRows().getCount()
+    start, _ = place(view, table, first)
+    if place(view, table, rows - 1)[0] == start:
+        return False
+    tops = []
+    for row in range(first, rows):
+        found, top = place(view, table, row)
+        if found != start:
+            break
+        tops.append(top)
+    return len(tops) < 2 or (tops[-1] - tops[0]) * len(tops) / (len(tops) - 1) < STUB
+
+
+def opening(recent, table):
+    if recent and recent[0].ParaStyleName.startswith("Heading") and len(recent) <= LEAD \
+            and all(len(paragraph.getString()) < SHORT for paragraph in recent[1:-1]):
+        return recent[0]
+    return recent[-1] if recent and recent[-1].ParaStyleName == TABLE_CAPTION else table
+
+
+def paged(document):
+    view = document.getCurrentController().getViewCursor()
+    found = document.getText().createEnumeration()
+    recent = []
+    while found.hasMoreElements():
+        element = found.nextElement()
+        if element.supportsService("com.sun.star.text.TextTable"):
+            if element.Split and stub(view, element):
+                opening(recent, element).setPropertyValue("BreakType", PAGE_BEFORE)
+            recent = []
+        elif element.supportsService("com.sun.star.text.Paragraph"):
+            recent = [element] if element.ParaStyleName.startswith("Heading") else [*recent, element]
+
+
+def estimate(table, size):
+    count = table.getColumns().getCount()
+    total = table.TableColumnRelativeSum
+    separators = table.TableColumnSeparators or ()
+    edges = [0, *(separator.Position for separator in separators), total]
+    if len(edges) != count + 1:
+        edges = [total * column / count for column in range(count + 1)]
+    widths = [(right - left) / total * TEXT_WIDTH - PADDING for left, right in zip(edges, edges[1:])]
+    found = 0
+    for row in range(table.getRows().getCount()):
+        lines = max(math.ceil(len(table.getCellByPosition(column, row).getString()) * size * GLYPH / max(width, size))
+                    for column, width in enumerate(widths))
+        found += max(lines, 1) * size * LEADING + PADDING
+    return found
+
+
+def sized(paragraph, height):
+    paragraph.setPropertyValue("CharHeight", height)
+    portions = paragraph.createEnumeration()
+    while portions.hasMoreElements():
+        portion = portions.nextElement()
+        if portion.CharStyleName == CODE_STYLE:
+            portion.setPropertyValue("CharHeight", round(height * CODE_SCALE, 1))
 
 
 def spans(table):
@@ -105,19 +220,23 @@ def convert(desktop, source, docx, pdf, size, wide_size, wide, flow):
     tables = document.getTextTables()
     for position in range(tables.getCount()):
         table = tables.getByIndex(position)
+        height = wide_size if table.getColumns().getCount() >= wide else size
+        tall = estimate(table, height) > TALL
         header = grouped(table)
         rows = table.getRows()
-        table.setPropertyValue("Split", rows.getCount() > WHOLE_ROWS)
+        table.setPropertyValue("Split", tall)
         table.setPropertyValue("RepeatHeadline", True)
         table.setPropertyValue("HeaderRowCount", header)
         for row in range(rows.getCount()):
             rows.getByIndex(row).setPropertyValue("IsSplitAllowed", False)
-        height = wide_size if table.getColumns().getCount() >= wide else size
         for name in table.getCellNames():
             paragraphs = table.getCellByName(name).getText().createEnumeration()
             while paragraphs.hasMoreElements():
-                paragraphs.nextElement().setPropertyValue("CharHeight", height)
+                sized(paragraphs.nextElement(), height)
+    centered(document)
+    spaced(document)
     document.refresh()
+    paged(document)
     for position in range(indexes.getCount()):
         indexes.getByIndex(position).update()
     document.storeToURL(Path(docx).as_uri(), (option("FilterName", "MS Word 2007 XML"),))

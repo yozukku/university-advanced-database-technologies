@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language>
+<language name="Cypher" section="Database" version="1" kateversion="5.0" extensions="*.cypher;*.cql" casesensitive="0">
+  <highlighting>
+    <list name="keywords">
+      <item>ALL</item>
+      <item>AND</item>
+      <item>ANY</item>
+      <item>AS</item>
+      <item>ASC</item>
+      <item>ASCENDING</item>
+      <item>BY</item>
+      <item>CALL</item>
+      <item>CASE</item>
+      <item>CONSTRAINT</item>
+      <item>CONTAINS</item>
+      <item>CREATE</item>
+      <item>DELETE</item>
+      <item>DESC</item>
+      <item>DESCENDING</item>
+      <item>DETACH</item>
+      <item>DISTINCT</item>
+      <item>ELSE</item>
+      <item>END</item>
+      <item>ENDS</item>
+      <item>EXISTS</item>
+      <item>FALSE</item>
+      <item>FOR</item>
+      <item>FOREACH</item>
+      <item>IN</item>
+      <item>INDEX</item>
+      <item>IS</item>
+      <item>LIMIT</item>
+      <item>MATCH</item>
+      <item>MERGE</item>
+      <item>NONE</item>
+      <item>NOT</item>
+      <item>NULL</item>
+      <item>ON</item>
+      <item>OPTIONAL</item>
+      <item>OR</item>
+      <item>ORDER</item>
+      <item>POINT</item>
+      <item>RANGE</item>
+      <item>REMOVE</item>
+      <item>REQUIRE</item>
+      <item>RETURN</item>
+      <item>SET</item>
+      <item>SHORTEST</item>
+      <item>SINGLE</item>
+      <item>SKIP</item>
+      <item>STARTS</item>
+      <item>THEN</item>
+      <item>TRUE</item>
+      <item>UNION</item>
+      <item>UNIQUE</item>
+      <item>UNWIND</item>
+      <item>USING</item>
+      <item>WHEN</item>
+      <item>WHERE</item>
+      <item>WITH</item>
+      <item>XOR</item>
+      <item>YIELD</item>
+    </list>
+    <list name="functions">
+      <item>avg</item>
+      <item>coalesce</item>
+      <item>collect</item>
+      <item>count</item>
+      <item>date</item>
+      <item>datetime</item>
+      <item>distance</item>
+      <item>duration</item>
+      <item>elementId</item>
+      <item>head</item>
+      <item>id</item>
+      <item>keys</item>
+      <item>labels</item>
+      <item>last</item>
+      <item>length</item>
+      <item>max</item>
+      <item>min</item>
+      <item>nodes</item>
+      <item>reduce</item>
+      <item>relationships</item>
+      <item>size</item>
+      <item>sum</item>
+      <item>timestamp</item>
+      <item>toInteger</item>
+      <item>toString</item>
+      <item>type</item>
+    </list>
+    <contexts>
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <Detect2Chars attribute="Comment" context="Comment" char="/" char1="/"/>
+        <DetectChar attribute="String" context="SingleString" char="'"/>
+        <DetectChar attribute="String" context="DoubleString" char="&quot;"/>
+        <DetectChar attribute="Identifier" context="Backtick" char="`"/>
+        <RegExpr attribute="Parameter" context="#stay" String="\$[A-Za-z_][A-Za-z0-9_]*"/>
+        <RegExpr attribute="Label" context="#stay" String=":[A-Z][A-Za-z0-9_]*"/>
+        <keyword attribute="Keyword" context="#stay" String="keywords"/>
+        <keyword attribute="Function" context="#stay" String="functions"/>
+        <Float attribute="Float" context="#stay"/>
+        <Int attribute="Decimal" context="#stay"/>
+      </context>
+      <context name="Comment" attribute="Comment" lineEndContext="#pop"/>
+      <context name="SingleString" attribute="String" lineEndContext="#stay">
+        <DetectChar attribute="String" context="#pop" char="'"/>
+      </context>
+      <context name="DoubleString" attribute="String" lineEndContext="#stay">
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+      </context>
+      <context name="Backtick" attribute="Identifier" lineEndContext="#pop">
+        <DetectChar attribute="Identifier" context="#pop" char="`"/>
+      </context>
+    </contexts>
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal"/>
+      <itemData name="Keyword" defStyleNum="dsKeyword"/>
+      <itemData name="Function" defStyleNum="dsFunction"/>
+      <itemData name="Parameter" defStyleNum="dsVariable"/>
+      <itemData name="Label" defStyleNum="dsDataType"/>
+      <itemData name="Identifier" defStyleNum="dsVariable"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+      <itemData name="Float" defStyleNum="dsFloat"/>
+      <itemData name="Decimal" defStyleNum="dsDecVal"/>
+    </itemDatas>
+  </highlighting>
+  <general>
+    <keywords casesensitive="0"/>
+  </general>
+</language>

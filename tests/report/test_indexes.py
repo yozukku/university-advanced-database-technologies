@@ -78,4 +78,4 @@ def test_clean_clone_table_sums_the_clone_steps(tmp_path):
         {"sha": "0123456789abcdef", "date": "2026-11-22", "sizes": "XS", "exit": 0, "steps": steps}))
     assert rows(crud.TABLES["clean-clone"](tmp_path)) == [
         ["Commit", "`0123456789ab`"], ["Data", "2026-11-22"], ["Polecenie", "`make full SIZES=XS`"],
-        ["Kod wyjścia", "0"], ["`load` [s]", "4,0"], ["`report` [s]", "3,5"], ["**Razem [s]**", "**7,5**"]]
+        ["Kod wyjścia", "0"], ["**Razem [s]**", "**7,5**"]]

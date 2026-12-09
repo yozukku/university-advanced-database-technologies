@@ -15,6 +15,7 @@ NAMES = {"pg": "PostgreSQL", "mysql": "MySQL", "mongo": "MongoDB", "neo4j": "Neo
 QUERY_LANGUAGES = {"pg": "sql", "mysql": "sql", "mongo": "javascript", "neo4j": "cypher"}
 DDL_LANGUAGES = {"pg": "sql", "mysql": "sql", "mongo": "json", "neo4j": "cypher"}
 OPERATIONS = {"C": "tworzenie (INSERT)", "R": "odczyt (SELECT)", "U": "aktualizacja (UPDATE)", "D": "usuwanie (DELETE)"}
+UPSERTS = {"C5": "tworzenie (UPSERT)"}
 CORE_COUNT = 26
 CORE_PER_OP = 6
 JSON_COUNT = 6
@@ -71,7 +72,8 @@ def counted(scenarios):
 
 
 def section(plan, scenario):
-    lines = [f"### {scenario.id} — {OPERATIONS[scenario.op]}", "", cell(scenario.description), "",
+    heading = UPSERTS.get(scenario.id, OPERATIONS[scenario.op])
+    lines = [f"### {scenario.id} — {heading}", "", cell(scenario.description), "",
              f"Flagi: {flags(scenario)}. Indeks IDX: {idx_indexes(plan, scenario)}. "
              f"Ustawienia z `ops.yaml`: {settings(scenario.id)}.", ""]
     for engine in scenario.engines:

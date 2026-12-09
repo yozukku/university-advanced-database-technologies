@@ -1,19 +1,17 @@
 # Wnioski, rekomendacja i zagrożenia trafności
 
-Rozdział zbiera wnioski z rozdz. M6–M10, rekomenduje SZBD dla Bagażomatu i wymienia ograniczenia, które wpływają na trafność wyników. Tabele tego rozdziału, podobnie jak tabele rozdz. M6–M10, powstają z katalogu `results/` przy budowaniu sprawozdania.
+Rozdział zbiera wnioski z rozdz. M6–M10, rekomenduje SZBD dla Bagażomatu i wymienia ograniczenia, które wpływają na trafność wyników. Liczby tego rozdziału, podobnie jak w rozdz. M6–M10, powstają z katalogu `results/` przy budowaniu sprawozdania.
 
 ## Porównanie SZBD
 
-@Tab:summary-L podsumowuje konfigurację IDX przy rozmiarze L. Dla każdego scenariusza wskazujemy najszybszy SZBD. Dla scenariuszy podstawowych liczymy też średnią geometryczną krotności czasu SZBD względem najszybszego SZBD w tym samym scenariuszu, czyli wartości z @fig:heatmap-L uśrednione po 26 scenariuszach. Najszybszy SZBD ma krotność 1.
-
-{{ dataset("summary-L", "Najszybszy SZBD i średnia krotność czasu względem najszybszego przy rozmiarze L, konfiguracja IDX") }}
+Tab. {{ ref("tab:summary") }} sprawozdania podsumowuje konfigurację IDX przy rozmiarach S, M i L: dla każdego SZBD liczbę scenariuszy, w których jest najszybszy, i średnią geometryczną krotności czasu względem najszybszego SZBD w tym samym scenariuszu, czyli wartości z mapy krotności uśrednione po 26 scenariuszach podstawowych. Najszybszy SZBD ma krotność 1. Wnioski poniżej dotyczą rozmiaru L.
 
 - PostgreSQL jest najszybszy w większości scenariuszy i ma najmniejszą średnią krotność. Wygrywa odczyty ze złączeniami i agregacją (R1, R2, R4–R7), zapytanie przestrzenne R3, wszystkie scenariusze tworzenia C1–C6, w tym krótkie transakcje C3 i C4, oraz większość usunięć. Najwolniejszy z czterech SZBD jest w aktualizacjach zbiorowych U4 i U6 (@tab:U).
-- MySQL wygrywa aktualizację według klucza U1 i zbiorowe unieważnienie kodów U6, a w U5 prawie remisuje z PostgreSQL. W krótkich transakcjach C3, C4, U2 i D2 jest drugi po PostgreSQL przy każdym rozmiarze (rozdz. M6).
-- MongoDB wygrywa aktualizacje zbiorowe U3 i U4 oraz usunięcie D5. W tych scenariuszach jedna operacja na dokumencie zmienia albo usuwa razem z nim dane osadzone: etapy i kody zamówienia albo skrytki automatu. Wygrywa też R8, bo przechodzi po kolekcji połączeń `shipLinks` wyliczonej przy ładowaniu (rozdz. M2), oraz zapis J1 i scenariusze JSON J4 i J5.
+- MySQL wygrywa aktualizację według klucza U1 i zbiorowe unieważnienie kodów U6, a w U5 remisuje z PostgreSQL. W krótkich transakcjach C3, C4, U2 i D2 jest drugi po PostgreSQL przy każdym rozmiarze (rozdz. M6).
+- MongoDB wygrywa aktualizacje zbiorowe U3 i U4 oraz usunięcie D5. W tych scenariuszach jedna operacja na dokumencie zmienia albo usuwa razem z nim dane osadzone: etapy i kody zamówienia albo skrytki automatu. Wygrywa też R8, bo przechodzi po kolekcji połączeń `shipLinks` wyliczonej przy ładowaniu (rozdz. M2), oraz zapis J1 i scenariusz JSON J4, a w J5 przy L remisuje z MySQL (rozdz. 8 sprawozdania).
 - Neo4j nie jest najszybszy w żadnym scenariuszu podstawowym, także w przejściu po połączeniach przesyłek R8. Każdy przebieg zapisu w Neo4j obejmuje kompilację zapytań na świeżo uruchomionej JVM (rozdz. M4). Neo4j nie wykonuje scenariuszy JSON, bo nie przechowuje zagnieżdżonych map we właściwościach (rozdz. M8).
 
-Model danych wyjaśnia część różnic (@tab:models). Zamówienie osadzone w jednym dokumencie MongoDB przyspiesza operacje na całym zamówieniu, a model relacyjny z indeksami na kluczach obcych wygrywa odczyty, które łączą wiele tabel i agregują dane.
+Model danych wyjaśnia część różnic (tab. {{ ref("tab:models") }} sprawozdania). Zamówienie osadzone w jednym dokumencie MongoDB przyspiesza operacje na całym zamówieniu, a model relacyjny z indeksami na kluczach obcych wygrywa odczyty, które łączą wiele tabel i agregują dane.
 
 ## Indeksy i hipoteza H1
 
@@ -23,9 +21,7 @@ Werdykt ogólny H1 brzmi *obalona*. Hipoteza jest {{ verdicts() }} (@tab:h1-verd
 - UPDATE: {{ h1("H1-U") }} z {{ h1("H1-U", "total") }} komórek potwierdza hipotezę. Zmiana kolumny z kluczem indeksu wymaga usunięcia starego i wstawienia nowego wpisu indeksu, więc U1 i U5 działają w IDX wolniej.
 - INSERT: {{ h1("H1-I") }} z {{ h1("H1-I", "total") }} komórek potwierdza hipotezę. Wyraźny koszt widać w J1, gdzie każde zdarzenie audytu dodaje kilka wpisów indeksów JSON. Trzy komórki, które nie potwierdzają hipotezy, to C4 w PostgreSQL oraz C3 i C6 w Neo4j.
 
-@Tab:failing-L zestawia zakres min–max trzech przebiegów BASE i IDX dla każdej komórki, która nie potwierdza hipotezy. Kolumna „Ścieżka dostępu IDX” podaje plan odczytu, a dla C6 plan wyszukania wierszy do zapisu.
-
-{{ dataset("failing-L", "Komórki H1, które nie potwierdzają hipotezy przy rozmiarze L: zakres przebiegów i plan IDX") }}
+Tab. {{ ref("tab:failing-L") }} sprawozdania zestawia dla każdej komórki, która nie potwierdza hipotezy, zakres min–max trzech przebiegów BASE i IDX i ścieżkę dostępu IDX: plan odczytu, a dla C6 plan wyszukania wierszy do zapisu.
 
 ### PostgreSQL: R5 i C4
 
@@ -35,7 +31,7 @@ C4 wstawia w jednej transakcji dziewięć wierszy w pięciu tabelach, a dodane i
 
 ### MySQL i MongoDB: komórki w granicach rozrzutu
 
-W MySQL i MongoDB wszystkie komórki potwierdzają hipotezę, ale nie z jednakową siłą. C3 w MySQL i C4 w MongoDB mają iloraz bliski 1, a zakresy przebiegów BASE i IDX się nakładają, tak jak w C4 w PostgreSQL. Przy S obie komórki mają iloraz poniżej 1 (@tab:h1-S), więc ich kierunek zależy od rozrzutu, a nie od indeksów. W MongoDB indeksy IX1, IX2 i IX3 leżą w kolekcji `orders`, bo przesyłka i płatności są osadzone w dokumencie zamówienia (rozdz. M7), więc C4 dodaje do każdej transakcji trzy klucze indeksów w jednym dokumencie. Wyraźny koszt w krótkich transakcjach widać tylko w C4 w MySQL ({{ ratio("C4", "mysql") }}) i w C3 w MongoDB ({{ ratio("C3", "mongo") }}): IDX jest wolniejsze, a zakresy przebiegów się nie nakładają.
+W MySQL i MongoDB wszystkie komórki potwierdzają hipotezę, ale nie z jednakową siłą. W granicach rozrzutu przebiegów są C3 i U5 w MySQL oraz C4, J1 i U1 w MongoDB. C3 w MySQL i C4 w MongoDB mają przy tym iloraz bliski 1, tak jak C4 w PostgreSQL. Przy S obie komórki mają iloraz poniżej 1 (@tab:h1-S), więc ich kierunek zależy od rozrzutu, a nie od indeksów. W MongoDB indeksy IX1, IX2 i IX3 leżą w kolekcji `orders`, bo przesyłka i płatności są osadzone w dokumencie zamówienia (rozdz. M7), więc C4 dodaje do każdej transakcji trzy klucze indeksów w jednym dokumencie. Wyraźny koszt w krótkich transakcjach widać tylko w C4 w MySQL ({{ ratio("C4", "mysql") }}) i w C3 w MongoDB ({{ ratio("C3", "mongo") }}): IDX jest wolniejsze, a zakresy przebiegów się nie nakładają.
 
 ### Neo4j: C3 i C6
 
@@ -49,24 +45,24 @@ Jakościowa reguła bez progu (rozdz. M10) jest więc wrażliwa na rozrzut przeb
 
 ## Dane JSON
 
-Indeksy JSON dają największe przyspieszenie odczytu w całym projekcie. J2, czyli wyszukanie zdarzeń osoby według e-maila lub telefonu na potrzeby RODO, w BASE przegląda cały dziennik zdarzeń, a w IDX odczytuje tylko zdarzenia tej osoby (@tab:access-json-L). Te same indeksy najbardziej spowalniają zapis: J1 w MySQL ma najwyższy iloraz IDX / BASE wśród wstawień mierzonych w BASE i IDX (@tab:ba-json-L), a wśród wszystkich zapisów wyższy ma tylko aktualizacja U1 w MySQL. PostgreSQL jest najszybszy w J2, J3 i J6, a MongoDB, który przechowuje dokumenty natywnie, w J1, J4 i J5. W Neo4j przechowujemy JSON jako tekst, bez indeksów ścieżek, co wyklucza ten SZBD z analizy danych półstrukturalnych.
+Indeksy JSON dają największe przyspieszenie odczytu w całym projekcie. J2, czyli wyszukanie zdarzeń osoby według e-maila lub telefonu na potrzeby RODO, w BASE przegląda cały dziennik zdarzeń, a w IDX odczytuje tylko zdarzenia tej osoby (@tab:access-json-L). Te same indeksy najbardziej spowalniają zapis: J1 w MySQL ma najwyższy iloraz IDX / BASE wśród wstawień mierzonych w BASE i IDX (@tab:ba-json-L), a wśród wszystkich zapisów wyższy ma tylko aktualizacja U1 w MySQL. PostgreSQL jest najszybszy w J2, J3 i J6, a MongoDB, który przechowuje dokumenty natywnie, w J1 i J4. W J5 MongoDB remisuje z MySQL. W Neo4j przechowujemy JSON jako tekst, bez indeksów ścieżek, co wyklucza ten SZBD z analizy danych półstrukturalnych.
 
 ## Rekomendacja dla Bagażomatu
 
 Dla Bagażomatu rekomendujemy PostgreSQL. Przemawiają za tym trzy powody:
 
-- Wydajność: przy rozmiarze L PostgreSQL jest najszybszy w większości scenariuszy i ma najmniejszą średnią krotność względem najszybszego SZBD (@tab:summary-L). Wygrywa odczyty, których używa aplikacja: szczegóły zamówienia R1, „Moje rezerwacje” R2, wyszukiwanie automatów z wolną skrytką R3 i przesyłki do odbioru R4.
+- Wydajność: przy rozmiarze L PostgreSQL jest najszybszy w większości scenariuszy i ma najmniejszą średnią krotność względem najszybszego SZBD (tab. {{ ref("tab:summary") }} sprawozdania). Wygrywa odczyty, których używa aplikacja: szczegóły zamówienia R1, „Moje rezerwacje” R2, wyszukiwanie automatów z wolną skrytką R3 i przesyłki do odbioru R4.
 - Integralność w bazie: ograniczenie wykluczające wyklucza nakładanie się rezerwacji jednej skrytki bez kodu aplikacji. MySQL potrzebuje do tego wyzwalaczy z blokadą, a MongoDB i Neo4j nie mają takich ograniczeń (rozdz. M1 i M2).
 - Komplet funkcji w jednym SZBD: PostGIS obsługuje wyszukiwanie najbliższych automatów, a `jsonb` z indeksami GIN i indeksami wyrażeń obsługuje dziennik zdarzeń i żądania RODO.
 
-Aplikację Bagażomat zbudowaliśmy na PostgreSQL przed pomiarami (rozdz. M3). Wyniki potwierdzają ten wybór. Rekomendacja ma też koszty. MySQL jest szybszy w aktualizacji według klucza U1 i w unieważnieniu kodów U6, a w U5 prawie remisuje z PostgreSQL (rozdz. M6). PostgreSQL jest najwolniejszy w aktualizacjach zbiorowych U4 i U6. Te zapisy wykonują jednak zadania okresowe i administracyjne, a nie klient czekający na odpowiedź. PostgreSQL nie ma wbudowanego shardingu (rozdz. M1), ale przy rozmiarze L wszystkie scenariusze działają na jednym serwerze w czasie poniżej limitu.
+Aplikację Bagażomat zbudowaliśmy na PostgreSQL przed pomiarami (rozdz. M3). Wyniki potwierdzają ten wybór. Rekomendacja ma też koszty. MySQL jest szybszy w aktualizacji według klucza U1 i w unieważnieniu kodów U6, a w U5 remisuje z PostgreSQL (rozdz. M6). PostgreSQL jest najwolniejszy w aktualizacjach zbiorowych U4 i U6. Te zapisy wykonują jednak zadania okresowe i administracyjne, a nie klient czekający na odpowiedź. PostgreSQL nie ma wbudowanego shardingu (rozdz. M1), ale przy rozmiarze L wszystkie scenariusze działają na jednym serwerze w czasie poniżej limitu.
 
 Z analizy indeksów wynika wniosek dla schematu Bagażomatu: w PostgreSQL żaden plan IDX zapisany przy rozmiarze L nie używa IX2 (@tab:access-core-L). IX2 można więc pominąć w PostgreSQL. Pozostałe indeksy IDX skracają w PostgreSQL odczyty, które obsługują (R4, R6, R7, J2 i J4), i warto je zachować.
 
 ## Zagrożenia trafności
 
 - Jedno stanowisko. Wszystkie pomiary pochodzą z jednego komputera (rozdz. M4). Czasy bezwzględne zależą od procesora, dysku, systemu plików i warstwy Dockera, więc przenosimy na inne środowiska tylko proporcje między SZBD, a nie wartości.
-- Trzy przebiegi. Średnia z trzech przebiegów nie pozwala na test statystyczny. Kilka komórek ma współczynnik zmienności powyżej 15% (rozdz. M12). Przy ilorazach bliskich 1 rozstrzygnięcie H1 zależy od rozrzutu, co pokazuje @tab:failing-L.
+- Trzy przebiegi. Średnia z trzech przebiegów nie pozwala na test statystyczny. Kilka komórek ma współczynnik zmienności powyżej 15% (rozdz. M12). Przy ilorazach bliskich 1 rozstrzygnięcie H1 zależy od rozrzutu, co pokazuje tab. {{ ref("tab:failing-L") }} sprawozdania.
 - Jeden klient. Nie mierzymy pracy wielu równoczesnych klientów. Blokady, konflikty transakcji i rywalizacja o zasoby mogą zmienić kolejność SZBD, zwłaszcza w zapisach C3 i C4 i w MySQL, który zastępuje ograniczenia wykluczające wyzwalaczami z blokadą.
 - Dane syntetyczne. Generator tworzy dane według rozkładów, które przyjęliśmy (rozdz. M2). Inne udziały statusów albo dat zmienią selektywność warunków, a od selektywności zależy plan, na przykład wybór skanu sekwencyjnego w R5 w PostgreSQL.
 - Plany. Plan zapisujemy dla pierwszego zestawu parametrów scenariusza i tylko dla rozmiarów S i L. Inne parametry mogą dać inny plan. Planów zapytań wewnątrz transakcji zapisu nie zapisujemy (rozdz. M4).

@@ -113,7 +113,7 @@ slides:
       - "R4 (IX1): od 30 razy (Neo4j) do 727 razy szybciej (MongoDB)"
       - "J2 (JX1): od 757 razy (PostgreSQL) do 2177 razy szybciej (MySQL)"
       - "J1: wolniej o 18% w PostgreSQL i o 51% w MySQL, w MongoDB w granicach rozrzutu"
-      - "U1 i U5: wolniej we wszystkich SZBD, najmocniej U1 w MySQL (o 58%)"
+      - "U1 i U5: średnio wolniej we wszystkich SZBD, najmocniej U1 w MySQL (o 58%)"
       - "C3 i C4: koszt poniżej 10%, zwykle w granicach rozrzutu przebiegów"
       - "R5 w PostgreSQL: planista nie używa IX2 przy rozmiarze L"
   - title: "Automatyzacja: jedno polecenie"
@@ -135,7 +135,7 @@ slides:
   - title: Wnioski i rekomendacja
     bullets:
       - "PostgreSQL: najszybszy w 20 z 26 scenariuszy podstawowych przy rozmiarze L"
-      - "MySQL: najszybszy w U1 i U6, w U5 prawie remis z PostgreSQL"
+      - "MySQL: najszybszy w U1 i U6, w U5 remis z PostgreSQL"
       - "MongoDB: dane osadzone w dokumencie (U3, U4, D5), R8 oraz J1, J4 i J5"
       - "Neo4j: średnio najwolniejszy, bez scenariuszy JSON"
       - "H1 obalona: 4 z 49 komórek, przyczyna strukturalna tylko w R5 w PostgreSQL"

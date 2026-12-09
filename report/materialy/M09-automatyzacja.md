@@ -4,7 +4,7 @@
 
 Druga opcja na ocenę 5.0 to automatyzacja całego procesu, od utworzenia baz do gotowych wyników i wykresów. Polecenie `make full` wykonuje cały łańcuch od pustych baz do wykresów, tabeli H1 i dokumentów. Domyślnie obejmuje rozmiary S, M i L, a `SIZES` wybiera inne, np. `make full SIZES=XS`. Generator, runner, analiza i budowanie dokumentów działają w kontenerach z `compose.bench.yaml` (rozdz. M3). Instrukcję uruchomienia podaje rozdz. M13.
 
-@Fig:pipeline pokazuje kolejność kroków. Dla każdego rozmiaru łańcuch:
+Kolejność kroków pokazuje rys. {{ ref("fig:pipeline") }} sprawozdania. Dla każdego rozmiaru łańcuch:
 
 1. generuje dane do plików Parquet (`data`) i sprawdza je w DuckDB (`validate`);
 2. ładuje dane do czterech SZBD (`load`) i sprawdza, że każdy SZBD odtwarza z nich te same 13 tabel (`verify`);
@@ -12,9 +12,7 @@ Druga opcja na ocenę 5.0 to automatyzacja całego procesu, od utworzenia baz do
 4. mierzy scenariusze (`bench`) i zapisuje plany zapytań (`explain`, bez rozmiaru M);
 5. sprawdza kompletność i zgodność wyników (`qa`).
 
-Po wszystkich rozmiarach `h1` wyznacza komórki i werdykty hipotezy, `charts` rysuje wykresy, a `report` buduje sprawozdanie DOCX i PDF oraz prezentację PPTX. Kroki `load`, `verify`, `snapshots`, `bench` i `explain` działają osobno dla każdego SZBD i uruchamiają tylko ten SZBD, którego dotyczą, więc w czasie pomiaru działa jeden kontener bazy (rozdz. M4).
-
-![Łańcuch kroków `make full`: kroki wykonywane dla każdego rozmiaru i kroki końcowe](report/assets/pipeline/pipeline.png){#fig:pipeline}
+Po wszystkich rozmiarach `h1` wyznacza komórki i werdykty hipotezy, `charts` rysuje wykresy, a `report` buduje sprawozdanie i materiały dodatkowe (DOCX i PDF) oraz prezentację PPTX. Kroki `load`, `verify`, `snapshots`, `bench` i `explain` działają osobno dla każdego SZBD i uruchamiają tylko ten SZBD, którego dotyczą, więc w czasie pomiaru działa jeden kontener bazy (rozdz. M4).
 
 ## Pomijanie kroków i wznawianie
 
@@ -24,7 +22,7 @@ Przerwanie (Ctrl-C) nie traci wyników. Trwający krok dostaje sygnał przerwani
 
 ## Czas kroków
 
-Każde wykonane wywołanie kroku dopisuje swój czas do `results/full-run.jsonl`. @Tab:steps sumuje te czasy dla każdego kroku i rozmiaru, łącznie dla czterech SZBD. Gdy krok wykonano kilka razy z tym samym kluczem wejść (`state_id`), na przykład po przerwaniu i wznowieniu, czasy wywołań są sumowane. Kroki `qa`, `h1`, `charts` i `report` działają przy każdym wywołaniu, więc tabela podaje ich ostatnie wykonanie. Plany zapytań (`explain`) nie powstają dla rozmiaru M (rozdz. M4).
+Każde wykonane wywołanie kroku dopisuje swój czas do `results/full-run.jsonl`. @Tab:steps sumuje te czasy dla każdego kroku i rozmiaru, łącznie dla czterech SZBD. Gdy krok wykonano kilka razy z tym samym kluczem wejść (`state_id`), na przykład po przerwaniu i wznowieniu, czasy wywołań są sumowane. Kroki `qa`, `h1` i `charts` działają przy każdym wywołaniu, więc tabela podaje ich ostatnie wykonanie. Krok `report` zapisuje swój czas dopiero po zbudowaniu dokumentów, więc nie ma go w tabeli. Plany zapytań (`explain`) nie powstają dla rozmiaru M (rozdz. M4).
 
 {{ dataset("steps", "Czas kroków make full według rozmiaru, suma czterech SZBD") }}
 
@@ -32,6 +30,6 @@ Najwięcej czasu zajmuje pomiar (`bench`). Przy L kolejne są weryfikacja i ład
 
 ## Uruchomienie z czystego klonu
 
-Automatyzację sprawdzamy na świeżym klonie repozytorium: `git clone` zatwierdzonej wersji do pustego katalogu i `make full SIZES=XS` z osobną nazwą projektu Docker Compose, bez wcześniejszych wolumenów, migawek i wyników. @Tab:clean-clone podaje sprawdzoną wersję, datę, kod wyjścia i czas każdego kroku tego uruchomienia z `results/clean-clone.json`.
+Automatyzację sprawdzamy na świeżym klonie repozytorium: `git clone` zatwierdzonej wersji do pustego katalogu i `make full SIZES=XS` z osobną nazwą projektu Docker Compose, bez wcześniejszych wolumenów, migawek i wyników. @Tab:clean-clone podaje sprawdzoną wersję, datę, kod wyjścia i łączny czas tego uruchomienia z `results/clean-clone.json`.
 
 {{ dataset("clean-clone", "Uruchomienie make full SIZES=XS na czystym klonie repozytorium") }}
