@@ -1,14 +1,13 @@
 {
- "sha": "6bff51b5cda95bbba2bfa17235dab7dbddcfa028",
- "original_sha": "6d4f451a90e4da9d83b17e29acca899c12dcc7a4",
- "date": "2026-12-05T06:02:52Z",
+ "sha": "5e93939dbd4b586339935c03934736ac4fb95e34",
+ "date": "2026-12-09T20:41:44Z",
  "sizes": "XS",
  "exit": 0,
  "steps": [
   {
    "engine": null,
    "exit": 0,
-   "seconds": 0.666,
+   "seconds": 0.601,
    "size": "XS",
    "state_id": "ebbbe7a4b345e914d82a0e5d78892f3a388df9c5d2b1f8d5610fc05d2baa012e",
    "step": "data"
@@ -16,15 +15,15 @@
   {
    "engine": null,
    "exit": 0,
-   "seconds": 0.608,
+   "seconds": 0.474,
    "size": "XS",
-   "state_id": "86dfaf879ca63ced9b1b852f4d8374703ef286bcd68ae4432e4dfbd60a8fc52e",
+   "state_id": "f1b47ae4585c15982cc77b31a66278253f13f83f7a74ce2f8628d851cac15c29",
    "step": "validate"
   },
   {
    "engine": "pg",
    "exit": 0,
-   "seconds": 7.394,
+   "seconds": 4.63,
    "size": "XS",
    "state_id": "bf15b627b99a7938c168e62d9a3b24ca1fdada247e1d87d9bb8375fb2a77f2c7",
    "step": "load"
@@ -32,7 +31,7 @@
   {
    "engine": "mysql",
    "exit": 0,
-   "seconds": 24.376,
+   "seconds": 23.902,
    "size": "XS",
    "state_id": "5a87caad5e4d06225be81af744059174c592cd2a9fc98384df62149280350640",
    "step": "load"
@@ -40,7 +39,7 @@
   {
    "engine": "mongo",
    "exit": 0,
-   "seconds": 12.943,
+   "seconds": 12.24,
    "size": "XS",
    "state_id": "82cbe9c216a42c822c5a0591d5c8fdbb3e6dcf39fe9427aa571cf650ed28729e",
    "step": "load"
@@ -48,7 +47,7 @@
   {
    "engine": "neo4j",
    "exit": 0,
-   "seconds": 52.599,
+   "seconds": 49.478,
    "size": "XS",
    "state_id": "56cb7cf0ba11af96530acbabf95192056ce96fa2679faf31613010e434ffe5bb",
    "step": "load"
@@ -56,7 +55,7 @@
   {
    "engine": "pg",
    "exit": 0,
-   "seconds": 3.881,
+   "seconds": 3.628,
    "size": "XS",
    "state_id": "bf15b627b99a7938c168e62d9a3b24ca1fdada247e1d87d9bb8375fb2a77f2c7",
    "step": "verify"
@@ -64,7 +63,7 @@
   {
    "engine": "mysql",
    "exit": 0,
-   "seconds": 5.642,
+   "seconds": 5.352,
    "size": "XS",
    "state_id": "5a87caad5e4d06225be81af744059174c592cd2a9fc98384df62149280350640",
    "step": "verify"
@@ -72,7 +71,7 @@
   {
    "engine": "mongo",
    "exit": 0,
-   "seconds": 4.123,
+   "seconds": 3.966,
    "size": "XS",
    "state_id": "82cbe9c216a42c822c5a0591d5c8fdbb3e6dcf39fe9427aa571cf650ed28729e",
    "step": "verify"
@@ -80,7 +79,7 @@
   {
    "engine": "neo4j",
    "exit": 0,
-   "seconds": 22.254,
+   "seconds": 21.123,
    "size": "XS",
    "state_id": "56cb7cf0ba11af96530acbabf95192056ce96fa2679faf31613010e434ffe5bb",
    "step": "verify"
@@ -88,7 +87,7 @@
   {
    "engine": null,
    "exit": 0,
-   "seconds": 0.933,
+   "seconds": 0.706,
    "size": "XS",
    "state_id": "6e1655709ba0db0cd113646c4c48a9a284a11502bb9a12214dae008b39e2af22",
    "step": "verify"
@@ -96,7 +95,7 @@
   {
    "engine": "pg",
    "exit": 0,
-   "seconds": 8.436,
+   "seconds": 7.924,
    "size": "XS",
    "state_id": "fc92c669094a33c8d619deaba0d2ddeb0d6346ce9b5db2c138d6edaa3a5ea259",
    "step": "snapshots"
@@ -104,7 +103,7 @@
   {
    "engine": "mysql",
    "exit": 0,
-   "seconds": 17.592,
+   "seconds": 15.711,
    "size": "XS",
    "state_id": "03a572f7cd4081bda9b0acaea5680d26204e90804a4621f90163609f4266dd75",
    "step": "snapshots"
@@ -112,7 +111,7 @@
   {
    "engine": "mongo",
    "exit": 0,
-   "seconds": 9.389,
+   "seconds": 8.796,
    "size": "XS",
    "state_id": "fd07fde89919f1291969faa770bbbccf51c9968758288eaa56839f3ae0878ac5",
    "step": "snapshots"
@@ -120,7 +119,7 @@
   {
    "engine": "neo4j",
    "exit": 0,
-   "seconds": 46.218,
+   "seconds": 43.588,
    "size": "XS",
    "state_id": "021377a5cbb3966b14377f000e718f72aaa7056e83575d5e68944bdb15f4c1fc",
    "step": "snapshots"
@@ -128,7 +127,7 @@
   {
    "engine": "pg",
    "exit": 0,
-   "seconds": 368.962,
+   "seconds": 353.196,
    "size": "XS",
    "state_id": "fc92c669094a33c8d619deaba0d2ddeb0d6346ce9b5db2c138d6edaa3a5ea259",
    "step": "bench"
@@ -136,7 +135,7 @@
   {
    "engine": "mysql",
    "exit": 0,
-   "seconds": 620.6,
+   "seconds": 506.893,
    "size": "XS",
    "state_id": "03a572f7cd4081bda9b0acaea5680d26204e90804a4621f90163609f4266dd75",
    "step": "bench"
@@ -144,7 +143,7 @@
   {
    "engine": "mongo",
    "exit": 0,
-   "seconds": 366.191,
+   "seconds": 354.567,
    "size": "XS",
    "state_id": "fd07fde89919f1291969faa770bbbccf51c9968758288eaa56839f3ae0878ac5",
    "step": "bench"
@@ -152,7 +151,7 @@
   {
    "engine": "neo4j",
    "exit": 0,
-   "seconds": 970.768,
+   "seconds": 881.341,
    "size": "XS",
    "state_id": "021377a5cbb3966b14377f000e718f72aaa7056e83575d5e68944bdb15f4c1fc",
    "step": "bench"
@@ -160,7 +159,7 @@
   {
    "engine": "pg",
    "exit": 0,
-   "seconds": 7.834,
+   "seconds": 7.533,
    "size": "XS",
    "state_id": "fc92c669094a33c8d619deaba0d2ddeb0d6346ce9b5db2c138d6edaa3a5ea259",
    "step": "explain"
@@ -168,7 +167,7 @@
   {
    "engine": "mysql",
    "exit": 0,
-   "seconds": 14.976,
+   "seconds": 10.378,
    "size": "XS",
    "state_id": "03a572f7cd4081bda9b0acaea5680d26204e90804a4621f90163609f4266dd75",
    "step": "explain"
@@ -176,7 +175,7 @@
   {
    "engine": "mongo",
    "exit": 0,
-   "seconds": 7.953,
+   "seconds": 7.584,
    "size": "XS",
    "state_id": "fd07fde89919f1291969faa770bbbccf51c9968758288eaa56839f3ae0878ac5",
    "step": "explain"
@@ -184,7 +183,7 @@
   {
    "engine": "neo4j",
    "exit": 0,
-   "seconds": 22.558,
+   "seconds": 20.458,
    "size": "XS",
    "state_id": "021377a5cbb3966b14377f000e718f72aaa7056e83575d5e68944bdb15f4c1fc",
    "step": "explain"
@@ -192,7 +191,7 @@
   {
    "engine": null,
    "exit": 0,
-   "seconds": 0.911,
+   "seconds": 0.761,
    "size": "XS",
    "state_id": null,
    "step": "qa"
@@ -200,7 +199,7 @@
   {
    "engine": null,
    "exit": 0,
-   "seconds": 0.671,
+   "seconds": 0.483,
    "size": null,
    "state_id": null,
    "step": "h1"
@@ -208,7 +207,7 @@
   {
    "engine": null,
    "exit": 0,
-   "seconds": 10.699,
+   "seconds": 6.281,
    "size": null,
    "state_id": null,
    "step": "charts"
@@ -216,7 +215,7 @@
   {
    "engine": null,
    "exit": 0,
-   "seconds": 17.511,
+   "seconds": 24.156,
    "size": null,
    "state_id": null,
    "step": "report"
