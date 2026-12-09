@@ -8,12 +8,21 @@
 <link rel="icon" href="data:,">
 <script>
 (function () {
-  var d = document.documentElement, forced = null, mq = null;
+  var d = document.documentElement, forced = null, saved = null, mq = null;
   try { mq = window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) {}
-  function apply(v) { if (v === 'light' || v === 'dark') { forced = v; d.setAttribute('data-theme', v); } }
-  d.setAttribute('data-theme', mq && mq.matches ? 'dark' : 'light');
-  if (mq && mq.addEventListener) mq.addEventListener('change', function (e) { if (!forced) d.setAttribute('data-theme', e.matches ? 'dark' : 'light'); });
+  try { saved = localStorage.getItem('kwit.theme'); } catch (e) {}
+  if (saved !== 'light' && saved !== 'dark') saved = null;
+  function show() { d.setAttribute('data-theme', forced || saved || (mq && mq.matches ? 'dark' : 'light')); }
+  function apply(v) { if (v === 'light' || v === 'dark') { forced = v; show(); } }
+  show();
+  if (mq && mq.addEventListener) mq.addEventListener('change', show);
   window.addEventListener('message', function (e) { if (e.data && e.data.type === 'theme') apply(e.data.value); });
+  window.kwitTheme = function (v) {
+    if (v === undefined) return saved || 'system';
+    saved = v === 'light' || v === 'dark' ? v : null;
+    try { if (saved) localStorage.setItem('kwit.theme', saved); else localStorage.removeItem('kwit.theme'); } catch (e) {}
+    show();
+  };
 })();
 </script>
 </head>

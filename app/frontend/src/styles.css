@@ -148,6 +148,10 @@ b,strong{font-weight:600}
 .acct-item small{margin-left:auto;font-size:var(--f14);line-height:var(--l20);color:var(--ink-2);white-space:nowrap}
 @media (hover:hover){.acct-item:not(.is-static):hover{background:var(--sunken)}}
 .acct-item.is-static{cursor:default}
+.acct-seg{display:flex;margin-left:auto;padding:var(--s4);border-radius:var(--r12);background:var(--seg-track);corner-shape:superellipse(1.7)}
+.acct-seg label{padding:var(--s4) var(--s8);border-radius:var(--r8);color:var(--ink-2);font-size:var(--f14);line-height:var(--l20);font-weight:500;cursor:pointer;transition:background-color .12s,color .12s,box-shadow .12s;corner-shape:round}
+.acct-seg label:has(input:checked){background:var(--seg-thumb);box-shadow:var(--shadow-1);color:var(--ink)}
+.acct-seg label:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:1px}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:160;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 var(--s8) env(safe-area-inset-bottom);border-top:1px solid var(--line);background:var(--surface)}
 .tabs a{position:relative;display:grid;justify-items:center;align-content:center;min-height:var(--tabs-h);color:var(--ink-3);font-size:var(--f12);line-height:var(--l16);font-weight:500;text-decoration:none;white-space:nowrap;transition:color .15s}
 .tabs a:focus-visible{outline-offset:-4px;border-radius:var(--r12);corner-shape:superellipse(1.7)}

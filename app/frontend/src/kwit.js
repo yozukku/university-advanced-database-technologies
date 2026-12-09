@@ -46,6 +46,7 @@ const ICON = {
   phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
   redo: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
   ext: '<path d="M12 6v6l3.644 1.822"/><path d="M16 19h6"/><path d="M19 16v6"/><path d="M21.92 13.267a10 10 0 1 0-8.653 8.653"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   mapoff: '<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>'
 };
 const ico = (n, c = '') => `<svg class="i${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON[n]}</svg>`;
@@ -1856,12 +1857,14 @@ $('#acct-menu').innerHTML = `<div class="acct-who"><b>${esc(USER.name)}</b><span
 <ul>
   <li><a class="acct-item" href="#/moje">${ico('bag')}Moje skrytki i paczki</a></li>
   <li><div class="acct-item is-static">${ico('card')}Karta do płatności<small>${USER.card}</small></div></li>
+  <li><div class="acct-item is-static">${ico('moon')}Motyw<span class="acct-seg" role="radiogroup" aria-label="Motyw">${[['system', 'Auto'], ['light', 'Jasny'], ['dark', 'Ciemny']].map(([v, label]) => `<label><input class="sr-only" type="radio" name="acct-theme" value="${v}"${(window.kwitTheme ? window.kwitTheme() : 'system') === v ? ' checked' : ''}>${label}</label>`).join('')}</span></div></li>
   <li><a class="acct-item" href="tel:+48221234567">${ico('phone')}Pomoc 24/7<small>22 123 45 67</small></a></li>
   <li><button type="button" class="acct-item" data-acct="reset">${ico('redo')}Przywróć dane demo</button></li>
   <li><button type="button" class="acct-item" data-acct="logout">${ico('back')}Wyloguj się</button></li>
 </ul>`;
 $('#acct-btn').addEventListener('click', () => acctMenu($('#acct-menu').hidden));
 $('.acct').addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#acct-menu').hidden) { acctMenu(false); $('#acct-btn').focus(); } });
+$('#acct-menu').addEventListener('change', e => { if (e.target.name === 'acct-theme' && window.kwitTheme) window.kwitTheme(e.target.value); });
 $('#acct-menu').addEventListener('click', async e => {
   if (e.target.closest('[data-acct="logout"]')) { ctx.logout(); return; }
   if (!e.target.closest('[data-acct="reset"]')) return;
