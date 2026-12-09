@@ -13,17 +13,14 @@
     <div class="browser rise" style="--i:2" data-noadvance>
       <div class="bar"><i></i><i></i><i></i><span>bagazomat · Kwit</span></div>
       <div class="screen">
-        <div class="zoom">
-        <img data-shot="01-rezerwacja" alt="Przechowaj bagaż: Kraków Główny, skrytka średnia, 3 godziny, 20 zł, przycisk Do płatności" data-k="0">
-        <img data-shot="02-wysylka" alt="Wyślij paczkę: trasa z Krakowa Głównego i rozmiar paczki" data-k="1">
-        <img data-shot="03-moje-detail" alt="Moje: rezerwacja w Krakowie Głównym, kod dostępu 656 549 z kodem QR i przycisk Otwórz skrytkę" data-k="2">
-        <img data-shot="04-odbior" alt="Do odbioru: odbiorca widzi paczkę z Krakowa, kod odbioru 206 740 i śledzenie przesyłki" data-k="3">
-        <div class="cursor" aria-hidden="true"><svg viewBox="0 0 34 40"><path d="M4 2v30l8-7 5 12 6-3-5-11h11z" fill="oklch(0.22 0.006 264)" stroke="oklch(0.995 0.001 264)" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="tap"></span></div>
-        </div>
+        <video data-video="01-przechowaj" data-k="0" muted playsinline preload="auto" aria-label="Nagranie: Przechowaj bagaż. Wybór automatu, rozmiaru skrytki i czasu, płatność i kod dostępu"></video>
+        <video data-video="03-wyslij" data-k="1" muted playsinline preload="auto" aria-label="Nagranie: Wyślij paczkę. Trasa Kraków Główny → Warszawa Centralna, rozmiar paczki, odbiorca, płatność i kod nadania"></video>
+        <video data-video="02-moje-otworz" data-k="2" muted playsinline preload="auto" aria-label="Nagranie: Moje. Rezerwacja w Krakowie Głównym, zdalne otwarcie skrytki z aplikacji i przedłużenie"></video>
+        <video data-video="04-odbior" data-k="3" muted playsinline preload="auto" aria-label="Nagranie: Do odbioru. Odbiorca widzi paczkę z Krakowa i kod odbioru, otwiera skrytkę, historia przesyłki"></video>
       </div>
     </div>
-    <p class="src">Zrzuty ekranu działającej aplikacji (Kwit na PostgreSQL)</p>
+    <p class="src">Nagrania działającej aplikacji (Kwit na PostgreSQL), tempo 1,5×</p>
     <p class="auto" data-ui="auto" hidden>Autoodtwarzanie: P zatrzymuje</p>
   </div>
-  <div class="note"><p>Cztery funkcje, strzałką przechodzę dalej. Rezerwacja: wybieram automat, rozmiar i czas, płacę, dostaję kod. Przesyłka: trasa między automatami, odbiorcę wskazuje numer telefonu. Zdalne otwarcie: skrytkę otwieram z aplikacji, każde otwarcie zapisuje się w dzienniku otwarć. Odbiór: odbiorca, tu Jan, widzi paczkę w „Do odbioru” razem z kodem odbioru. Każda zmiana zamówienia zapisuje się w audit_event_ w jsonb, a API zwraca ten przebieg pod /api/orders/{id}/history.</p><p>Pod każdą funkcją: tabele, których dotyka. Klawisz P włącza autoodtwarzanie. Czas: około 60 s.</p></div>
+  <div class="note"><p>Cztery funkcje, strzałką przechodzę dalej. Rezerwacja: wybieram automat, rozmiar i czas, płacę, dostaję kod. Przesyłka: trasa między automatami, odbiorcę wskazuje numer telefonu. Zdalne otwarcie: skrytkę otwieram z aplikacji, każde otwarcie zapisuje się w dzienniku otwarć. Odbiór: odbiorca, tu Jan, widzi paczkę w „Do odbioru” razem z kodem odbioru. Każda zmiana zamówienia zapisuje się w audit_event_ w jsonb, a API zwraca ten przebieg pod /api/orders/{id}/history.</p><p>Pod każdą funkcją: tabele, których dotyka. Nagrania lecą w tempie 1,5×, razem około 45 s; mówię na ich tle. Klawisz P włącza autoodtwarzanie: krok przechodzi dalej, gdy nagranie się skończy. Czas: około 60 s.</p></div>
 </section>

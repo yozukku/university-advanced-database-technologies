@@ -28,9 +28,9 @@ def fonts():
 
 
 def data():
-    shots = {p.stem: "data:image/webp;base64," + b64(p) for p in sorted((HERE / "shots").glob("*.webp"))}
+    videos = {p.stem: {"src": "data:video/mp4;base64," + b64(p), "poster": "data:image/webp;base64," + b64(p.with_suffix(".webp"))} for p in sorted((HERE / "videos").glob("*.mp4"))}
     payload = json.loads((HERE / "data.json").read_text())
-    text = "<script>window.DATA=" + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";window.SHOTS=" + json.dumps(shots) + ";</script>\n"
+    text = "<script>window.DATA=" + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";window.VIDEOS=" + json.dumps(videos) + ";</script>\n"
     (SRC / "80-data.part").write_text(text)
 
 

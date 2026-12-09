@@ -4,8 +4,11 @@
   const NS = 'http://www.w3.org/2000/svg';
   const E = ['pg', 'mysql', 'mongo', 'neo4j'];
   const NAME = { pg: 'PostgreSQL', mysql: 'MySQL', mongo: 'MongoDB', neo4j: 'Neo4j' };
-  const COL = { pg: 'oklch(0.52 0.19 262)', mysql: 'oklch(0.65 0.135 65)', mongo: 'oklch(0.53 0.12 168)', neo4j: 'oklch(0.54 0.18 28)' };
-  const INK = 'oklch(0.22 0.006 264)', INK2 = 'oklch(0.40 0.006 264)', INK3 = 'oklch(0.50 0.006 264)', LINE = 'oklch(0.906 0.003 264)', LINE2 = 'oklch(0.845 0.004 264)', SURF = 'oklch(0.995 0.001 264)';
+  const COL = { pg: '#7b61c9', mysql: '#e27396', mongo: '#3fb39a', neo4j: '#f0a35e' };
+  const LBL = { pg: '#5a43a8', mysql: '#b84c71', mongo: '#237f6c', neo4j: '#a8651f' };
+  const TEXT = '#222222', PLUM = '#574853', SMOKE = '#7a7876', GRID = '#e7e3e5';
+  const FILLS = ['#eee6f1', '#d7c8dc', '#bda6c5', '#a185aa', '#81638b', '#5f4467'];
+  const INK = 'oklch(0.22 0.006 264)', INK2 = 'oklch(0.40 0.006 264)', INK3 = 'oklch(0.50 0.006 264)', LINE2 = 'oklch(0.845 0.004 264)', SURF = 'oklch(0.995 0.001 264)';
   const T = D.times;
   const nf = (v, d = 0) => v.toLocaleString('pl-PL', { minimumFractionDigits: d, maximumFractionDigits: d });
   const ms = v => v < 10 ? nf(v, 1) : nf(v, 0);
@@ -39,7 +42,7 @@
   const linS = (a, b, x0, x1) => v => x0 + (v - a) / (b - a) * (x1 - x0);
   const engLabel = (p, e, x, y, size = 24) => {
     mark(p, e, x + 9, y - size * 0.32, 18, true);
-    s('text', { x: x + 28, y, 'font-size': size, 'font-weight': 650, fill: INK }, p, NAME[e]);
+    s('text', { x: x + 28, y, 'font-size': size, 'font-weight': 650, fill: TEXT }, p, NAME[e]);
   };
   const H = {};
 
@@ -68,7 +71,7 @@
   function geo() {
     const sv = document.querySelector('[data-geo]');
     const cx = 260, cy = 150, R = 112;
-    s('circle', { class: 'ring', cx, cy, r: R, fill: 'oklch(0.52 0.19 262 / .08)', stroke: COL.pg, 'stroke-width': 2, 'stroke-dasharray': '6 6' }, sv);
+    s('circle', { class: 'ring', cx, cy, r: R, fill: 'rgb(123 97 201 / .08)', stroke: COL.pg, 'stroke-width': 2, 'stroke-dasharray': '6 6' }, sv);
     const pts = [[92, 60], [150, 210], [196, 98], [228, 236], [300, 88], [338, 218], [352, 132], [196, 136], [412, 70], [440, 214], [470, 140], [60, 160], [120, 120], [372, 250], [280, 40], [168, 270], [96, 250], [452, 270]];
     pts.forEach(([x, y]) => {
       const dd = Math.hypot(x - cx, y - cy);
@@ -144,10 +147,9 @@
       sc.forEach(r => { pos[r.s] = [x, col++]; s('text', { x: x + cw / 2, y: 56, 'text-anchor': 'middle', class: 'lab' }, sv, r.s); x += cw + gap; });
       x += gg - gap;
     });
-    const tone = v => {
-      const t = Math.min(1, Math.log(v) / Math.log(50));
-      return [0.975 - t * 0.66, t];
-    };
+    const bounds = [2, 5, 10, 20, 50];
+    const rounded = v => { const t = Math.floor(v * 10 + 0.5) / 10; return t < 10 ? t : Math.floor(v + 0.5); };
+    const step = v => bounds.filter(b => rounded(v) >= b).length;
     E.forEach((e, ri) => {
       const y = y0 + ri * (rh + 6);
       engLabel(sv, e, 0, y + rh / 2 + 8);
@@ -155,21 +157,20 @@
         const [cx, ci] = pos[r.s];
         const v = r.x[e];
         const win = v < 1.0005;
-        const [L] = tone(v);
+        const k = step(v);
         const g = s('g', { class: 'c', style: `--d:${ci * 22 + ri * 40}` }, sv);
         s('title', {}, g, `${r.s} · ${NAME[e]}: ${ms(r.ms[e])} ms, ×${mult(v)} najszybszego`);
-        s('rect', { x: cx, y, width: cw, height: rh, rx: 6, fill: win ? SURF : `oklch(${L.toFixed(3)} 0.006 264)`, stroke: win ? INK : 'none', 'stroke-width': win ? 3 : 0 }, g);
-        s('text', { x: cx + cw / 2, y: y + rh / 2 + 8, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': win ? 750 : 600, fill: L < 0.62 ? 'oklch(0.97 0.003 264)' : INK }, g, mult(v));
+        s('rect', { x: cx, y, width: cw, height: rh, rx: 6, fill: win ? SURF : FILLS[k], stroke: win ? TEXT : 'none', 'stroke-width': win ? 3 : 0 }, g);
+        s('text', { x: cx + cw / 2, y: y + rh / 2 + 8, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': win ? 750 : 600, fill: !win && k >= 4 ? SURF : TEXT }, g, mult(v));
       });
     });
     const ly = y0 + 4 * (rh + 6) + 18, lx = w - 480;
-    s('text', { x: lx - 16, y: ly + 18, 'text-anchor': 'end', class: 'tick' }, sv, 'krotność czasu najszybszego SZBD, ×1 w ramce; kolor logarytmicznie');
+    s('text', { x: lx - 16, y: ly + 18, 'text-anchor': 'end', class: 'tick' }, sv, 'krotność czasu najszybszego SZBD, ×1 w ramce');
     const grad = s('linearGradient', { id: 'hmg' }, s('defs', {}, sv));
-    for (let i = 0; i <= 10; i++) s('stop', { offset: i / 10, 'stop-color': `oklch(${(0.975 - i / 10 * 0.66).toFixed(3)} 0.006 264)` }, grad);
+    FILLS.forEach((c, i) => [i, i + 1].forEach(j => s('stop', { offset: j / FILLS.length, 'stop-color': c }, grad)));
     s('rect', { x: lx, y: ly, width: 480, height: 16, rx: 4, fill: 'url(#hmg)' }, sv);
-    [[1, '×1'], [3, '×3'], [10, '×10'], [50, '×50']].forEach(([v, t]) => {
-      const tx = lx + Math.log(v) / Math.log(50) * 480;
-      s('text', { x: tx, y: ly + 42, 'text-anchor': v === 1 ? 'start' : v === 50 ? 'end' : 'middle', class: 'tick' }, sv, t);
+    [1, ...bounds].forEach((v, i) => {
+      s('text', { x: lx + i * 480 / FILLS.length, y: ly + 42, 'text-anchor': i ? 'middle' : 'start', class: 'tick' }, sv, `×${v}`);
     });
   }
 
@@ -187,8 +188,8 @@
       const y = 54 + i * 44;
       engLabel(sv, e, 0, y + 24, 22);
       s('rect', { class: 'barr', x: x0, y: y + 4, width: sc(g[e]) - x0, height: 28, rx: 4, fill: COL[e], style: `--d:${i * 90}` }, sv);
-      const t = s('text', { x: sc(g[e]) + 14, y: y + 27, 'font-size': 22, 'font-weight': 700, fill: INK, class: 'pop', style: `--d:${500 + i * 90}` }, sv, `${nf(g[e], 2)}×`);
-      s('tspan', { dx: 16, 'font-weight': 500, fill: INK3 }, t, wins[e] === 1 ? '1 wygrana' : `${wins[e]} ${wins[e] >= 2 && wins[e] <= 4 ? 'wygrane' : 'wygranych'}`);
+      const t = s('text', { x: sc(g[e]) + 14, y: y + 27, 'font-size': 22, 'font-weight': 700, fill: TEXT, class: 'pop', style: `--d:${500 + i * 90}` }, sv, `${nf(g[e], 2)}×`);
+      s('tspan', { dx: 16, 'font-weight': 500, fill: SMOKE }, t, wins[e] === 1 ? '1 wygrana' : `${wins[e]} ${wins[e] >= 2 && wins[e] <= 4 ? 'wygrane' : 'wygranych'}`);
     });
   }
 
@@ -201,8 +202,8 @@
     panels.forEach(([sc, title, sub], pi) => {
       const ox = pi * (pw + 72);
       const g = s('g', {}, sv);
-      s('text', { x: ox, y: 28, 'font-size': 28, 'font-weight': 650, fill: INK }, g, `${sc} · ${title}`);
-      s('text', { x: ox, y: 62, 'font-size': 22, fill: INK3 }, g, sub);
+      s('text', { x: ox, y: 28, 'font-size': 28, 'font-weight': 650, fill: TEXT }, g, `${sc} · ${title}`);
+      s('text', { x: ox, y: 62, 'font-size': 22, fill: SMOKE }, g, sub);
       const px0 = ox + 86, px1 = ox + pw - 120, py0 = 96, py1 = h - 96;
       const X = logS(4e5, 1.25e7, px0, px1), Y = logS(10, 10000, py1, py0);
       [[10, '10 ms'], [100, '100 ms'], [1000, '1 s'], [10000, '10 s']].forEach(([v, t]) => {
@@ -210,7 +211,7 @@
         s('text', { x: px0 - 12, y: Y(v) + 7, 'text-anchor': 'end', class: 'tick' }, g, t);
       });
       sizes.forEach(([k, v, t]) => {
-        s('text', { x: X(v), y: py1 + 34, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 650, fill: INK2 }, g, k);
+        s('text', { x: X(v), y: py1 + 34, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 650, fill: PLUM }, g, k);
       });
       s('line', { x1: px0, x2: px1, y1: py1, y2: py1, class: 'ax' }, g);
       const ends = [];
@@ -227,7 +228,7 @@
       for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 26) ends[i].y = ends[i - 1].y + 26;
       ends.forEach(o => {
         mark(g, o.e, px1 + 22, o.y, 14, true, { class: 'pop', style: `--d:${1000 + pi * 120}` });
-        s('text', { x: px1 + 36, y: o.y + 7, 'font-size': 21, 'font-weight': 650, fill: INK, class: 'pop', style: `--d:${1000 + pi * 120}` }, g, msU(o.v));
+        s('text', { x: px1 + 36, y: o.y + 7, 'font-size': 21, 'font-weight': 650, fill: LBL[o.e], class: 'pop', style: `--d:${1000 + pi * 120}` }, g, msU(o.v));
       });
     });
     const lgd = s('g', {}, sv);
@@ -241,9 +242,9 @@
     const X = logS(min, max, x0, x1);
     if (title) s('text', { x: 0, y: 26, class: 'lab' }, sv, title);
     const lgx = w - 420;
-    mark(sv, 'pg', lgx, 18, 16, false, { stroke: INK2, fill: SURF });
+    mark(sv, 'pg', lgx, 18, 16, false, { stroke: PLUM, fill: SURF });
     s('text', { x: lgx + 16, y: 26, class: 'tick' }, sv, 'BASE');
-    mark(sv, 'pg', lgx + 110, 18, 16, true, { fill: INK2 });
+    mark(sv, 'pg', lgx + 110, 18, 16, true, { fill: PLUM });
     s('text', { x: lgx + 126, y: 26, class: 'tick' }, sv, 'IDX');
     s('text', { x: w, y: 26, 'text-anchor': 'end', class: 'tick' }, sv, 'oś logarytmiczna');
     const yb = y0 + (rows.length + (missing ? 1 : 0)) * rh;
@@ -256,24 +257,24 @@
       engLabel(sv, r.e, 0, y + 8);
       const xb = X(r.base), xi = X(r.idx);
       const lo = Math.min(xb, xi), hi = Math.max(xb, xi);
-      const ln = s('rect', { x: lo, y: y - 2, width: hi - lo, height: 4, rx: 2, fill: INK3, class: 'grow', style: `transform-origin:${dir === 'faster' ? 'right' : 'left'} center;--d:${delay + i * 120}` }, sv);
+      const ln = s('rect', { x: lo, y: y - 2, width: hi - lo, height: 4, rx: 2, fill: SMOKE, class: 'grow', style: `transform-origin:${dir === 'faster' ? 'right' : 'left'} center;--d:${delay + i * 120}` }, sv);
       ln.dataset.grow = '1';
       mark(sv, r.e, xb, y, 22, false);
       const mi = mark(sv, r.e, xi, y, 22, true, { class: 'trav', style: `--dx:${(xb - xi).toFixed(1)}px;--d:${delay + i * 120}` });
       mi.dataset.trav = '1';
       s('title', {}, mi, `${NAME[r.e]}: BASE ${ms(r.base)} ms → IDX ${ms(r.idx)} ms`);
       const left = dir === 'faster';
-      s('text', { x: left ? xi - 18 : xi + 18, y: y + 8, 'text-anchor': left ? 'end' : 'start', 'font-size': 21, 'font-weight': 600, fill: INK2, class: 'pop', style: `--d:${delay + 800 + i * 120}` }, sv, `${ms(r.idx)}${unit}`);
-      s('text', { x: left ? xb + 18 : xb - 18, y: y + 8, 'text-anchor': left ? 'start' : 'end', 'font-size': 21, fill: INK3, class: 'pop', style: `--d:${delay + i * 120}` }, sv, `${ms(r.base)}${unit}`);
+      s('text', { x: left ? xi - 18 : xi + 18, y: y + 8, 'text-anchor': left ? 'end' : 'start', 'font-size': 21, 'font-weight': 600, fill: PLUM, class: 'pop', style: `--d:${delay + 800 + i * 120}` }, sv, `${ms(r.idx)}${unit}`);
+      s('text', { x: left ? xb + 18 : xb - 18, y: y + 8, 'text-anchor': left ? 'start' : 'end', 'font-size': 21, fill: SMOKE, class: 'pop', style: `--d:${delay + i * 120}` }, sv, `${ms(r.base)}${unit}`);
       const ratio = dir === 'faster' ? `${nf(r.base / r.idx, 0)}× szybciej` : `+${nf((r.idx / r.base - 1) * 100, 0)}%`;
-      s('text', { x: (xb + xi) / 2, y: y - 16, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: INK, class: 'pop', style: `--d:${delay + 950 + i * 120}` }, sv, ratio);
+      s('text', { x: (xb + xi) / 2, y: y - 16, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: TEXT, class: 'pop', style: `--d:${delay + 950 + i * 120}` }, sv, ratio);
     });
     if (missing) {
       const y = y0 + rows.length * rh + rh / 2 - 8;
       engLabel(sv, missing, 0, y + 8);
       s('rect', { x: x0, y: y - 20, width: x1 - x0, height: 40, rx: 8, fill: 'url(#hatch)' }, sv);
       s('rect', { x: x0 + 16, y: y - 14, width: 470, height: 28, rx: 6, fill: SURF }, sv);
-      s('text', { x: x0 + 28, y: y + 7, 'font-size': 20, fill: INK2 }, sv, 'brak: JSON jako tekst, bez indeksów ścieżek');
+      s('text', { x: x0 + 28, y: y + 7, 'font-size': 20, fill: PLUM }, sv, 'brak: JSON jako tekst, bez indeksów ścieżek');
     }
     return sv;
   }
@@ -364,16 +365,16 @@
     P.forEach((p, pi) => {
       const g = s('g', { transform: `translate(${p.ox} 0)` }, sv);
       const yb = y0 + 22 + p.rows.length * rh;
-      s('text', { x: 0, y: y0 + 4, 'font-size': 22, 'font-weight': 650, fill: INK }, g, p.t);
+      s('text', { x: 0, y: y0 + 4, 'font-size': 22, 'font-weight': 650, fill: TEXT }, g, p.t);
       p.ticks.forEach(([v, t]) => {
-        s('line', { x1: p.X(v), x2: p.X(v), y1: y0 + 18, y2: yb, class: v === 1 ? 'ax' : 'grid', 'stroke-width': v === 1 ? 2.5 : 1, stroke: v === 1 ? INK2 : null }, g);
+        s('line', { x1: p.X(v), x2: p.X(v), y1: y0 + 18, y2: yb, class: v === 1 ? 'ax' : 'grid', 'stroke-width': v === 1 ? 2.5 : 1, stroke: v === 1 ? PLUM : null }, g);
         s('text', { x: p.X(v), y: yb + 28, 'text-anchor': 'middle', class: 'tick' }, g, t);
       });
-      s('text', { x: pw - 20, y: y0 + 4, 'text-anchor': 'end', 'font-size': 20, 'font-weight': 600, fill: INK2 }, g, p.hint);
+      s('text', { x: pw - 20, y: y0 + 4, 'text-anchor': 'end', 'font-size': 20, 'font-weight': 600, fill: PLUM }, g, p.hint);
       p.rows.forEach((r, ri) => {
         const cy = y0 + 22 + ri * rh + rh / 2;
-        if (ri) s('line', { x1: 60, x2: pw - 20, y1: cy - rh / 2, y2: cy - rh / 2, stroke: LINE, 'stroke-width': 1 }, g);
-        s('text', { x: 0, y: cy + 8, 'font-size': 22, 'font-weight': 700, fill: INK }, g, r);
+        if (ri) s('line', { x1: 60, x2: pw - 20, y1: cy - rh / 2, y2: cy - rh / 2, stroke: GRID, 'stroke-width': 1 }, g);
+        s('text', { x: 0, y: cy + 8, 'font-size': 22, 'font-weight': 700, fill: TEXT }, g, r);
         cells.filter(c => c.scenario === r).forEach((c, ci) => {
           const v = Math.max(c.ratio, 0.0001);
           const x = p.X(v), y = cy + off[c.engine];
@@ -414,40 +415,44 @@
 
   function demo() {
     const sl = document.getElementById('s-demo');
-    sl.querySelectorAll('img[data-shot]').forEach(im => { im.src = window.SHOTS[im.dataset.shot]; im.decoding = 'async'; });
-    const targets = [[540, 800], [470, 340], [880, 540], [980, 540]];
-    const zooms = [[0, 700, 1.25], [0, 0, 1.35], [1440, 592, 1.68], [1440, 592, 1.68]];
-    const k = 1100 / 1440;
-    const cur = sl.querySelector('.cursor');
-    const zm = sl.querySelector('.zoom');
-    let timer = null, auto = null;
-    H['s-demo'] = (slide, n, instant) => {
-      sl.querySelectorAll('.steps li').forEach(li => { const j = +li.dataset.k; li.classList.toggle('cur', j === n); li.classList.toggle('past', j < n); });
-      sl.querySelectorAll('img[data-shot]').forEach(im => im.classList.toggle('cur', +im.dataset.k === n));
-      clearTimeout(timer);
-      cur.classList.remove('press');
-      const [tx, ty] = targets[n];
-      const go = () => { cur.style.transform = `translate(${(tx * k).toFixed(1)}px,${(ty * k).toFixed(1)}px)`; };
-      zm.style.setProperty('--ox', `${(zooms[n][0] * k).toFixed(0)}px`);
-      zm.style.setProperty('--oy', `${(zooms[n][1] * k).toFixed(0)}px`);
-      zm.style.setProperty('--zs', zooms[n][2]);
-      zm.style.transition = 'none';
-      zm.classList.toggle('z', !!instant);
-      void zm.offsetWidth;
-      zm.style.transition = '';
-      if (instant) { go(); return; }
-      if (!cur.style.transform) cur.style.transform = `translate(${(tx * k + 160).toFixed(1)}px,${(ty * k + 120).toFixed(1)}px)`;
-      requestAnimationFrame(go);
-      timer = setTimeout(() => { void cur.offsetWidth; cur.classList.add('press'); timer = setTimeout(() => zm.classList.add('z'), 520); }, 820);
-    };
-    H['s-demo:leave'] = () => { stopAuto(); };
+    const screen = sl.querySelector('.screen');
+    const vids = [...sl.querySelectorAll('video[data-video]')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    vids.forEach(v => {
+      const m = window.VIDEOS[v.dataset.video];
+      v.muted = true;
+      v.defaultPlaybackRate = 1.5;
+      v.poster = m.poster;
+      v.src = m.src;
+      v.addEventListener('ended', () => { if (auto && v.classList.contains('cur')) { clearTimeout(hold); hold = setTimeout(advance, 1000); } });
+    });
+    let auto = null, hold = null;
     const ind = sl.querySelector('[data-ui="auto"]');
-    function stopAuto() { clearInterval(auto); auto = null; ind.hidden = true; }
+    function stopAuto() { clearTimeout(hold); auto = null; ind.hidden = true; }
+    function advance() { if (!auto) return; if (window.DECK.step < 3) window.DECK.next(); else stopAuto(); }
+    H['s-demo'] = (slide, n) => {
+      sl.querySelectorAll('.steps li').forEach(li => { const j = +li.dataset.k; li.classList.toggle('cur', j === n); li.classList.toggle('past', j < n); });
+      clearTimeout(hold);
+      vids.forEach(v => {
+        const on = +v.dataset.k === n;
+        v.classList.toggle('cur', on);
+        if (!on) { v.pause(); return; }
+        screen.style.setProperty('--poster', `url("${v.poster}")`);
+        if (still.matches || v.error) { v.pause(); if (auto) hold = setTimeout(advance, 5000); return; }
+        v.currentTime = 0;
+        v.playbackRate = 1.5;
+        v.play().catch(() => {});
+      });
+    };
+    H['s-demo:leave'] = () => { stopAuto(); vids.forEach(v => v.pause()); };
     addEventListener('keydown', e => {
-      if ((e.key === 'p' || e.key === 'P') && window.DECK && document.getElementById('s-demo').classList.contains('is-active')) {
+      if ((e.key === 'p' || e.key === 'P') && window.DECK && sl.classList.contains('is-active')) {
         if (auto) return stopAuto();
+        auto = true;
         ind.hidden = false;
-        auto = setInterval(() => { if (window.DECK.step < 3) window.DECK.next(); else stopAuto(); }, 5000);
+        const v = vids.find(x => x.classList.contains('cur'));
+        if (still.matches || !v || v.error) hold = setTimeout(advance, 5000);
+        else if (v.ended) hold = setTimeout(advance, 1000);
       }
     });
   }
