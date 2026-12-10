@@ -1,0 +1,40 @@
+<section class="slide" id="s-h1" data-title="Hipoteza H1" data-section="5.0 · hipoteza H1">
+  <div class="req"><span class="r5">5.0 · hipoteza badawcza</span></div>
+  <h2 class="rise" style="--i:0">H1 obalona: potwierdzona dla MySQL i&nbsp;MongoDB, obalona dla PostgreSQL i&nbsp;Neo4j</h2>
+  <div class="main hyp">
+    <div class="hyp-l rise" style="--i:1">
+      <blockquote>„Zastosowanie indeksów znacząco poprawia wydajność operacji SELECT kosztem spadku wydajności operacji INSERT i&nbsp;UPDATE”</blockquote>
+      <ul class="tally">
+        <li><span class="num">21/22</span><span>odczyty</span></li>
+        <li><span class="num">16/19</span><span>wstawienia</span></li>
+        <li><span class="num">8/8</span><span>aktualizacje</span></li>
+      </ul>
+      <p class="tally-c">komórek potwierdza H1 przy L</p>
+      <p class="why"><b>Reguła</b> ustalona przed pomiarem: SZBD potwierdza H1 tylko wtedy, gdy potwierdzają ją wszystkie jego komórki.</p>
+      <p class="why"><b>Przeciw H1:</b> R5 i&nbsp;C4 w&nbsp;PostgreSQL; C3 i&nbsp;C6 w&nbsp;Neo4j.</p>
+      <ul class="keys"><li><span class="key ok"></span>potwierdza</li><li><span class="key spread"></span>≈ potwierdza w&nbsp;granicach rozrzutu</li><li><span class="key fail"></span>nie potwierdza</li><li>— Neo4j nie wykonuje scenariuszy JSON</li></ul>
+    </div>
+    <div class="hyp-r rise" style="--i:2">
+      <table class="h1t"><thead><tr><th>L</th><th><span class="eng"><i class="mk pg"></i>PostgreSQL</span></th><th><span class="eng"><i class="mk mysql"></i>MySQL</span></th><th><span class="eng"><i class="mk mongo"></i>MongoDB</span></th><th><span class="eng"><i class="mk neo4j"></i>Neo4j</span></th></tr></thead><tbody>
+<tr class="grp"><th colspan="5"><b>H1-S · SELECT</b><span>IDX szybszy, liczba = ile razy</span></th></tr>
+<tr><th>R4</th><td class="ok">108×</td><td class="ok">47,5×</td><td class="ok">727×</td><td class="ok">29,8×</td></tr>
+<tr><th>R5</th><td class="fail">0,998×</td><td class="ok">1,47×</td><td class="ok">2,58×</td><td class="ok">2,93×</td></tr>
+<tr><th>R6</th><td class="ok">1,35×</td><td class="ok">1,77×</td><td class="ok">3,07×</td><td class="ok">2,10×</td></tr>
+<tr><th>R7</th><td class="ok">1,80×</td><td class="ok">3,05×</td><td class="ok">11,5×</td><td class="ok">3,97×</td></tr>
+<tr><th>J2</th><td class="ok">757×</td><td class="ok">2 177×</td><td class="ok">1 535×</td><td class="na">—</td></tr>
+<tr><th>J4</th><td class="ok">2,93×</td><td class="ok">12,2×</td><td class="ok">9,77×</td><td class="na">—</td></tr>
+<tr class="grp"><th colspan="5"><b>H1-I · INSERT</b><span>IDX wolniejszy, zmiana czasu</span></th></tr>
+<tr><th>C2</th><td class="spread">≈&#8239;+1,02%</td><td class="ok">+5,90%</td><td class="ok">+10,3%</td><td class="spread">≈&#8239;+0,84%</td></tr>
+<tr><th>C3</th><td class="spread">≈&#8239;+0,02%</td><td class="spread">≈&#8239;+0,09%</td><td class="ok">+4,18%</td><td class="fail">−0,09%</td></tr>
+<tr><th>C4</th><td class="fail">−0,50%</td><td class="ok">+8,47%</td><td class="spread">≈&#8239;+0,80%</td><td class="spread">≈&#8239;+1,11%</td></tr>
+<tr><th>C6</th><td class="ok">+3,04%</td><td class="ok">+4,13%</td><td class="ok">+5,50%</td><td class="fail">−4,18%</td></tr>
+<tr><th>J1</th><td class="ok">+17,9%</td><td class="ok">+50,9%</td><td class="spread">≈&#8239;+13,9%</td><td class="na">—</td></tr>
+<tr class="grp"><th colspan="5"><b>H1-U · UPDATE</b><span>IDX wolniejszy, zmiana czasu</span></th></tr>
+<tr><th>U1</th><td class="ok">+6,11%</td><td class="ok">+57,9%</td><td class="spread">≈&#8239;+10,6%</td><td class="ok">+30,9%</td></tr>
+<tr><th>U5</th><td class="spread">≈&#8239;+7,33%</td><td class="spread">≈&#8239;+20,9%</td><td class="ok">+15,9%</td><td class="spread">≈&#8239;+11,8%</td></tr>
+<tr class="verdict"><th>Werdykt</th><td class="vno">obalona</td><td class="vyes">potwierdzona</td><td class="vyes">potwierdzona</td><td class="vno">obalona</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <div class="note"><p>Hipoteza z regulaminu, H1 o indeksach. Reguła ustalona przed pomiarem: komórka potwierdza H1, gdy przy L odczyt w IDX jest szybszy i jego plan używa dodanego indeksu, a zapis w IDX jest wolniejszy; SZBD potwierdza H1 tylko wtedy, gdy potwierdzają ją wszystkie jego komórki. Reguła nie ma progu liczbowego, a werdykty wylicza aplikacja testowa w h1.json. Kreska w kolumnie Neo4j: scenariusze JSON go nie dotyczą. Odczyty potwierdzają w 21 z 22 komórek, aktualizacje w 8 z 8, wstawienia w 16 z 19. Werdykt ogólny: obalona, bo obalają ją PostgreSQL przez R5 i C4 oraz Neo4j przez C3 i C6. Gdzie jest inaczej: R5 to plan zapytania, pozostałe trzy to różnice poniżej 5%, w granicach rozrzutu. Czas: ok. 60 s.</p></div>
+</section>

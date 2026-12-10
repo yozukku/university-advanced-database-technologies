@@ -1,0 +1,56 @@
+<section class="slide s-zapas wide" id="s-z1" data-backup data-title="Zapas: Tworzenie C1–C6" data-section="Zapas · wszystkie scenariusze">
+  <div class="req"><span>3.0 · p. 8, p. 12</span><span>wszystkie scenariusze · Z1</span></div>
+  <h2>Tworzenie: wszystkie sześć scenariuszy wygrywa PostgreSQL przy każdym rozmiarze</h2>
+  <ul class="z-heads"><li>C1–C5 nie zależą od rozmiaru</li><li>C2: MongoDB 13&nbsp;400 wobec 1&nbsp;760 ms w&nbsp;PostgreSQL</li><li>C6 rośnie razem z&nbsp;danymi</li></ul>
+  <div class="z-w"><img class="fig" src="img/group-C-w.png" alt="Wykresy scenariuszy C1–C6: średni czas według SZBD i rozmiaru danych, skala logarytmiczna"></div>
+  <p class="cap">Średni czas z&nbsp;3 przebiegów dla S, M i&nbsp;L, konfiguracja IDX; skala logarytmiczna na obu osiach, wspólna dla grupy. Wartości: sprawozdanie, tab. 6.1.</p>
+  <div class="note"><p>Slajd zapasowy: wykresy wszystkich scenariuszy grupy Tworzenie C1–C6 z wnioskiem dla grupy. C1–C5 nie zależą od rozmiaru: stała liczba operacji, więc czas przy S, M i L jest prawie ten sam. C2: MongoDB 13 400 wobec 1 760 ms w PostgreSQL: wpis jest osadzony w dokumencie zamówienia, więc zmienia się cały dokument. C6 rośnie razem z danymi: PostgreSQL 32,8 → 567 ms, Neo4j 845 → 4 090 ms. Przejście z listy kontrolnej strzałką w dół.</p></div>
+</section>
+<section class="slide s-zapas" id="s-z2" data-backup data-title="Zapas: Odczyt R1–R4" data-section="Zapas · wszystkie scenariusze">
+  <div class="req"><span>3.0 · p. 8, p. 12</span><span>wszystkie scenariusze · Z2</span></div>
+  <div class="z-l">
+    <p class="z-k">Odczyt R1–R4</p>
+    <h2>Odczyt po kluczu i&nbsp;przestrzenny: PostgreSQL wygrywa R1–R4 przy każdym rozmiarze</h2>
+    <ul class="facts"><li><b>R3: 138 ms wobec 4&nbsp;140 i&nbsp;5&nbsp;270 ms</b>PostgreSQL wobec MySQL i&nbsp;Neo4j przy L, największa różnica w&nbsp;odczytach</li><li><b>R1, R2, R4 słabo zależą od rozmiaru</b>stała liczba odczytów po kluczu lub indeksie</li><li><b>R4: 9,68 ms w&nbsp;PostgreSQL</b>MySQL 51,4 ms, MongoDB 63,3 ms, Neo4j 238 ms</li></ul>
+    <p class="log">Skala logarytmiczna na obu osiach, wspólna dla całej grupy</p>
+    <p class="cap">Średni czas z&nbsp;3 przebiegów dla S, M i&nbsp;L, konfiguracja IDX. Wartości: sprawozdanie, tab. 6.1.</p>
+  </div>
+  <div class="z-r"><img class="fig" src="img/group-R-a.png" alt="Wykresy scenariuszy R1–R4: średni czas według SZBD i rozmiaru danych, skala logarytmiczna"></div>
+  <div class="note"><p>Slajd zapasowy: wykresy wszystkich scenariuszy grupy Odczyt R1–R4 z wnioskiem dla grupy. Przejście z listy kontrolnej strzałką w dół.</p></div>
+</section>
+<section class="slide s-zapas" id="s-z3" data-backup data-title="Zapas: Odczyt R5–R8" data-section="Zapas · wszystkie scenariusze">
+  <div class="req"><span>3.0 · p. 8, p. 12</span><span>wszystkie scenariusze · Z3</span></div>
+  <div class="z-l">
+    <p class="z-k">Odczyt R5–R8</p>
+    <h2>Agregacje R5–R7 wygrywa PostgreSQL, zasięg sieci R8 MongoDB</h2>
+    <ul class="facts"><li><b>R5–R7 rosną z&nbsp;liczbą rekordów</b>odczyt z&nbsp;przedziału czasu, GROUP BY i&nbsp;agregacja</li><li><b>R8: MongoDB 201 ms</b>czyta gotowe połączenia <code>shipLinks</code>; PostgreSQL 886 ms</li><li><b>Graf nie pomaga w&nbsp;R8</b>Neo4j 934 ms, mimo gotowych relacji SHIPS_TO</li></ul>
+    <p class="log">Skala logarytmiczna na obu osiach, wspólna dla całej grupy</p>
+    <p class="cap">Średni czas z&nbsp;3 przebiegów dla S, M i&nbsp;L, konfiguracja IDX. Wartości: sprawozdanie, tab. 6.1.</p>
+  </div>
+  <div class="z-r"><img class="fig" src="img/group-R-b.png" alt="Wykresy scenariuszy R5–R8: średni czas według SZBD i rozmiaru danych, skala logarytmiczna"></div>
+  <div class="note"><p>Slajd zapasowy: wykresy wszystkich scenariuszy grupy Odczyt R5–R8 z wnioskiem dla grupy. Przejście z listy kontrolnej strzałką w dół.</p></div>
+</section>
+<section class="slide s-zapas wide" id="s-z4" data-backup data-title="Zapas: Aktualizacja U1–U6" data-section="Zapas · wszystkie scenariusze">
+  <div class="req"><span>3.0 · p. 8, p. 12</span><span>wszystkie scenariusze · Z4</span></div>
+  <h2>Aktualizacja: nie ma jednego zwycięzcy</h2>
+  <ul class="z-heads"><li>MySQL: U1 i&nbsp;U6</li><li>MongoDB: U3 i&nbsp;U4 przy L</li><li>PostgreSQL: U2 i&nbsp;U5</li></ul>
+  <div class="z-w"><img class="fig" src="img/group-U-w.png" alt="Wykresy scenariuszy U1–U6: średni czas według SZBD i rozmiaru danych, skala logarytmiczna"></div>
+  <p class="cap">Średni czas z&nbsp;3 przebiegów dla S, M i&nbsp;L, konfiguracja IDX; skala logarytmiczna na obu osiach, wspólna dla grupy. Wartości: sprawozdanie, tab. 6.1.</p>
+  <div class="note"><p>Slajd zapasowy: wykresy wszystkich scenariuszy grupy Aktualizacja U1–U6 z wnioskiem dla grupy. MySQL: U1 i U6: zmienia wiersz w miejscu; U6 trwa 1 880 wobec 6 540 ms w PostgreSQL. MongoDB: U3 i U4 przy L: jedna operacja zmienia dokument razem z danymi osadzonymi. PostgreSQL: U2 i U5: w U5 remis z MySQL: 101 i 103 ms. Przejście z listy kontrolnej strzałką w dół.</p></div>
+</section>
+<section class="slide s-zapas wide" id="s-z5" data-backup data-title="Zapas: Usuwanie D1–D6" data-section="Zapas · wszystkie scenariusze">
+  <div class="req"><span>3.0 · p. 8, p. 12</span><span>wszystkie scenariusze · Z5</span></div>
+  <h2>Usuwanie: PostgreSQL wygrywa pięć z&nbsp;sześciu scenariuszy, MongoDB D5</h2>
+  <ul class="z-heads"><li>D5: MongoDB 2&nbsp;690 wobec 3&nbsp;030 ms w&nbsp;PostgreSQL</li><li>D4: MongoDB 5&nbsp;970 wobec 125 ms w&nbsp;PostgreSQL</li><li>D3: MongoDB 6&nbsp;210 wobec 416 ms w&nbsp;PostgreSQL</li></ul>
+  <div class="z-w"><img class="fig" src="img/group-D-w.png" alt="Wykresy scenariuszy D1–D6: średni czas według SZBD i rozmiaru danych, skala logarytmiczna"></div>
+  <p class="cap">Średni czas z&nbsp;3 przebiegów dla S, M i&nbsp;L, konfiguracja IDX; skala logarytmiczna na obu osiach, wspólna dla grupy. Wartości: sprawozdanie, tab. 6.1.</p>
+  <div class="note"><p>Slajd zapasowy: wykresy wszystkich scenariuszy grupy Usuwanie D1–D6 z wnioskiem dla grupy. D5: MongoDB 2 690 wobec 3 030 ms w PostgreSQL: dokument zamówienia znika razem z rezerwacjami i płatnościami. D4: MongoDB 5 970 wobec 125 ms w PostgreSQL: szuka zamówień każdego klienta osobno: 48× wolniej niż PostgreSQL. D3: MongoDB 6 210 wobec 416 ms w PostgreSQL: usuwa pojedyncze wpisy osadzone w dokumentach zamówień. Przejście z listy kontrolnej strzałką w dół.</p></div>
+</section>
+<section class="slide s-zapas wide" id="s-z6" data-backup data-title="Zapas: JSON J1–J6" data-section="Zapas · wszystkie scenariusze">
+  <div class="req"><span>3.0 · p. 8, p. 12</span><span>wszystkie scenariusze · Z6</span></div>
+  <h2>JSON przy L: PostgreSQL wygrywa J2, J3 i&nbsp;J6, MongoDB J1 i&nbsp;J4</h2>
+  <ul class="z-heads"><li>J3: PostgreSQL 307 ms wobec 2&nbsp;830 i&nbsp;2&nbsp;910 ms</li><li>J5: remis MongoDB i&nbsp;MySQL</li><li>MySQL nie wygrywa żadnego scenariusza JSON</li></ul>
+  <div class="z-w"><img class="fig" src="img/group-J-w.png" alt="Wykresy scenariuszy J1–J6, bez Neo4j: średni czas według SZBD i rozmiaru danych, skala logarytmiczna"></div>
+  <p class="cap">Średni czas z&nbsp;3 przebiegów dla S, M i&nbsp;L, konfiguracja IDX, bez Neo4j; skala logarytmiczna na obu osiach, wspólna dla grupy. Wartości: sprawozdanie, tab. 8.2.</p>
+  <div class="note"><p>Slajd zapasowy: wykresy wszystkich scenariuszy grupy JSON J1–J6 z wnioskiem dla grupy. J3: PostgreSQL 307 ms wobec 2 830 i 2 910 ms: wobec MongoDB i MySQL przy L. J5: remis MongoDB i MySQL: 43,1 i 43,3 ms, zakresy przebiegów się nakładają. MySQL nie wygrywa żadnego scenariusza JSON: Neo4j ich nie wykonuje, bo właściwość nie może być mapą. Przejście z listy kontrolnej strzałką w dół.</p></div>
+</section>

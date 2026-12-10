@@ -26,6 +26,7 @@ LEAD = 3
 SHORT = 200
 WHOLE_LISTING = 30
 TABLE_GAP = 282
+LISTING_GAP = 212
 TEXT_WIDTH = 453
 TALL = 150
 GLYPH = 0.5
@@ -68,17 +69,32 @@ def chapters(document):
             first = False
 
 
+def boxed(table):
+    if table.getColumns().getCount() != 1 or table.getRows().getCount() != 1:
+        return False
+    return table.getCellByPosition(0, 0).getText().createEnumeration().nextElement().ParaStyleName == CODE_PARAGRAPH
+
+
 def spaced(document):
     found = document.getText().createEnumeration()
-    after, previous, leading = False, None, None
+    after, previous, leading, listing, opening = False, None, None, None, None
     while found.hasMoreElements():
         element = found.nextElement()
         if element.supportsService("com.sun.star.text.TextTable"):
+            listing, opening = (element, previous) if boxed(element) else (None, None)
+            if opening is not None and opening.ParaStyleName != CAPTION_PARAGRAPH:
+                opening.setPropertyValue("ParaKeepTogether", True)
+                opening.setPropertyValue("ParaBottomMargin", max(opening.ParaBottomMargin, LISTING_GAP))
             after, previous = True, None
             continue
         if element.supportsService("com.sun.star.text.Paragraph"):
             if after:
                 element.setPropertyValue("ParaTopMargin", max(element.ParaTopMargin, TABLE_GAP))
+            if listing is not None and element.ParaStyleName == CAPTION_PARAGRAPH:
+                listing.setPropertyValue("KeepTogether", True)
+                if opening is not None and not opening.ParaStyleName.startswith("Heading"):
+                    opening.setPropertyValue("ParaKeepTogether", False)
+            listing = None
             starts = element.ParaStyleName == CODE_PARAGRAPH and previous is not None
             if starts and previous.ParaStyleName != CODE_PARAGRAPH:
                 previous.setPropertyValue("ParaKeepTogether", True)
@@ -220,6 +236,8 @@ def convert(desktop, source, docx, pdf, size, wide_size, wide, flow):
     tables = document.getTextTables()
     for position in range(tables.getCount()):
         table = tables.getByIndex(position)
+        if boxed(table):
+            continue
         height = wide_size if table.getColumns().getCount() >= wide else size
         tall = estimate(table, height) > TALL
         header = grouped(table)

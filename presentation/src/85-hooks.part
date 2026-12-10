@@ -1,0 +1,19 @@
+<script>
+(() => {
+  const H = window.SLIDE_HOOKS = {};
+  H['s-kwit'] = (s, n, instant) => {
+    s.querySelectorAll('.steps li').forEach(li => {
+      const k = +li.dataset.k;
+      li.classList.toggle('cur', k === n);
+      li.classList.toggle('past', k < n);
+    });
+    s.querySelectorAll('video').forEach(v => {
+      const on = +v.dataset.k === n;
+      v.classList.toggle('on', on);
+      if (on) { try { v.currentTime = 0; } catch (e) {} v.playbackRate = 1.5; const p = v.play(); if (p) p.catch(() => {}); }
+      else v.pause();
+    });
+  };
+  H['s-kwit:leave'] = s => s.querySelectorAll('video').forEach(v => v.pause());
+})();
+</script>

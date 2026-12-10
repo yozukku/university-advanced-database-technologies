@@ -9,12 +9,12 @@ from matplotlib import font_manager
 from PIL import ImageFont
 
 from bench.analysis.common import BOTH, DODGED, LOG_NOTE
-from bench.report import cite, closing, compact, crud, dataset, indexes
+from bench.report import cite, closing, compact, crud, dataset, indexes, listing
 
 CHAPTERS = Path("report/chapters")
 METADATA = Path("report/metadata.yaml")
-DOCUMENTS = {"sprawozdanie": (CHAPTERS, METADATA, True),
-             "materialy-dodatkowe": (Path("report/materialy"), Path("report/metadata-materialy.yaml"), False)}
+DOCUMENTS = {"sprawozdanie": (CHAPTERS, METADATA, True, False),
+             "materialy-dodatkowe": (Path("report/materialy"), Path("report/metadata-materialy.yaml"), False, True)}
 NOTE = re.compile(r"^\[\^([^\]]+)\]:\s*(.+?)\s*$\n?", re.MULTILINE)
 NOTE_MARK = re.compile(r"\[\^([^\]]+)\](?!:)")
 NOTE_JOIN = "\\]^,^\\["
@@ -92,8 +92,8 @@ def sample(results, name, caption, fields=None):
     return f"::: {{#fig:{name} .figure .listing}}\n```\n{dataset.sample(name, fields)}\n```\n\n{caption}\n:::"
 
 
-def insert(results, name):
-    return closing.TEXTS[name]()
+def insert(results, name, *arguments):
+    return closing.TEXTS[name](*arguments)
 
 
 def inline(function):
@@ -368,7 +368,7 @@ def build(results, out):
     compose(results, out, "materialy-dodatkowe", *DOCUMENTS["materialy-dodatkowe"], main)
 
 
-def compose(results, out, name, chapters, metadata, citations, main=None):
+def compose(results, out, name, chapters, metadata, citations, listings, main=None):
     work = out / "report-build" / name
     work.mkdir(parents=True, exist_ok=True)
     targets = {}
@@ -390,6 +390,8 @@ def compose(results, out, name, chapters, metadata, citations, main=None):
     tie(document["blocks"])
     widths(document["blocks"])
     separate(document["blocks"])
+    if listings:
+        listing.boxed(nodes(document["blocks"]))
     draft = work / f"{name}.docx"
     pandoc(["-f", "json", "-t", "docx", "--toc", "--toc-depth=2", f"--reference-doc={REFERENCE}",
             f"--syntax-definition={SYNTAX}", f"--metadata-file={metadata}", f"--output={draft}"], json.dumps(document))

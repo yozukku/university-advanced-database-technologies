@@ -1,26 +1,17 @@
-<section class="slide" id="s-demo" data-title="Aplikacja: rezerwacja, przesyłka, zdalne otwarcie, odbiór" data-section="Aplikacja" data-builds="3">
-  <div class="demo">
-    <div class="left">
-      <p class="kicker rise" style="--i:0">Aplikacja</p>
-      <h2 class="rise" style="--i:1">Najpierw funkcje, potem baza</h2>
-      <ol class="steps rise" style="--i:2">
-        <li data-k="0"><span class="n">1</span><h3>Rezerwacja skrytki</h3><p>Automat, rozmiar i czas. Po płatności 6&#8209;cyfrowy kod.</p><p class="tb">order_&nbsp;· reservation_&nbsp;· payment_&nbsp;· access_code_</p></li>
-        <li data-k="1"><span class="n">2</span><h3>Przesyłka</h3><p>Trasa między automatami, odbiorca po numerze telefonu.</p><p class="tb">shipment_&nbsp;· reservation_ ×2</p></li>
-        <li data-k="2"><span class="n">3</span><h3>Zdalne otwarcie</h3><p>Przycisk w aplikacji otwiera drzwi. Każde otwarcie trafia do dziennika.</p><p class="tb">cell_opening_: PENDING → OPENED</p></li>
-        <li data-k="3"><span class="n">4</span><h3>Odbiór i historia</h3><p>Odbiorca widzi paczkę i kod. Każda zmiana zamówienia trafia do dziennika zdarzeń.</p><p class="tb">audit_event_ (jsonb)&nbsp;· /history</p></li>
-      </ol>
-    </div>
-    <div class="browser rise" style="--i:2" data-noadvance>
-      <div class="bar"><i></i><i></i><i></i><span>bagazomat · Kwit</span></div>
-      <div class="screen">
-        <video data-video="01-przechowaj" data-k="0" muted playsinline preload="auto" aria-label="Nagranie: Przechowaj bagaż. Wybór automatu, rozmiaru skrytki i czasu, płatność i kod dostępu"></video>
-        <video data-video="03-wyslij" data-k="1" muted playsinline preload="auto" aria-label="Nagranie: Wyślij paczkę. Trasa Kraków Główny → Warszawa Centralna, rozmiar paczki, odbiorca, płatność i kod nadania"></video>
-        <video data-video="02-moje-otworz" data-k="2" muted playsinline preload="auto" aria-label="Nagranie: Moje. Rezerwacja w Krakowie Głównym, zdalne otwarcie skrytki z aplikacji i przedłużenie"></video>
-        <video data-video="04-odbior" data-k="3" muted playsinline preload="auto" aria-label="Nagranie: Do odbioru. Odbiorca widzi paczkę z Krakowa i kod odbioru, otwiera skrytkę, historia przesyłki"></video>
-      </div>
-    </div>
-    <p class="src">Nagrania działającej aplikacji (Kwit na PostgreSQL), tempo 1,5×</p>
-    <p class="auto" data-ui="auto" hidden>Autoodtwarzanie: P zatrzymuje</p>
+<section class="slide" id="s-cel" data-title="Cel i zakres pracy" data-section="3.0 · cel i zakres">
+  <div class="req"><span>3.0 · p. 1</span></div>
+  <h2 class="rise" style="--i:0">Cel: porównać CRUD w&nbsp;czterech SZBD i&nbsp;wybrać bazę dla Bagażomatu</h2>
+  <p class="lede rise" style="--i:1">Bagażomat to sieć automatów ze skrytkami na dworcach i&nbsp;lotniskach: rezerwacja skrytki, zdalne otwarcie z&nbsp;telefonu, przesyłka do innego automatu.</p>
+  <div class="main center">
+    <ul class="scope rise" style="--i:2">
+      <li><span class="num">4</span><span><b>SZBD</b>2 relacyjne i 2 nierelacyjne</span></li>
+      <li><span class="num">3</span><span><b>rozmiary danych</b>0,5 mln, 1 mln i 10 mln rekordów</span></li>
+      <li><span class="num">32</span><span><b>scenariusze</b>26 CRUD i 6 JSON</span></li>
+      <li><span class="num">2</span><span><b>konfiguracje indeksów</b>BASE i IDX, plany EXPLAIN</span></li>
+      <li><span class="num">1</span><span><b>hipoteza</b>H1 o indeksach</span></li>
+      <li><span class="num">1</span><span><b>rekomendacja</b>SZBD dla Bagażomatu</span></li>
+    </ul>
+    <p class="out rise" style="--i:3"><b>Poza zakresem pomiarów:</b> testy wielu równoczesnych klientów, replikacja, sharding.</p>
   </div>
-  <div class="note"><p>Cztery funkcje, strzałką przechodzę dalej. Rezerwacja: wybieram automat, rozmiar i czas, płacę, dostaję kod. Przesyłka: trasa między automatami, odbiorcę wskazuje numer telefonu. Zdalne otwarcie: skrytkę otwieram z aplikacji, każde otwarcie zapisuje się w dzienniku otwarć. Odbiór: odbiorca, tu Jan, widzi paczkę w „Do odbioru” razem z kodem odbioru. Każda zmiana zamówienia zapisuje się w audit_event_ w jsonb, a API zwraca ten przebieg pod /api/orders/{id}/history.</p><p>Pod każdą funkcją: tabele, których dotyka. Nagrania lecą w tempie 1,5×, razem około 45 s; mówię na ich tle. Klawisz P włącza autoodtwarzanie: krok przechodzi dalej, gdy nagranie się skończy. Czas: około 60 s.</p></div>
+  <div class="note"><p>Cel w jednym zdaniu: porównać CRUD w dwóch relacyjnych i dwóch nierelacyjnych SZBD na jednym zbiorze danych w trzech rozmiarach i wybrać SZBD dla Bagażomatu. Zakres analiz: sześć liczb na slajdzie. Poza zakresem: współbieżność, replikacja, sharding. Czas: ok. 30 s.</p></div>
 </section>

@@ -22,6 +22,7 @@ CAPTION = re.compile(r"(Rys|Tab)\.\s([A-Z0-9]+\.\d+)\.")
 REFERENCE = re.compile(r"\b(rys|tab)\.\s([A-Z0-9]+)\.(\d+)(?!\d|\.\d)(?:\sdo\s(?:rys|tab)\.\s\2\.(\d+))?",
                        re.IGNORECASE)
 CAPTION_STYLES = {"ImageCaption": "Rys", "TableCaption": "Tab"}
+CODE_STYLE = "SourceCode"
 SLIDE = re.compile(r"ppt/slides/slide(\d+)\.xml")
 DPI = "100"
 
@@ -72,11 +73,15 @@ def caption(node, kind):
     return match.group(2) if match and match.group(1) == kind else None
 
 
+def listing(node):
+    return all(style(paragraph) == CODE_STYLE for paragraph in node.iter(f"{W}p"))
+
+
 def numbering(body):
     nodes = list(body)
     problems = []
     for position, node in enumerate(nodes):
-        if node.tag == f"{W}tbl" and not (position and caption(nodes[position - 1], "Tab")):
+        if node.tag == f"{W}tbl" and not listing(node) and not (position and caption(nodes[position - 1], "Tab")):
             problems.append(f"tabela bez numeru: {''.join(paragraphs(node))[:80]}")
         if node.tag == f"{W}p" and node.find(f".//{W}drawing") is not None and not (
                 position + 1 < len(nodes) and caption(nodes[position + 1], "Rys")):

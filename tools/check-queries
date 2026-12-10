@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+
+import argparse
+import ast
+import re
+import sys
+from functools import cache
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+README = ROOT / "README.md"
+SCENARIOS = "bench/scenarios"
+PACKAGES = ("create", "read", "update", "delete", "json")
+TITLES = "bench/analysis/common.py"
+ENGINES = {"pg": "PostgreSQL", "mysql": "MySQL", "mongo": "MongoDB", "neo4j": "Neo4j"}
+LABELS = {"pg": "SQL", "mysql": "SQL", "mongo": "MQL", "neo4j": "Cypher"}
+ORDER = "CRUDJ"
+START = "<!-- zapytania:start -->"
+END = "<!-- zapytania:end -->"
+WORD = re.compile(r"\w")
+NONE = "—"
+TEXTUAL = (ast.Constant, ast.JoinedStr, ast.BinOp, ast.Tuple, ast.List, ast.Dict, ast.Call)
+
+
+@cache
+def module(path):
+    lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
+    definitions, imports = {}, {}
+    for node in ast.parse("\n".join(lines)).body:
+        if isinstance(node, ast.FunctionDef):
+            definitions[node.name] = node
+        elif isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            definitions[node.targets[0].id] = node
+        elif isinstance(node, ast.ImportFrom):
+            base = Path(path).parents[node.level - 1] if node.level else Path()
+            source = base.joinpath(*(node.module or "").split("."))
+            for alias in node.names:
+                if (ROOT / source / f"{alias.name}.py").is_file():
+                    imports[alias.asname or alias.name] = (source / f"{alias.name}.py").as_posix()
+                elif (ROOT / source.with_suffix(".py")).is_file():
+                    imports[alias.asname or alias.name] = (source.with_suffix(".py").as_posix(), alias.name)
+    return lines, definitions, imports
+
+
+def scenario_module(path):
+    return Path(path).parent.parent.as_posix() == SCENARIOS and Path(path).parent.name in PACKAGES
+
+
+def lookup(path, name):
+    _, definitions, imports = module(path)
+    if name in definitions:
+        return path, name
+    target = imports.get(name)
+    if isinstance(target, tuple) and scenario_module(target[0]):
+        return lookup(*target)
+    return None
+
+
+def references(path, node):
+    imports = module(path)[2]
+    local = {found.arg for found in ast.walk(node) if isinstance(found, ast.arg)} | {
+        found.id for found in ast.walk(node) if isinstance(found, ast.Name) and isinstance(found.ctx, ast.Store)}
+    for found in ast.walk(node):
+        if isinstance(found, ast.Attribute) and isinstance(found.value, ast.Name):
+            target = imports.get(found.value.id)
+            if isinstance(target, str) and scenario_module(target):
+                yield lookup(target, found.attr)
+        elif isinstance(found, ast.Name) and found.id not in local:
+            yield lookup(path, found.id)
+
+
+def carries_text(node):
+    return any(isinstance(found, ast.Dict) or isinstance(found, ast.Constant) and isinstance(found.value, str)
+               and WORD.search(found.value) for found in ast.walk(node))
+
+
+def holds_text(node):
+    return isinstance(node, TEXTUAL) and not (isinstance(node, ast.Constant) and not isinstance(node.value, str))
+
+
+def builds_document(node):
+    return any(isinstance(found, ast.Dict) for found in ast.walk(node))
+
+
+def spans(path, node, seen):
+    for found in references(path, node):
+        if found is None or found in seen:
+            continue
+        seen.add(found)
+        origin, name = found
+        definition = module(origin)[1][name]
+        if isinstance(definition, ast.Assign):
+            if holds_text(definition.value):
+                yield origin, definition.lineno, definition.end_lineno
+            yield from spans(origin, definition.value, seen)
+        elif builds_document(definition):
+            yield origin, definition.lineno, definition.end_lineno
+            yield from spans(origin, definition, seen)
+
+
+def merged(found):
+    ranges = []
+    for path, start, end in sorted(found):
+        lines = module(path)[0]
+        if ranges and ranges[-1][0] == path and not any(line.strip() for line in lines[ranges[-1][2]:start - 1]):
+            ranges[-1] = (path, ranges[-1][1], max(ranges[-1][2], end))
+        else:
+            ranges.append((path, start, end))
+    return ranges
+
+
+def links(path, text):
+    found = set(spans(path, text, set()))
+    if not isinstance(text, ast.Name) and carries_text(text):
+        found.add((path, text.lineno, text.end_lineno))
+    return sorted(merged(found), key=lambda item: (item[0] != path, item))
+
+
+def registered(path):
+    definitions = module(path)[1]
+    if "SCENARIOS" not in definitions:
+        return
+    for item in definitions["SCENARIOS"].value.elts:
+        call = definitions[item.id].value if isinstance(item, ast.Name) else item
+        fields = {keyword.arg: keyword.value for keyword in call.keywords}
+        impls = fields["impls"]
+        yield fields["id"].value, {engine.value: links(path, impl.args[0])
+                                   for engine, impl in zip(impls.keys, impls.values, strict=True)}
+
+
+def position(scenario_id):
+    return ORDER.index(scenario_id[0]), int(scenario_id[1:])
+
+
+def mapping():
+    found = {}
+    for package in PACKAGES:
+        for file in sorted((ROOT / SCENARIOS / package).glob("*.py")):
+            for scenario_id, impls in registered(file.relative_to(ROOT).as_posix()):
+                if scenario_id in found:
+                    raise ValueError(f"{scenario_id}: scenariusz zarejestrowany dwa razy")
+                if missing := [engine for engine, ranges in impls.items() if not ranges]:
+                    raise ValueError(f"{scenario_id}: brak tekstu zapytania dla {', '.join(missing)}")
+                found[scenario_id] = impls
+    return dict(sorted(found.items(), key=lambda item: position(item[0])))
+
+
+def titles():
+    return ast.literal_eval(module(TITLES)[1]["NAMES"].value)
+
+
+def anchor(path, start, end):
+    return f"{path}#L{start}" if start == end else f"{path}#L{start}-L{end}"
+
+
+def cell(engine, ranges):
+    if not ranges:
+        return NONE
+    if len(ranges) == 1:
+        return f"[{LABELS[engine]}]({anchor(*ranges[0])})"
+    return " ".join(f"[{number}]({anchor(*found)})" for number, found in enumerate(ranges, 1))
+
+
+def render():
+    names = titles()
+    rows = [(scenario_id, names[scenario_id], *(cell(engine, impls.get(engine)) for engine in ENGINES))
+            for scenario_id, impls in mapping().items()]
+    header = ("Id", "Scenariusz", *ENGINES.values())
+    return "\n".join([f"| {' | '.join(header)} |", f"|{'---|' * len(header)}",
+                      *(f"| {' | '.join(row)} |" for row in rows)])
+
+
+def split(text):
+    before, start, rest = text.partition(START)
+    current, end, after = rest.partition(END)
+    if not start or not end:
+        raise ValueError(f"brak znaczników {START} i {END}")
+    return before + START, current, END + after
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("readme", nargs="?", type=Path, default=README)
+    args = parser.parse_args()
+    try:
+        before, current, after = split(args.readme.read_text(encoding="utf-8"))
+        wanted = f"\n{render()}\n"
+    except (KeyError, OSError, ValueError) as error:
+        print(f"{args.readme}: {error}", file=sys.stderr)
+        return 1
+    if args.write:
+        args.readme.write_text(before + wanted + after, encoding="utf-8")
+        return 0
+    if current != wanted:
+        print(f"{args.readme}: tabela zapytań scenariuszy jest nieaktualna, uruchom tools/check-queries --write",
+              file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

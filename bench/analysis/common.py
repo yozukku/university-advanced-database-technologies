@@ -24,21 +24,23 @@ SHAPES = {"pg": ("o", 1), "mysql": (Path([(-1, -1), (1, -1), (1, 1), (-1, 1), (-
 H1_SETS = {"H1-S": "SELECT", "H1-I": "INSERT", "H1-U": "UPDATE"}
 STEPS = (1, 2, 5)
 NAMES = {
-    "C1": "rejestracja 10 000 klientów", "C2": "dopisanie 100 000 wpisów dziennika drzwi",
+    "C1": "rejestracja 10 000 klientów", "C2": "100 000 nieudanych otwarć skrytek",
     "C3": "rezerwacja skrytki ×1000", "C4": "nadanie przesyłki ×1000",
-    "C5": "synchronizacja 10 000 klientów, upsert", "C6": "opłaty za przetrzymanie bagażu",
-    "R1": "szczegóły zamówienia", "R2": "lista „Moje”, strona 3", "R3": "10 najbliższych automatów z wolną skrytką",
-    "R4": "przesyłki do odbioru według telefonu", "R5": "ranking automatów z 30 dni",
-    "R6": "przychód automatów w miesiącu", "R7": "aktywność drzwi w oknie 24 h",
-    "R8": "automaty osiągalne po przesyłkach", "U1": "zamknięcie 5000 zamówień", "U2": "użycie kodu nadania ×1000",
-    "U3": "wygaszenie nieopłaconych zamówień", "U4": "wycofanie 20 automatów",
-    "U5": "telefon odbiorcy 5000 przesyłek", "U6": "unieważnienie przeterminowanych kodów",
+    "C5": "synchronizacja 10 000 klientów, upsert", "C6": "naliczenie opłat za przetrzymanie",
+    "R1": "szczegóły zamówienia", "R2": "3. strona „Moich rezerwacji”",
+    "R3": "10 najbliższych automatów z wolną skrytką", "R4": "przesyłki do odbioru według telefonu",
+    "R5": "ranking automatów z 30 dni", "R6": "przychód automatów w miesiącu",
+    "R7": "otwarcia i błędy drzwi z 24 h", "R8": "automaty osiągalne w ≤ 3 przesyłkach",
+    "U1": "zakończenie 5000 opłaconych zamówień", "U2": "nadanie paczki kodem ×1000",
+    "U3": "anulowanie nieopłaconych po terminie", "U4": "wyłączenie 20 automatów z użytku",
+    "U5": "zmiana telefonu odbiorcy ×5000", "U6": "unieważnienie przeterminowanych kodów",
     "D1": "usunięcie 1000 wpisów dziennika otwarć", "D2": "usunięcie 1000 zamówień z zależnymi",
     "D3": "usunięcie wpisów dziennika starszych niż 540 dni", "D4": "usunięcie klientów bez zamówień",
     "D5": "usunięcie starych anulowanych zamówień z zależnymi",
     "D6": "usunięcie nieużywanych automatów ze skrytkami", "J1": "dopisanie 10 000 zdarzeń audytu",
-    "J2": "RODO art. 15: zdarzenia osoby", "J3": "istnienie kluczy JSON", "J4": "element tablicy zmian",
-    "J5": "RODO art. 17: pseudonimizacja", "J6": "retencja zdarzeń",
+    "J2": "RODO art. 15: zdarzenia osoby", "J3": "zdarzenia według kluczy JSON",
+    "J4": "zdarzenia anulowania w tablicy zmian", "J5": "RODO art. 17: pseudonimizacja",
+    "J6": "usuwanie zdarzeń starszych niż 18 mies.",
 }
 
 matplotlib.rcParams.update({

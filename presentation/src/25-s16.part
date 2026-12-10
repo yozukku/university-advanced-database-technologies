@@ -1,0 +1,18 @@
+<section class="slide" id="s-wzrost" data-title="Zachowanie przy wzroście wolumenu" data-section="3.0 · wzrost wolumenu">
+  <div class="req"><span>3.0 · p. 8</span><span>uwaga prowadzącego · wzrost wolumenu</span></div>
+  <h2 class="rise" style="--i:0">Przy 20 razy większych danych czas rośnie tam, gdzie rośnie liczba wierszy do przejrzenia</h2>
+  <div class="main grow">
+    <div class="grow-l rise" style="--i:1">
+      <img class="fig" src="img/R3.png" alt="R3, 10 najbliższych automatów z wolną skrytką: średni czas według SZBD i rozmiaru, skala logarytmiczna na obu osiach">
+      <p class="cap"><b>R3</b> 10 najbliższych automatów z&nbsp;wolną skrytką, w&nbsp;Kwicie wybór automatu na mapie. Średnia z&nbsp;3 przebiegów, IDX. <b>Skala logarytmiczna na obu osiach:</b> nachylenie linii to tempo wzrostu.</p>
+    </div>
+    <div class="grow-r">
+      <ul class="facts rise" style="--i:2">
+        <li><b>Stała liczba operacji po kluczu: najwyżej 2,1×</b>C1–C5, R1, R2, R4, U1, U2, U4, U5, D1, D2 i&nbsp;R8 prawie nie zależą od rozmiaru</li>
+        <li><b>Przedziały czasu i&nbsp;zapisy zbiorowe: 4,8–31,1×</b>R5–R7, C6, U3, U6, D3 i&nbsp;D5 rosną razem z&nbsp;liczbą rekordów; D4 i&nbsp;D6 zależnie od SZBD: 2,3–19,8×</li>
+        <li><b>R3 rośnie nierówno</b>PostgreSQL 3,2×, MongoDB 2,6×, MySQL 14,6×, Neo4j 16,9×: przy L w&nbsp;promieniu 5&nbsp;km jest ok. 20 razy więcej automatów</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note"><p>Zbiór L jest 20 razy większy od S. Scenariusze ze stałą liczbą operacji po kluczu zmieniają się najwyżej 2,1 raza. Odczyty z przedziału czasu i zapisy zbiorowe rosną od 4,8 do 31,1 raza, a D4 i D6 od 2,3 do 19,8 raza, zależnie od SZBD. R3 rośnie nierówno: w MySQL i Neo4j kilkanaście razy, w PostgreSQL i MongoDB około trzech. PostgreSQL zostaje najszybszy przy każdym rozmiarze, a Neo4j zmniejsza dystans: średnia geometryczna krotności spada z 7,1 przy S do 6,0 przy L. Czas: ok. 50 s.</p></div>
+</section>

@@ -30,7 +30,8 @@
   const pad = n => String(n).padStart(2, '0');
 
   function fit() {
-    const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const room = innerHeight * (document.body.classList.contains('has-notes') ? 0.7 : 1);
+    const k = Math.min(innerWidth / 1920, room / 1080);
     stage.style.setProperty('--k', k);
   }
 
@@ -145,7 +146,7 @@
     else if (k === 'ArrowUp') { e.preventDefault(); show(cur - 1, 0, true); }
     else if (k === 'Home') { e.preventDefault(); show(0, 0, true); }
     else if (k === 'End') { e.preventDefault(); const last = slides.filter(x => !x.hasAttribute('data-backup')).length - 1; show(last, builds(slides[last]), true); }
-    else if (k === 'n' || k === 'N') { toggle(notes); document.body.classList.toggle('has-notes', !notes.hidden); }
+    else if (k === 'n' || k === 'N') { toggle(notes); document.body.classList.toggle('has-notes', !notes.hidden); fit(); }
     else if (k === 'o' || k === 'O' || k === 't' || k === 'T') { toggle(toc); if (!toc.hidden) toc.querySelector('[aria-current]')?.focus(); }
     else if (k === '?' || k === 'h' || k === 'H') toggle(help);
     else if (k === 'Escape') { toc.hidden = true; help.hidden = true; }
@@ -170,7 +171,7 @@
     tx = null;
   }, { passive: true });
 
-  document.querySelectorAll('[data-ui="close"]').forEach(b => b.addEventListener('click', () => { b.closest('[hidden], .overlay').hidden = true; document.body.classList.toggle('has-notes', !notes.hidden); }));
+  document.querySelectorAll('[data-ui="close"]').forEach(b => b.addEventListener('click', () => { b.closest('[hidden], .overlay').hidden = true; document.body.classList.toggle('has-notes', !notes.hidden); fit(); }));
 
   addEventListener('resize', fit);
   addEventListener('hashchange', () => { const [i, n] = fromHash(); if (i !== cur || n !== step) show(i, n, true); });

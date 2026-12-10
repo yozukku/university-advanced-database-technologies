@@ -1,6 +1,26 @@
-<section class="slide" id="s-heat" data-title="PostgreSQL najszybszy w 20 z 26 scenariuszy" data-section="Wyniki CRUD" data-builds="1">
-  <header class="hd"><p class="kicker rise" style="--i:0">Wyniki CRUD · 10&nbsp;mln rekordów (L) · konfiguracja IDX</p><h2 class="rise" style="--i:1">PostgreSQL najszybszy w 20 z 26 scenariuszy</h2></header>
-  <div class="chart hm" style="left:128px;top:236px;width:1664px;height:420px" data-chart="heat"></div>
-  <div class="chart gm" style="left:128px;top:680px;width:1664px;height:250px" data-chart="geo" data-b="1"></div>
-  <div class="note"><p>Każda komórka mówi, ile razy dany SZBD jest wolniejszy od najszybszego w tym scenariuszu. Jedynka w ramce to zwycięzca. PostgreSQL wygrywa 20 z 26: wszystkie zapisy C, odczyty R1–R7, większość usunięć. MongoDB wygrywa 4: R8, U3, U4, D5. MySQL 2: U1 i U6. Neo4j nie wygrywa żadnego. U3 i U5 to praktycznie remisy: 1,04 i 1,02.</p><p>Dalej: średnia geometryczna tych krotności. PostgreSQL 1,20, Neo4j prawie 6.</p><p>Czas: około 45 s.</p></div>
+<section class="slide" id="s-modele" data-title="Modele dokumentowy i grafowy" data-section="4.0 · modele danych">
+  <div class="req"><span>4.0 · p. 1</span><span>uwaga prowadzącego · dane w NoSQL</span></div>
+  <h2 class="rise" style="--i:0">Te same dane w&nbsp;modelu dokumentowym i&nbsp;grafowym</h2>
+  <div class="main models">
+    <section class="model c-mongo rise" style="--i:1">
+      <h3><i class="mk mongo"></i>MongoDB: 7 kolekcji, zamówienie osadza dane czytane razem</h3>
+      <div class="doc">
+        <div class="box"><span class="k">orders</span>
+          <div class="box"><span class="k">reservations[ ]</span>
+            <div class="box"><span class="k">accessCodes[ ]</span>
+              <div class="box leaf"><span class="k">openings[ ]</span></div>
+            </div>
+          </div>
+          <div class="box leaf"><span class="k">payments[ ]</span></div>
+          <div class="box leaf"><span class="k">shipment { }</span></div>
+        </div>
+      </div>
+      <p class="mline">Odczyt: <code>find</code> i&nbsp;potok agregacji. Przy L: 4&nbsp;181&nbsp;459 dokumentów.</p>
+    </section>
+    <section class="model c-neo4j rise" style="--i:2">
+      <h3><i class="mk neo4j"></i>Neo4j: wiersz to węzeł, klucz obcy to relacja<span class="h3s">13 etykiet, 15 typów relacji · L: 9&nbsp;815&nbsp;315 węzłów</span></h3>
+      <img class="graph" src="img/graph.png" alt="Model grafowy: 13 etykiet węzłów i 15 typów relacji, np. Order HAS_LEG Reservation IN_CELL Cell">
+    </section>
+  </div>
+  <div class="note"><p>Drugi i trzeci model danych na tych samych danych. MongoDB: siedem kolekcji, zamówienie osadza rezerwacje, kody z otwarciami, płatności i przesyłkę, bo aplikacja czyta je razem; pobieramy find i potokiem agregacji: $match, $group, $lookup, $geoNear. Automat osadza skrytki i godziny, a jego położenie to GeoJSON z indeksem 2dsphere. Neo4j: wiersz to węzeł, klucz obcy to relacja, zapytania wzorcami MATCH; JSON jest tekstem, bo właściwość nie może być mapą. Dane pochodne shipLinks i SHIPS_TO służą odczytowi R8. Przy L w MongoDB 923 423 zamówienia; liczności dla S i M w tabelach 3.2 i 3.3 sprawozdania. Czas: ok. 45 s.</p></div>
 </section>

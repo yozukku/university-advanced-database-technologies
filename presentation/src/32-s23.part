@@ -1,0 +1,25 @@
+<section class="slide" id="s-wnioski" data-title="Wnioski i rekomendacja" data-section="Wnioski i rekomendacja">
+  <div class="req"><span>4.0 · p. 7</span><span>uwaga prowadzącego · wnioski i&nbsp;rekomendacja</span></div>
+  <h2 class="rise" style="--i:0">Rekomendacja: PostgreSQL dla Bagażomatu, pomiary potwierdzają wybór</h2>
+  <div class="main concl">
+    <ol class="wn rise" style="--i:1">
+      <li><b>PostgreSQL najszybszy w&nbsp;większości scenariuszy:</b> w&nbsp;20–21 z&nbsp;26 przy każdym rozmiarze.</li>
+      <li><b>Model danych decyduje, gdy zmienia ilość pracy:</b> MongoDB wygrywa D5, U3, U4 i&nbsp;R8, traci w&nbsp;C2 i&nbsp;D3. Neo4j nie wygrywa żadnego scenariusza.</li>
+      <li><b>MySQL wygrywa aktualizacje wielu wierszy</b> U1 i&nbsp;U6: zmienia wiersz w&nbsp;miejscu.</li>
+      <li><b>Indeksy:</b> odczyty selektywne o&nbsp;rzędy wielkości szybsze (R4, J2), zapisy wolniejsze (U1, U5, J1). H1 ogólnie obalona.</li>
+      <li><b>JSON:</b> największy zysk z&nbsp;indeksu w&nbsp;projekcie (J2) i&nbsp;największy koszt wstawienia (J1 w&nbsp;MySQL).</li>
+    </ol>
+    <aside class="rec rise" style="--i:2">
+      <p class="rec-h"><span class="eng"><i class="mk pg"></i>PostgreSQL</span></p>
+      <ul>
+        <li>wygrywa odczyty aplikacji: R1, R2, R3, R4</li>
+        <li>EXCLUDE blokuje podwójną rezerwację bez kodu aplikacji</li>
+        <li>PostGIS i&nbsp;jsonb z&nbsp;indeksami w&nbsp;jednym SZBD</li>
+        <li>zachować IX1, IX3, IX4, JX1, JX2; IX2 pominąć</li>
+      </ul>
+      <p class="cost"><b>Cena:</b> wolniejsze U1, U4, U6, ale wykonują je zadania okresowe, a&nbsp;nie klient czekający na odpowiedź.</p>
+    </aside>
+  </div>
+  <p class="cap rise" style="--i:3">Zagrożenia trafności: jedno stanowisko, trzy przebiegi bez testu statystycznego, jeden klient, dane syntetyczne, nasze modele danych (sprawozdanie, rozdz. 11.3).</p>
+  <div class="note"><p>Pięć wniosków z rozdziału 11 i rekomendacja. PostgreSQL wygrywa odczyty, z których korzysta Kwit, a jego mechanizmy, EXCLUDE, PostGIS i jsonb, pokrywają wymagania Bagażomatu w jednym SZBD. Indeks IX2 można pominąć, bo planista go nie używa przy L. Ograniczenia wyników na dole slajdu. Czas: ok. 50 s.</p></div>
+</section>

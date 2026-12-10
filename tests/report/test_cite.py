@@ -19,8 +19,8 @@ def test_span_equals_qa_json():
 
 
 def test_plan_pairs_cover_every_engine_with_short_excerpts():
-    text = "".join(path.read_text(encoding="utf-8") for path in [CHAPTER, *sorted(MATERIALS.glob("M07-*.md"))])
-    pairs = re.findall(r'\{\{ plan\("(\w+)", "(\w+)", "L"', text)
+    text = "".join(path.read_text(encoding="utf-8") for path in [CHAPTER, *sorted(MATERIALS.glob("M06-*.md"))])
+    pairs = re.findall(r'\{\{ plan\("(\w+)", "(\w+)", "L", "[^"]*"\) \}\}', text)
     assert all(sum(engine == found for _, found in pairs) >= 2 for engine in ENGINES)
     for scenario, engine in pairs:
         listing = cite.plan(RESULTS, scenario, engine, "L", "x").split("```")[1].strip()

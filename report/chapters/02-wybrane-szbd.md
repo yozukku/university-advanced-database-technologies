@@ -10,8 +10,6 @@
 
 **Neo4j 5.26 Community** to grafowa baza danych w modelu grafu właściwości. Węzeł wskazuje bezpośrednio swoich sąsiadów, więc przejście po relacji nie wymaga indeksu[^neo-native]. Zapytania pisze się w języku Cypher[^neo-cypher]. Edycja Community na licencji GPLv3 działa na jednym serwerze, nie ma ról ani kopii online, a spośród ograniczeń integralności obsługuje tylko unikalność właściwości[^neo-constraints]. Właściwość nie może być mapą[^neo-types].
 
-Pełny opis każdego SZBD według jedenastu punktów, ze 150 źródłami, zawiera rozdz. M1.
-
 ## Zalety, wady, udogodnienia i ograniczenia
 
 @Tab:zalety zestawia zalety, wady, udogodnienia i ograniczenia czterech SZBD.
@@ -39,6 +37,8 @@ Pełny opis każdego SZBD według jedenastu punktów, ze 150 źródłami, zawier
 | Skalowalność | zapytania równoległe, partycje, repliki do odczytu[^pg-parallel] | partycje, repliki, Group Replication[^my-gr] | wbudowany sharding, repliki do odczytu[^mg-shard] | jeden serwer, tylko w pionie[^neo-cluster] |
 
 : Awaryjność, bezpieczeństwo, migracje, integracje i skalowalność czterech SZBD {#tab:teoria}
+
+Rozszerzony opis awaryjności, bezpieczeństwa, migracji, integracji i skalowalności każdego SZBD zawiera rozdz. M1.
 
 ## Obszary biznesowe
 

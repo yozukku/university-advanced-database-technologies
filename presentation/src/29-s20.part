@@ -1,0 +1,23 @@
+<section class="slide" id="s-json" data-title="Dane półstrukturalne JSON" data-section="5.0 · JSON">
+  <div class="req"><span class="r5">5.0 · dane półstrukturalne (JSON)</span></div>
+  <h2 class="rise" style="--i:0">JSON: indeks na ścieżce skraca J2 w&nbsp;MySQL ze 135&nbsp;000 do 61,9 ms, ponad 2000 razy</h2>
+  <div class="main js">
+    <div class="js-l rise" style="--i:1">
+      <p class="lede0">Historia zdarzeń <code>audit_event_</code>: struktura zależy od rodzaju zdarzenia, więc nie pasuje do stałych kolumn.</p>
+      <pre class="json mono">actor_   { "email": …, "phone": … }
+changes_ [ { "f": …, "old": …, "new": … } ]</pre>
+      <table class="jt">
+        <tr><th><span class="eng"><i class="mk pg"></i>PostgreSQL</span></th><td><b>jsonb</b>; B-drzewo na <code>actor_-&gt;&gt;'email'</code>, GIN dla <code>@&gt;</code></td></tr>
+        <tr><th><span class="eng"><i class="mk mysql"></i>MySQL</span></th><td><b>JSON</b>; indeksy funkcyjne, indeks wielowartościowy dla <code>MEMBER OF</code></td></tr>
+        <tr><th><span class="eng"><i class="mk mongo"></i>MongoDB</span></th><td><b>BSON</b>; indeksy częściowe i&nbsp;wielokluczowy</td></tr>
+        <tr><th><span class="eng"><i class="mk neo4j"></i>Neo4j</span></th><td>właściwość nie może być mapą, JSON jako tekst: <b>nie wykonuje J1–J6</b></td></tr>
+      </table>
+    </div>
+    <div class="js-r rise" style="--i:2">
+      <img class="fig" src="img/J2-ba.png" alt="J2: iloraz IDX / BASE dla S, M i L, skala logarytmiczna">
+      <p class="cap"><b>J2</b> RODO art. 15: zdarzenia osoby według e-maila lub telefonu. Iloraz IDX / BASE, <b>skala logarytmiczna</b>.</p>
+      <p class="hl">Cena: J1, dopisanie zdarzeń, w&nbsp;MySQL trwa w&nbsp;IDX 1&nbsp;230 wobec 812 ms.</p>
+    </div>
+  </div>
+  <div class="note"><p>Pierwsza opcja na 5.0: dane półstrukturalne. Dziennik zdarzeń ma dwie kolumny JSON: wykonawcę i listę zmian. Każdy SZBD przechowuje je po swojemu i ma własne indeksy na ścieżkach. Scenariusze J1 do J6 odpowiadają obowiązkom RODO i usuwaniu po okresie przechowywania. J2 zyskuje najwięcej w całym projekcie. Neo4j nie wykonuje scenariuszy JSON, bo właściwość węzła nie może być mapą. Czas: ok. 45 s.</p></div>
+</section>

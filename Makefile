@@ -55,6 +55,7 @@ check:
 	@tools/check-comments
 	@tools/check-attribution
 	@tools/check-frozen
+	@tools/check-queries
 
 freeze:
 	@tools/check-frozen --write

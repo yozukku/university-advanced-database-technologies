@@ -15,7 +15,7 @@ Projekt ma dwie aplikacje. Aplikacja testowa (katalog `bench/`) generuje dane, �
 
 ## Technologie i narzędzia
 
-Aplikacja testowa działa w Pythonie 3.13 (zależności: uv). Backend Kwitu to Java 21 i Spring Boot 4.1 ze Spring Data JPA, Hibernate i Flyway. Frontend to moduły ES budowane przez Vite 8, bez frameworka interfejsu, z mapą MapLibre GL na kafelkach OpenFreeMap. Logowanie obsługuje Keycloak 26.4 (OpenID Connect z PKCE). Sprawozdanie buduje Pandoc z LibreOffice. @Tab:biblioteki wymienia najważniejsze biblioteki, a pełną listę z wersjami podaje rozdz. M3.
+Aplikacja testowa działa w Pythonie 3.13 (zależności: uv). Backend Kwitu to Java 21 i Spring Boot 4.1 ze Spring Data JPA, Hibernate i Flyway. Frontend to moduły ES budowane przez Vite 8, bez frameworka interfejsu, z mapą MapLibre GL na kafelkach OpenFreeMap. Logowanie obsługuje Keycloak 26.4 (OpenID Connect z PKCE). Sprawozdanie buduje Pandoc z LibreOffice. @Tab:biblioteki wymienia najważniejsze biblioteki.
 
 | Biblioteka | Wersja | Zastosowanie |
 |---|---|---|

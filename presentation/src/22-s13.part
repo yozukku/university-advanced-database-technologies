@@ -1,12 +1,48 @@
-<section class="slide" id="s-h1" data-title="H1 formalnie obalona: 45 z 49 komórek ją potwierdzają" data-section="Hipoteza H1" data-builds="1">
-  <header class="hd"><p class="kicker rise" style="--i:0">Hipoteza H1 · rozmiar L · IDX / BASE</p><h2 class="rise" style="--i:1">H1 formalnie obalona: 45 z 49 komórek ją potwierdzają</h2>
-  <p class="hyp rise" style="--i:2"><q>Zastosowanie indeksów znacząco poprawia wydajność operacji SELECT kosztem spadku wydajności operacji INSERT i UPDATE.</q></p></header>
-  <div class="chart" style="left:128px;top:300px;width:1664px;height:568px" data-chart="h1"></div>
-  <div class="tally rise" style="--i:4">
-    <span class="chip">SELECT <b>21 / 22</b></span><span class="chip">UPDATE <b>8 / 8</b></span><span class="chip">INSERT <b>16 / 19</b></span>
-    <span class="sep"></span>
-    <span class="verd"><b style="color:var(--ink)">Obalona</b>: PostgreSQL, Neo4j · <b style="color:var(--ink)">potwierdzona</b>: MySQL, MongoDB</span>
+<section class="slide" id="s-scen" data-title="32 scenariusze testowe" data-section="3.0 · scenariusze">
+  <div class="req"><span>3.0 · p. 10</span><span>4.0 · p. 8</span><span>uwaga prowadzącego · złożone odczyty, kaskady</span></div>
+  <h2 class="rise" style="--i:0">32 scenariusze: po co najmniej 6 na każdą operację CRUD i&nbsp;6 na JSON</h2>
+  <div class="main">
+    <div class="scen rise" style="--i:1">
+      <section><h3><span class="op">C</span>Tworzenie <em>6</em></h3><ol>
+        <li><b>C1</b>rejestracja 10&nbsp;000 klientów</li>
+        <li><b>C2</b>100&nbsp;000 nieudanych otwarć</li>
+        <li><b>C3</b>rezerwacja skrytki ×1000</li>
+        <li><b>C4</b>nadanie przesyłki ×1000</li>
+        <li><b>C5</b>synchronizacja 10&nbsp;000 klientów, upsert</li>
+        <li><b>C6</b>opłaty za przetrzymanie</li></ol></section>
+      <section><h3><span class="op">R</span>Odczyt <em>8</em></h3><ol>
+        <li><b>R1</b>szczegóły zamówienia</li>
+        <li><b>R2</b>3. strona „Moich rezerwacji”</li>
+        <li><b>R3</b>10 najbliższych automatów</li>
+        <li><b>R4</b>przesyłki według telefonu</li>
+        <li><b>R5</b>ranking automatów</li>
+        <li><b>R6</b>przychód automatów</li>
+        <li><b>R7</b>otwarcia i&nbsp;błędy drzwi</li>
+        <li><b>R8</b>automaty osiągalne w&nbsp;≤&nbsp;3 przesyłkach</li></ol></section>
+      <section><h3><span class="op">U</span>Aktualizacja <em>6</em></h3><ol>
+        <li><b>U1</b>zakończenie 5000 zamówień</li>
+        <li><b>U2</b>nadanie paczki ×1000</li>
+        <li><b>U3</b>anulowanie nieopłaconych</li>
+        <li><b>U4</b>wyłączenie 20 automatów</li>
+        <li><b>U5</b>zmiana telefonu ×5000</li>
+        <li><b>U6</b>unieważnienie kodów</li></ol></section>
+      <section><h3><span class="op">D</span>Usuwanie <em>6</em></h3><ol>
+        <li><b>D1</b>1000 wpisów dziennika</li>
+        <li><b>D2</b>1000 zamówień z&nbsp;zależnymi</li>
+        <li><b>D3</b>wpisy starsze niż 540 dni</li>
+        <li><b>D4</b>klienci bez zamówień</li>
+        <li><b>D5</b>stare anulowane zamówienia</li>
+        <li><b>D6</b>nieużywane automaty</li></ol></section>
+      <section class="j"><h3><span class="op">J</span>JSON <em>6</em></h3><ol>
+        <li><b>J1</b>dopisanie 10&nbsp;000 zdarzeń</li>
+        <li><b>J2</b>RODO art. 15</li>
+        <li><b>J3</b>zdarzenia według kluczy</li>
+        <li><b>J4</b>zdarzenia anulowania w&nbsp;tablicy zmian</li>
+        <li><b>J5</b>RODO art. 17</li>
+        <li><b>J6</b>zdarzenia &gt; 18 mies.</li></ol></section>
+    </div>
+    <p class="hl rise" style="--i:2"><b>Złożone odczyty:</b> R1 łączy 5 tabel, R5–R7 grupują i&nbsp;agregują (GROUP BY), R8 to rekurencyjne CTE. <b>Usuwanie kaskadowe:</b> D2, D5, D6.</p>
+    <p class="cap rise" style="--i:3">Te same parametry w&nbsp;każdym SZBD i&nbsp;rozmiarze; JSON bez Neo4j. Opisy scenariuszy: sprawozdanie, tab. 5.2.</p>
   </div>
-  <p class="foot" data-b="1" style="bottom:120px;color:var(--ink-2);font-size:22px;line-height:32px"><b>×</b> PostgreSQL R5, C4 · Neo4j C3, C6. Strukturalnie tylko R5: planista pomija indeks; pozostałe trzy to różnice w szumie. W szumie przechodzą też C3 MySQL i C4 MongoDB; C4 MySQL (+8,5%, zakresy rozdzielone) to realny koszt.</p>
-  <div class="note"><p>Hipoteza z regulaminu, reguła ustalona przed pomiarem: odczyt musi być szybszy i używać nowego indeksu, zapis musi być wolniejszy. Kropka startuje z jedynki i jedzie do zmierzonego ilorazu.</p><p>Odczyty: 21 z 22 potwierdza, czasem tysiąckrotnie. Jedyny wyjątek R5 w PostgreSQL: planista zostaje przy skanie sekwencyjnym. Zapisy: UPDATE 8 z 8, INSERT 16 z 19.</p><p>Dalej: 4 krzyżyki. Strukturalny jest tylko R5 w PostgreSQL. C4 w PostgreSQL oraz C3 i C6 w Neo4j to krótkie transakcje, gdzie różnica mieści się w rozrzucie przebiegów. Uczciwie: MySQL i MongoDB formalnie potwierdzają, ale C3 w MySQL i C4 w MongoDB też są w granicach szumu; ich werdykt to rzut monetą. C4 w MySQL to realny koszt: wolniej o 8,5 procent, zakresy rozdzielone. Wyraźny koszt indeksów widać tam, gdzie zapis aktualizuje wiele indeksów: J1 do +51%, U1 w MySQL +58%, w Neo4j +31%. W krótkich transakcjach C3 i C4 różnica zwykle mieści się w rozrzucie. Wniosek: indeksy przyspieszają odczyty, które bez nich skanują tabelę; koszt przy zapisie jest realny, ale zależy od scenariusza. Formalnie: obalona dla PostgreSQL i Neo4j, więc ogólnie obalona.</p><p>Czas: około 70 s.</p></div>
+  <div class="note"><p>Regulamin na 4.0: co najmniej 24 scenariusze, po 6 na każdą operację. Mamy 26 podstawowych: 6 C, 8 R, 6 U, 6 D, plus 6 JSON. Prowadzący prosił o zróżnicowanie: R1 łączy pięć tabel, R5 do R7 grupują i agregują, R8 to rekurencyjne CTE, U4 zmienia cztery tabele w jednej transakcji, D2, D5 i D6 to usuwanie kaskadowe wykonane jawnie, bo klucze obce mają ON DELETE RESTRICT. Czas: ok. 45 s.</p></div>
 </section>

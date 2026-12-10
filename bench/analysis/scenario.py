@@ -303,6 +303,6 @@ def group_chart(cells, op):
     figure.text(2 / size[0], 1 - 29 / size[1], f"Oś x: {note} rekordów, {LOG_NOTE}. Skale obu osi wspólne dla całej "
                 f"grupy.", ha="left", va="center_baseline", color=SMOKE, fontsize=NOTE * PX)
     caption = (f"Scenariusze {scenarios[0]}–{scenarios[-1]} ({GROUPS.get(op, op)}): średni czas trzech przebiegów "
-               f"w konfiguracji IDX według SZBD i liczby rekordów, skale obu osi wspólne dla grupy, min–max: rozdz. M12"
+               f"w konfiguracji IDX według SZBD i liczby rekordów, skale obu osi wspólne dla grupy, min–max: rozdz. M7"
                + (DODGED if any(dodges.values()) else "") + f"; {BOTH}.")
     return figure, caption

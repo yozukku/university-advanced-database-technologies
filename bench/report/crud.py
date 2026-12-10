@@ -6,49 +6,48 @@ from bench.analysis.steps import durations
 from bench.report.dataset import ENGINES, SIZES, loads, markdown, number, significant
 
 OPS = ("C", "R", "U", "D")
+SERIES = (*OPS, "J")
 MODELS = {"pg": "relacyjny", "mysql": "relacyjny", "mongo": "dokumentowy", "neo4j": "grafowy"}
 MODEL_CASES = {"R1": "szczegóły zamówienia", "D2": "usunięcie zamówień z zależnymi", "R8": "zasięg po połączeniach przesyłek"}
 STEPS = ("data", "validate", "load", "verify", "snapshots", "bench", "explain", "qa", "h1", "charts", "report")
 
 
 def order(scenario):
-    return OPS.index(scenario[0]), int(scenario[1:])
+    return SERIES.index(scenario[0]), int(scenario[1:])
+
+
+def measured(results, config="idx"):
+    path = Path(results) / "qa.json"
+    found = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    return {size: {(cell["scenario"], cell["engine"]): cell for cell in found[size]["cells"]
+                   if cell["config"] == config and cell["state"] == "complete"}
+            for size in SIZES if size in found}
 
 
 def means(results):
-    path = Path(results) / "qa.json"
-    found = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-    return {size: {(cell["scenario"], cell["engine"]): cell["mean"] * 1000 for cell in found[size]["cells"]
-                   if cell["config"] == "idx" and cell["state"] == "complete" and cell["scenario"][0] in OPS}
-            for size in SIZES if size in found}
+    return {size: {key: cell["mean"] * 1000 for key, cell in cells.items() if key[0][0] in OPS}
+            for size, cells in measured(results).items()}
 
 
 def milliseconds(found, key):
     return significant(found[key]) if key in found else "—"
 
 
-def spreads(results):
-    path = Path(results) / "qa.json"
-    found = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-    return {size: {(cell["scenario"], cell["engine"]): (cell["min"] * 1000, cell["max"] * 1000)
-                   for cell in found[size]["cells"] if cell["config"] == "idx" and cell["state"] == "complete"}
-            for size in SIZES if size in found}
-
-
-def ranged(found, spread, key):
-    if key not in found:
+def ranged(cell):
+    if cell is None:
         return "—"
-    low, high = spread[key]
-    return f"{significant(found[key])} ({significant(low)}–{significant(high)})"
+    return f"{significant(cell['mean'] * 1000)} ({significant(cell['min'] * 1000)}–{significant(cell['max'] * 1000)})"
 
 
-def operation(results, op):
-    found, spread = means(results), spreads(results)
-    names = sorted({scenario for cells in found.values() for scenario, _ in cells if scenario[0] == op}, key=order)
-    rows = [[f"{scenario}\u00a0{size}", *(ranged(cells, spread[size], (scenario, engine)) for engine in ENGINES)]
+def operation(results, series, config="idx"):
+    found = measured(results, config)
+    names = sorted({scenario for cells in found.values() for scenario, _ in cells if scenario[0] in series}, key=order)
+    engines = [engine for engine in ENGINES if any((scenario, engine) in cells for cells in found.values()
+                                                   for scenario in names)]
+    rows = [[f"{scenario}\u00a0{size}", *(ranged(cells.get((scenario, engine))) for engine in engines)]
             for scenario in names for size, cells in found.items()]
-    header = ["Scenariusz", *(f"{name} [ms]" for name in ENGINES.values())]
-    return markdown(header, rows, ["---"] + ["--:"] * len(ENGINES)) if rows else None
+    header = ["Scenariusz", *(f"{ENGINES[engine]} [ms]" for engine in engines)]
+    return markdown(header, rows, ["---"] + ["--:"] * len(engines)) if rows else None
 
 
 def slope(points):
@@ -120,4 +119,6 @@ def clean_clone(results):
     return markdown(["Pozycja", "Wartość"], rows, ["---", "---"])
 
 
-TABLES = {"scaling": scaling, "models": models, "steps": steps, "clean-clone": clean_clone}
+TABLES = {"scaling": scaling, "models": models, "steps": steps, "clean-clone": clean_clone,
+          **{f"full-{series}": lambda results, series=series: operation(results, series) for series in SERIES},
+          "full-base": lambda results: operation(results, SERIES, "base")}

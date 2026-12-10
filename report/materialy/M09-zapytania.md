@@ -1,0 +1,7 @@
+# Teksty zapytań i DDL indeksów IDX
+
+Rozdział podaje teksty zapytań każdego SZBD dla dziesięciu wybranych scenariuszy (C2, R3, R4, R5, R8, U1, U6, D5, J2 i J4; rozdz. M4) i polecenia DDL indeksów dodanych w konfiguracji IDX. Zapytania wszystkich 32 scenariuszy są w katalogu `bench/scenarios/` repozytorium projektu (<https://github.com/yozukku/university-advanced-database-technologies>) i w pliku `docs/bench/scenarios.md`, który aplikacja testowa zapisuje z rejestru scenariuszy poleceniem `make catalogue` i z którego pochodzi treść tego rozdziału. Tabela w pliku `README.md` prowadzi od scenariusza do wierszy kodu z jego zapytaniem. Indeksy konfiguracji BASE zawierają skrypty `bench/ddl/<silnik>/base/`. Przy każdym scenariuszu podajemy flagi, indeks IDX i ustawienia z `bench/scenarios/ops.yaml`. Wcięcia wyrównujące skracamy do czterech spacji, wiersze dłuższe niż 80 znaków zawijamy z dodatkowym wcięciem, a uwagi z tekstów zapytań, np. o liczbie transakcji, podajemy kursywą pod blokiem.
+
+Oznaczenia w zapytaniach: `%(nazwa)s` i `%s` to parametry SQL, `$nazwa` to parametry Cypher, a `:nazwa` to parametry wywołań MongoDB. `{marks}` to lista znaczników, którą adapter MySQL wstawia dla partii. `<…>` oznacza wartość, którą klient wylicza w mierzonej jednostce z wyniku poprzedniego kroku, albo listę pól.
+
+{{ insert("catalogue", ("C2", "R3", "R4", "R5", "R8", "U1", "U6", "D5", "J2", "J4")) }}

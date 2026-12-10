@@ -9,10 +9,12 @@ from bench.report.indexes import RATIO, milliseconds, position, ratio, read, wid
 
 CHAPTERS = Path("report/chapters")
 FOOTNOTE = re.compile(r"^\[\^[^\]]+\]:\s*(.+?)\s*$", re.MULTILINE)
-CONFIGS = ("base", "idx")
 CATALOGUE_START = "## Scenariusze podstawowe"
-HEADING = re.compile(r"^(#{2,3}) (.+)$")
-OPS = "CRUDJ"
+SECTION = re.compile(r"^(?=#{2,3} )", re.MULTILINE)
+SCENARIO = "### "
+BASE_INDEXES = "## Indeksy BASE"
+IDX_INDEXES = "## Indeksy IDX"
+TABLE_ROW = "|"
 SIZES = ("S", "M", "L")
 CODE_WIDTH = 80
 CODE_INDENT = 4
@@ -84,23 +86,6 @@ def failing(results):
                     rows, widths([11, 12, -17, -17, -9, 21])) if rows else None
 
 
-def full(results, size, config):
-    found = cells(results, size)
-    rows = []
-    for scenario, engine, _ in sorted((key for key in found if key[2] == config),
-                                      key=lambda key: (OPS.index(key[0][0]), int(key[0][1:]),
-                                                       list(ENGINES).index(key[1]))):
-        cell = found[scenario, engine, config]
-        if cell["state"] == "complete":
-            values = [milliseconds(cell[key]) for key in ("mean", "median", "min", "max")]
-            rows.append([scenario, ENGINES[engine], *values, number(cell["cv"] * 100, 1)])
-        else:
-            rows.append([scenario, ENGINES[engine], "> 600 000" if cell["state"] == "censored" else "—",
-                         "—", "—", "—", "—"])
-    return markdown(["Scenariusz", "SZBD", "Średnia [ms]", "Mediana [ms]", "Min [ms]", "Max [ms]", "CV [%]"],
-                    rows, widths([10, 12, -12, -12, -12, -12, -8])) if rows else None
-
-
 def split(piece, hang):
     found = []
     while len(piece) > CODE_WIDTH:
@@ -149,9 +134,21 @@ def block(code):
     return lines, notes
 
 
-def catalogue():
-    text = CATALOGUE_START + CATALOGUE.read_text(encoding="utf-8").split(CATALOGUE_START, 1)[1]
-    lines, titles, code, notes = [], [], None, []
+def selected(scenarios, chosen):
+    parts = SECTION.split(scenarios)
+    known = {part.split()[1] for part in parts if part.startswith(SCENARIO)}
+    if not set(chosen) <= known:
+        raise KeyError(sorted(set(chosen) - known))
+    return "".join(part for part in parts if not part.startswith(SCENARIO) or part.split()[1] in chosen)
+
+
+def catalogue(chosen=None):
+    source = CATALOGUE.read_text(encoding="utf-8")
+    scenarios = source[source.index(CATALOGUE_START):source.index(BASE_INDEXES)]
+    if chosen:
+        scenarios = selected(scenarios, chosen)
+    text = scenarios + source[source.index(IDX_INDEXES):]
+    lines, code, notes = [], None, []
     for line in [*text.splitlines(), ""]:
         if line.startswith(FENCE) and code is None:
             lines.append(line)
@@ -167,13 +164,8 @@ def catalogue():
         if code is not None:
             code.append(line)
             continue
-        heading = HEADING.match(line)
-        if heading:
-            titles[len(heading.group(1)) - 2:] = [heading.group(2)]
-        if lines and lines[-1].startswith("|") and not line.startswith("|"):
-            title = ": ".join(titles)
-            lines += ["", f": {title} {{#tab:{re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')}}}"]
-        lines.append(bound(line))
+        if not line.startswith(TABLE_ROW):
+            lines.append(bound(line))
     return "\n".join(lines)
 
 
@@ -190,10 +182,5 @@ def sources():
     return "\n".join(f"{index}. {entry}" for index, entry in enumerate(entries(), 1))
 
 
-TABLES = {
-    "summary": summaries,
-    "failing-L": failing,
-    **{f"full-{size}-{config}": lambda results, size=size, config=config: full(results, size, config)
-       for size in ("S", "M", "L") for config in CONFIGS},
-}
+TABLES = {"summary": summaries, "failing-L": failing}
 TEXTS = {"catalogue": catalogue, "sources": sources}

@@ -1,0 +1,13 @@
+<section class="slide" id="s-auto" data-title="Automatyzacja: make full" data-section="5.0 · automatyzacja">
+  <div class="req"><span class="r5">5.0 · automatyzacja testów i generowania wyników</span></div>
+  <h2 class="rise" style="--i:0">Jedno polecenie <code class="big">make full</code>: od pustych baz do wyników, werdyktu H1 i&nbsp;wykresów</h2>
+  <div class="main auto">
+    <div class="auto-l rise" style="--i:1"><img class="fig" src="img/pipeline.png" alt="Łańcuch kroków make full: dla każdego rozmiaru data, validate, load, verify, snapshots, bench, explain, qa; na końcu h1, charts"></div>
+    <ul class="facts rise" style="--i:2">
+      <li><b>5&nbsp;h 17&nbsp;min</b>pełny przebieg dla S, M i&nbsp;L, bez ręcznych kroków</li>
+      <li><b>Wznawianie</b>krok z&nbsp;niezmienionymi wejściami jest pomijany: po zmianie jednego zapytania mierzone są tylko jego komórki</li>
+      <li><b>Świeża kopia repozytorium</b><code>make full SIZES=XS</code> kończy się kodem 0; na komputerze wystarczą Docker z&nbsp;Compose, make i&nbsp;Git</li>
+    </ul>
+  </div>
+  <div class="note"><p>Druga opcja na 5.0: automatyzacja testów i generowania wyników. Jedno polecenie generuje dane, ładuje cztery bazy, sprawdza zgodność, mierzy, zapisuje plany, liczy H1 i rysuje wykresy. Pełny przebieg trwał 5 godzin 17 minut. Na świeżej kopii repozytorium wersja XS kończy się kodem 0. Czas: ok. 35 s.</p></div>
+</section>

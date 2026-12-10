@@ -1,6 +1,22 @@
-<section class="slide" id="s-scale" data-title="Wpływ rozmiaru danych" data-section="Wyniki CRUD">
-  <header class="hd"><p class="kicker rise" style="--i:0">Rozmiar danych · S, M, L · konfiguracja IDX</p><h2 class="rise" style="--i:1">20 razy więcej danych: odczyt po kluczu bez zmian, przestrzenny i agregacja wyraźnie wolniejsze</h2></header>
-  <div class="chart" style="left:128px;top:300px;width:1664px;height:560px" data-chart="scale"></div>
-  <p class="foot">S = 0,5 mln, M = 1 mln, L = 10 mln rekordów. Obie osie logarytmiczne. Każdy rozmiar mierzony w osobnej sesji.</p>
-  <div class="note"><p>Trzy zachowania. R1, szczegóły zamówienia po kluczu: czas stały, indeks robi swoje. R3, wyszukiwanie przestrzenne: PostgreSQL rośnie łagodnie, MySQL i Neo4j rozjeżdżają się przy L, Neo4j jest 38 razy wolniejszy od PostgreSQL. R6, przychód punktów: praca rośnie z danymi, czas we wszystkich SZBD też.</p><p>Czas: około 35 s.</p></div>
+<section class="slide" id="s-zgodnosc" data-title="Te same dane we wszystkich SZBD" data-section="3.0 · te same dane">
+  <div class="req"><span>uwaga prowadzącego · te same dane w&nbsp;4 SZBD</span></div>
+  <h2 class="rise" style="--i:0">Każdy SZBD ma przy każdym rozmiarze te same skróty SHA-256 wszystkich 13 tabel</h2>
+  <div class="main same">
+    <div class="eq rise" style="--i:1">
+      <table class="eqt">
+        <thead><tr><th></th><th>S</th><th>M</th><th>L</th></tr></thead>
+        <tbody>
+          <tr><th><span class="eng"><i class="mk pg"></i>PostgreSQL</span></th><td>✓</td><td>✓</td><td>✓</td></tr>
+          <tr><th><span class="eng"><i class="mk mysql"></i>MySQL</span></th><td>✓</td><td>✓</td><td>✓</td></tr>
+          <tr><th><span class="eng"><i class="mk mongo"></i>MongoDB</span></th><td>✓</td><td>✓</td><td>✓</td></tr>
+          <tr><th><span class="eng"><i class="mk neo4j"></i>Neo4j</span></th><td>✓</td><td>✓</td><td>✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="facts rise" style="--i:2">
+      <li><b><code>make verify</code> po każdym ładowaniu</b>✓: skróty 13 tabel odtworzonych z&nbsp;bazy są równe danym źródłowym</li>
+      <li><b>Te same parametry i&nbsp;ten sam wynik</b>odczyt z&nbsp;innym skrótem wyniku kończy przebieg błędem</li>
+    </ul>
+  </div>
+  <div class="note"><p>Prowadzący podkreślał, że testy mają pokazać ten sam zbiór danych w każdej bazie. Po każdym ładowaniu make verify odtwarza 13 tabel z każdej bazy i porównuje skróty: równe w czterech SZBD przy S, M i L. Scenariusz ma jedno zapytanie na SZBD i wspólny selektor parametrów, a odczyt musi zwrócić ten sam wynik we wszystkich SZBD. Czas ładowania i rozmiar na dysku są w tabeli 3.4 sprawozdania. Czas: ok. 25 s.</p></div>
 </section>

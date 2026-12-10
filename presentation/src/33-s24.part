@@ -1,0 +1,49 @@
+<section class="slide" id="s-lista" data-title="Lista kontrolna regulaminu" data-section="Lista kontrolna">
+  <div class="req"><span>regulamin · lista kontrolna</span></div>
+  <h2 class="rise" style="--i:0">Wszystkie punkty regulaminu i&nbsp;slajdy, które je zamykają</h2>
+  <div class="main check rise" style="--i:1">
+    <section><h3><span class="lv">3.0</span></h3><ol>
+      <li><span class="p">p. 1</span><span class="t">Cel i&nbsp;zakres pracy</span><span class="s">2</span></li>
+      <li><span class="p">p. 2</span><span class="t">Opis wybranych SZBD</span><span class="s">3</span></li>
+      <li><span class="p">p. 3</span><span class="t">Zalety, wady, udogodnienia, ograniczenia</span><span class="s">4</span></li>
+      <li><span class="p">p. 4</span><span class="t">Awaryjność, bezpieczeństwo, migracje, integracje, skalowalność</span><span class="s">5</span></li>
+      <li><span class="p">p. 5</span><span class="t">Obszary biznesowe</span><span class="s">6</span></li>
+      <li><span class="p">p. 6</span><span class="t">Zbiór danych, ≥&nbsp;5 tabel: 13</span><span class="s">7</span></li>
+      <li><span class="p">p. 7</span><span class="t">Aplikacja testowa: wymagania, technologie, działanie</span><span class="s">10, 11</span></li>
+      <li><span class="p">p. 8</span><span class="t">CRUD dla małego, średniego i&nbsp;dużego zbioru</span><span class="s">7, 14, 16</span></li>
+      <li><span class="p">p. 9</span><span class="t">4 SZBD: 2 relacyjne, 2 nierelacyjne</span><span class="s">3, 14</span></li>
+      <li><span class="p">p. 10</span><span class="t">≥&nbsp;12 scenariuszy, ≥&nbsp;3 na operację: 32</span><span class="s">13</span></li>
+      <li><span class="p">p. 11</span><span class="t">Średnia z&nbsp;3 prób</span><span class="s">12</span></li>
+      <li><span class="p">p. 12</span><span class="t">Wyniki: opis i&nbsp;wykresy</span><span class="s">14, 15, Z1–Z6</span></li>
+    </ol></section>
+    <section><h3><span class="lv">4.0</span></h3><ol>
+      <li><span class="p">p. 1</span><span class="t">Dwa modele danych: dokumentowy i&nbsp;grafowy</span><span class="s">8, 17</span></li>
+      <li><span class="p">p. 2</span><span class="t">Wykorzystanie indeksów</span><span class="s">18</span></li>
+      <li><span class="p">p. 3</span><span class="t">≥&nbsp;10 tabel: 13</span><span class="s">7</span></li>
+      <li><span class="p">p. 4</span><span class="t">Plany zapytań EXPLAIN</span><span class="s">19</span></li>
+      <li><span class="p">p. 5</span><span class="t">Wyniki przed i&nbsp;po indeksach</span><span class="s">18</span></li>
+      <li><span class="p">p. 6</span><span class="t">Średnia z&nbsp;3 prób dla 24+ scenariuszy</span><span class="s">12</span></li>
+      <li><span class="p">p. 7</span><span class="t">Rozszerzona analiza wyników i&nbsp;wnioski</span><span class="s">15, 23</span></li>
+      <li><span class="p">p. 8</span><span class="t">≥&nbsp;24 scenariusze, ≥&nbsp;6 na operację: 26 + 6 JSON</span><span class="s">13</span></li>
+      <li><span class="p">p. 9</span><span class="t">0,5 mln, 1 mln i&nbsp;10 mln rekordów</span><span class="s">7, 14</span></li>
+    </ol></section>
+    <section><h3><span class="lv">5.0</span><small>2 z&nbsp;4 opcji i&nbsp;hipoteza</small></h3><ol>
+      <li><span class="p">opcja</span><span class="t">Dane półstrukturalne JSON</span><span class="s">20</span></li>
+      <li><span class="p">opcja</span><span class="t">Automatyzacja testów i&nbsp;generowania wyników</span><span class="s">21</span></li>
+      <li><span class="p">H1</span><span class="t">Hipoteza i&nbsp;werdykt</span><span class="s">22</span></li>
+    </ol>
+    <h3 class="q">Uwagi prowadzącego</h3><ol>
+      <li><span class="p">✓</span><span class="t">Diagram ER ze związkami</span><span class="s">7</span></li>
+      <li><span class="p">✓</span><span class="t">Te same dane i&nbsp;te same testy w&nbsp;4 SZBD</span><span class="s">9</span></li>
+      <li><span class="p">✓</span><span class="t">Organizacja danych w&nbsp;MongoDB i&nbsp;Neo4j</span><span class="s">8</span></li>
+      <li><span class="p">✓</span><span class="t">Wymagania funkcjonalne i&nbsp;niefunkcjonalne</span><span class="s">10</span></li>
+      <li><span class="p">✓</span><span class="t">Demo aplikacji Kwit</span><span class="s">11</span></li>
+      <li><span class="p">✓</span><span class="t">Złożone odczyty, usuwanie kaskadowe</span><span class="s">13</span></li>
+      <li><span class="p">✓</span><span class="t">Skala logarytmiczna objaśniona</span><span class="s">12</span></li>
+      <li><span class="p">✓</span><span class="t">Zachowanie przy wzroście wolumenu</span><span class="s">16</span></li>
+      <li><span class="p">✓</span><span class="t">Wnioski końcowe i&nbsp;rekomendacja SZBD</span><span class="s">23</span></li>
+      <li><span class="p">✓</span><span class="t">Wykresy wszystkich scenariuszy</span><span class="s">Z1–Z6</span></li>
+    </ol></section>
+  </div>
+  <div class="note"><p>Lista kontrolna: każdy punkt regulaminu z numerem slajdu, który go zamyka. Na 5.0 wybraliśmy dwie opcje z czterech: JSON i automatyzację, testów równoległych i bezpieczeństwa nie mierzyliśmy. Wykresy wszystkich 32 scenariuszy są na slajdach zapasowych Z1–Z6, strzałka w dół. Dziękujemy, czekamy na pytania. Czas: ok. 20 s.</p></div>
+</section>

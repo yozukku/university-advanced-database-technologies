@@ -1,8 +1,18 @@
-<section class="slide" id="s-auto" data-title="Jedno polecenie make full" data-section="Automatyzacja">
-  <header class="hd"><p class="kicker rise" style="--i:0">Opcja 5.0: automatyzacja</p><h2 class="rise" style="--i:1">Jedno polecenie: od pustych baz do sprawozdania</h2></header>
-  <p class="term rise" style="--i:2"><span class="ps">$</span><span class="cmd">make full</span><span class="caret"></span></p>
-  <div class="pipe" data-pipe aria-label="Kroki make full: data, validate, load, verify, snapshots, bench, explain, qa dla każdego rozmiaru, potem h1, charts, report"></div>
-  <div class="tbar" data-tbar></div>
-  <p class="foot">Krok z niezmienionym kluczem wejść jest pomijany: przerwany przebieg wznawia się od miejsca awarii.</p>
-  <div class="note"><p>Opcja druga: automatyzacja. Jedno polecenie make full: generuje dane, sprawdza je, ładuje do czterech baz, weryfikuje skróty, robi migawki, mierzy, zapisuje plany. Na końcu hipoteza, wykresy i sprawozdanie. Łącznie 5,3 godziny w trzech wywołaniach: L, potem S, potem M; 84 procent to same pomiary. Plany EXPLAIN zapisujemy dla S i L.</p><p>Czas: około 30 s.</p></div>
+<section class="slide" id="s-metodyka" data-title="Metodyka: średnia z 3 przebiegów" data-section="3.0 · średnia z 3 prób">
+  <div class="req"><span>3.0 · p. 11</span><span>4.0 · p. 6</span><span>uwaga prowadzącego · skala logarytmiczna</span></div>
+  <h2 class="rise" style="--i:0">Każda wartość to średnia z&nbsp;3 przebiegów startujących z&nbsp;tego samego stanu</h2>
+  <div class="main meth">
+    <div class="runs rise" style="--i:1">
+      <div class="run-row"><p class="rl">Odczyt</p><span class="blk off">rozgrzewka<small>odrzucona</small></span><span class="blk">1</span><span class="blk">2</span><span class="blk">3</span><span class="arr">→</span><span class="avg">średnia</span></div>
+      <div class="run-row"><p class="rl">Zapis</p><span class="snap">migawka</span><span class="blk">1</span><span class="snap">migawka</span><span class="blk">2</span><span class="snap">migawka</span><span class="blk">3</span><span class="arr">→</span><span class="avg">średnia</span></div>
+      <p class="cap">Czas mierzy klient od pierwszego polecenia do zatwierdzenia, dla całego scenariusza, np.&nbsp;1000 rezerwacji. Min i&nbsp;max każdej komórki: materiały, rozdz. M7.</p>
+      <p class="log">Wykresy scenariuszy: obie osie logarytmiczne, bo czasy SZBD różnią się o&nbsp;rzędy wielkości; nachylenie linii to tempo wzrostu czasu</p>
+    </div>
+    <ul class="facts rise" style="--i:2">
+      <li><b>Jedno stanowisko</b>Ryzen 7 7840HS, NVMe Samsung 980 PRO, Ubuntu 26.10, Docker 29.7.2</li>
+      <li><b>Jedna baza naraz</b>limit 6 procesorów i&nbsp;8&nbsp;GiB, obok tylko kontener runner</li>
+      <li><b>Wspólne ustawienia</b>ok. połowy pamięci na cache, trwałe zatwierdzanie, zamrożone statystyki</li>
+    </ul>
+  </div>
+  <div class="note"><p>Regulamin: średnia z trzech prób dla każdego scenariusza. Odczyt ma jeden przebieg rozgrzewkowy, odrzucany, i trzy mierzone. Przed każdym z trzech przebiegów zapisu odtwarzamy migawkę, więc każdy zapis startuje z tego samego stanu. Wykresy mają skalę logarytmiczną na obu osiach, bo bez niej szybkie SZBD leżałyby na zerze. Czas: ok. 40 s.</p></div>
 </section>

@@ -1,17 +1,23 @@
-<section class="slide" id="s-json" data-title="Indeks JSON: 21 zdarzeń zamiast 2,93 mln" data-section="JSON" data-builds="1">
-  <header class="hd"><p class="kicker rise" style="--i:0">Opcja 5.0: dane półstrukturalne · rozmiar L</p><h2 class="rise" style="--i:1">Indeks JSON: 21 zdarzeń zamiast 2,93&nbsp;mln, zapis droższy o 18–51%</h2></header>
-  <div class="jsonbox panel rise" style="--i:2">
-    <h3>audit_event_ · wiersz z wygenerowanych danych</h3>
-<pre><span class="k">entity_</span>  ORDER 17 · CREATED
-<span class="k">actor_</span>   {"kind": "CUSTOMER",
-          <span class="m">"email": "wojtynaalbert.50022@example.test"</span>,
-          "keycloak_id": "7f73bb26-b6df-…"}
-<span class="k">changes_</span> [{"f": "status_", "old": null,
-           "new": "AWAITING_PAYMENT"}]</pre>
-    <p>J2, RODO art. 15: zdarzenia osoby po e-mailu lub telefonie.</p>
+<section class="slide s-demo" id="s-kwit" data-title="Kwit: demo aplikacji" data-section="3.0 · aplikacja · demo" data-builds="3">
+  <div class="req"><span>3.0 · p. 7</span><span>uwaga prowadzącego · demo</span></div>
+  <div class="demo-l">
+    <h2 class="rise" style="--i:0">Kwit: aplikacja kliencka Bagażomatu na PostgreSQL</h2>
+    <ol class="steps rise" style="--i:1">
+      <li data-k="0"><span class="n">1</span><div><h3>Przechowaj</h3><p>automat na mapie, rozmiar, czas, płatność, kod z&nbsp;QR</p><p class="sc">scenariusze C3, R3</p></div></li>
+      <li data-k="1"><span class="n">2</span><div><h3>Wyślij</h3><p>paczka do innego automatu, odbiorca wskazany numerem telefonu</p><p class="sc">scenariusz C4</p></div></li>
+      <li data-k="2"><span class="n">3</span><div><h3>Moje</h3><p>zdalne otwarcie skrytki, przedłużenie o&nbsp;dobę</p><p class="sc">scenariusze R1, R2</p></div></li>
+      <li data-k="3"><span class="n">4</span><div><h3>Odbiór</h3><p>odbiorca widzi paczkę i&nbsp;swój kod odbioru</p><p class="sc">scenariusz R4</p></div></li>
+    </ol>
+    <p class="cap stack rise" style="--i:2">Java 21, Spring Boot 4.1, Vite, MapLibre, Keycloak. Kod zna tylko porty dziedziny, jedyny adapter to PostgreSQL.</p>
   </div>
-  <p class="jcost" data-b="1"><b>Koszt zapisu J1</b>PostgreSQL +18%, MySQL +51%; MongoDB +14%, w&nbsp;granicach rozrzutu.</p>
-  <div class="chart" style="left:820px;top:290px;width:972px;height:340px" data-chart="j2"></div>
-  <div class="chart" style="left:820px;top:672px;width:972px;height:240px" data-chart="j1" data-b="1"></div>
-  <div class="note"><p>Opcja pierwsza na 5.0: dane półstrukturalne. Tabela audit_event_: kto zmienił i co zmienił, w JSON. J2 to żądanie RODO: wszystkie zdarzenia osoby po e-mailu. Bez indeksu każda baza przegląda 2,93 miliona zdarzeń, z indeksem czyta 21. Od 750 do 2200 razy szybciej. Neo4j trzyma JSON jako tekst i nie indeksuje ścieżek.</p><p>Dalej: koszt. Zapis 10 tysięcy zdarzeń z indeksami JSON: PostgreSQL wolniej o 18 procent, MySQL o 51. MongoDB o 14, ale to w granicach rozrzutu.</p><p>Czas: około 40 s.</p></div>
+  <div class="browser rise" style="--i:2" data-noadvance>
+    <div class="bar"><i></i><i></i><i></i><span>Kwit · Bagażomat</span></div>
+    <div class="screen">
+      <video data-k="0" src="videos/01-przechowaj.mp4" poster="videos/01-przechowaj.webp" muted playsinline preload="auto" aria-label="Nagranie: Przechowaj bagaż"></video>
+      <video data-k="1" src="videos/03-wyslij.mp4" poster="videos/03-wyslij.webp" muted playsinline preload="auto" aria-label="Nagranie: Wyślij paczkę"></video>
+      <video data-k="2" src="videos/02-moje-otworz.mp4" poster="videos/02-moje-otworz.webp" muted playsinline preload="auto" aria-label="Nagranie: Moje, zdalne otwarcie skrytki"></video>
+      <video data-k="3" src="videos/04-odbior.mp4" poster="videos/04-odbior.webp" muted playsinline preload="auto" aria-label="Nagranie: Do odbioru"></video>
+    </div>
+  </div>
+  <div class="note"><p>Cztery nagrania działającej aplikacji, strzałką przechodzę dalej. Przechowaj: wybór automatu na mapie, rozmiaru i czasu, płatność, kod. Wyślij: paczka do innego automatu. Moje: zdalne otwarcie skrytki. Odbiór: odbiorca widzi paczkę i kod. Pod każdą funkcją scenariusze pomiarowe, które ją odwzorowują. Rezerwacja, płatność, otwarcie i przedłużenie zapisują zdarzenie audit_event_ w tej samej transakcji. Czas: ok. 50 s.</p></div>
 </section>

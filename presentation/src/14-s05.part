@@ -1,16 +1,18 @@
-<section class="slide" id="s-model" data-title="Te same dane w trzech modelach" data-section="Model danych" data-builds="1">
-  <header class="hd"><p class="kicker rise" style="--i:0">Model danych</p><h2 class="rise" style="--i:1">Te same dane w trzech modelach: 13 tabel, dokumenty, graf</h2></header>
-  <div class="erd" aria-label="Diagram ERD: 13 tabel w pięciu strefach"><svg viewBox="0 0 1100 720" data-erd></svg></div>
-  <div class="erdleg">
-    <p><svg width="56" height="24" viewBox="0 0 56 24"><path d="M2 12H54M42 12 54 2M42 12 54 22" fill="none" stroke="oklch(0.50 0.006 264)" stroke-width="2"/></svg>jeden do wielu (klucz obcy)</p>
-    <p style="margin-top:12px"><svg width="56" height="24" viewBox="0 0 56 24"><path d="M2 12H54M12 3V21M44 3V21" fill="none" stroke="oklch(0.50 0.006 264)" stroke-width="2"/></svg>jeden do jednego</p>
-    <p style="margin-top:12px"><svg width="56" height="24" viewBox="0 0 56 24"><rect x="2" y="2" width="52" height="20" rx="4" fill="none" stroke="oklch(0.40 0.006 264)" stroke-width="2" stroke-dasharray="5 5"/></svg>JSON, bez klucza obcego</p>
-    <p style="margin-top:20px">Reguł pilnuje baza: PK, FK, CHECK, UNIQUE i 5&nbsp;ograniczeń EXCLUDE.</p>
+<section class="slide" id="s-teoria" data-title="Awaryjność, bezpieczeństwo, migracje, integracje, skalowalność" data-section="3.0 · część teoretyczna">
+  <div class="req"><span>3.0 · p. 4</span></div>
+  <h2 class="rise" style="--i:0">MongoDB ma wbudowany sharding, Neo4j Community działa na jednym serwerze</h2>
+  <div class="main center">
+    <table class="grid-tab t4 rise" style="--i:1">
+      <thead><tr><th></th><th><span class="eng"><i class="mk pg"></i>PostgreSQL</span></th><th><span class="eng"><i class="mk mysql"></i>MySQL</span></th><th><span class="eng"><i class="mk mongo"></i>MongoDB</span></th><th><span class="eng"><i class="mk neo4j"></i>Neo4j</span></th></tr></thead>
+      <tbody>
+        <tr><th>Awaryjność</th><td>przełączanie narzędziem zewnętrznym</td><td>InnoDB Cluster przełącza sam</td><td>zbiór replik przełącza sam</td><td><mark>kopia tylko offline</mark></td></tr>
+        <tr><th>Bezpieczeństwo</th><td>role i&nbsp;RLS</td><td>role, szyfrowanie InnoDB</td><td>RBAC i&nbsp;SCRAM</td><td>użytkownicy bez ról</td></tr>
+        <tr><th>Migracje</th><td>transakcyjny DDL</td><td>DDL nietransakcyjny</td><td>Relational Migrator</td><td>import CSV, zrzut offline</td></tr>
+        <tr><th>Integracje</th><td>FDW, dekodowanie logiczne</td><td>Connector, X&nbsp;DevAPI</td><td>strumienie zmian, Kafka</td><td>Bolt, Kafka, Spark</td></tr>
+        <tr><th>Skalowalność</th><td>repliki do odczytu, partycje</td><td>Group Replication</td><td><mark>wbudowany sharding</mark></td><td><mark>jeden serwer</mark>, tylko w&nbsp;pionie</td></tr>
+      </tbody>
+    </table>
+    <p class="cap rise" style="--i:2">Pełne zestawienie: sprawozdanie, tab. 2.2; opis każdego SZBD: materiały, rozdz. M1.</p>
   </div>
-  <div class="models" data-b="1" style="top:500px;gap:16px">
-    <div class="m"><h3><svg viewBox="0 0 40 40"><rect x="4" y="6" width="32" height="28" rx="4" fill="none" stroke="oklch(0.22 0.006 264)" stroke-width="2.5"/><path d="M4 16H36M4 25H36M16 6V34" stroke="oklch(0.22 0.006 264)" stroke-width="2"/></svg>Relacyjny<small>PostgreSQL, MySQL</small></h3><p>13 tabel; w MySQL wyzwalacze zamiast EXCLUDE.</p></div>
-    <div class="m"><h3><svg viewBox="0 0 40 40"><rect x="5" y="4" width="30" height="32" rx="5" fill="none" stroke="oklch(0.22 0.006 264)" stroke-width="2.5"/><rect x="12" y="12" width="16" height="8" rx="2" fill="oklch(0.22 0.006 264)"/><rect x="12" y="23" width="16" height="6" rx="2" fill="none" stroke="oklch(0.22 0.006 264)" stroke-width="2"/></svg>Dokumentowy<small>MongoDB</small></h3><p>7 kolekcji; rezerwacje i kody w zamówieniu.</p></div>
-    <div class="m"><h3><svg viewBox="0 0 40 40"><path d="M10 12 30 10M10 12 20 30M30 10 20 30" stroke="oklch(0.22 0.006 264)" stroke-width="2"/><circle cx="10" cy="12" r="5" fill="oklch(0.22 0.006 264)"/><circle cx="30" cy="10" r="5" fill="oklch(0.22 0.006 264)"/><circle cx="20" cy="30" r="5" fill="oklch(0.22 0.006 264)"/></svg>Grafowy<small>Neo4j</small></h3><p>13 etykiet, 15 typów relacji.</p></div>
-  </div>
-  <div class="note"><p>Schemat relacyjny: 13 tabel w pięciu strefach: sieć automatów, zamówienie i rezerwacja, klient i pieniądze, dostęp i incydenty, dziennik zdarzeń w JSON. Reguł pilnuje baza.</p><p>Dalej: te same dane w trzech modelach. MongoDB osadza całe zamówienie w jednym dokumencie, Neo4j zamienia klucze obce na relacje.</p><p>Czas: około 40 s.</p></div>
+  <div class="note"><p>Część teoretyczna, tabela 2.2 sprawozdania; rozszerzony opis każdego SZBD jest w materiałach dodatkowych M1. Najważniejsze różnice: MongoDB ma wbudowany sharding, MongoDB i MySQL InnoDB Cluster przełączają repliki same, PostgreSQL narzędziem zewnętrznym, a Neo4j Community działa na jednym serwerze, bez ról i kopii online. Czas: ok. 20 s.</p></div>
 </section>

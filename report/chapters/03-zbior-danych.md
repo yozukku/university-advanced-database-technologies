@@ -16,7 +16,7 @@ Dane tworzy deterministyczny generator w Pythonie (Faker z lokalizacją `pl_PL`,
 
 MongoDB ma siedem kolekcji: `lockermats`, `tariffs`, `customers`, `orders`, `incidents`, `auditEvents` i `shipLinks`. Dokument zamówienia osadza rezerwacje, kody dostępu z otwarciami skrytek, płatności i przesyłkę, bo aplikacja czyta je razem. Automat osadza skrytki i godziny otwarcia, a jego położenie to GeoJSON Point z indeksem 2dsphere. Kolekcja `shipLinks` to dane pochodne: jeden dokument na przesyłkę z automatem nadania i odbioru dla odczytu R8. Zakaz podwójnej rezerwacji zastępuje transakcja, która najpierw zwiększa licznik skrytki. @Fig:order pokazuje skrócony dokument zamówienia.
 
-{{ sample("order", "Skrócony dokument zamówienia przesyłki w kolekcji orders (dane testowe XS, 20 000 rekordów; pełny: rozdz. M2): na każdym poziomie dwa pola proste, pola osadzone i pierwszy element tablicy; … to pominięte pola", 2) }}
+{{ sample("order", "Skrócony dokument zamówienia przesyłki w kolekcji orders (dane testowe XS, 20 000 rekordów): na każdym poziomie dwa pola proste, pola osadzone i pierwszy element tablicy; … to pominięte pola", 2) }}
 
 W Neo4j wiersz tabeli to węzeł, a klucz obcy to relacja: 13 etykiet i 15 typów relacji (@fig:graf). Etykieta `Shipment` nie tworzy osobnych węzłów, tylko jest drugą etykietą węzła zamówienia. Relacja `SHIPS_TO` to dane pochodne, jak `shipLinks`: łączy automat nadania z automatem odbioru. Pola JSON zdarzeń są tekstem, bo właściwość nie może być mapą.
 

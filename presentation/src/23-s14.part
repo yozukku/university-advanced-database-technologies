@@ -1,21 +1,24 @@
-<section class="slide" id="s-rec" data-title="Rekomendacja: PostgreSQL" data-section="Wnioski" data-builds="1">
-  <header class="hd"><p class="kicker rise" style="--i:0">Wnioski</p><h2 class="rise" style="--i:1">Rekomendacja: PostgreSQL, z kosztem w aktualizacjach zbiorczych</h2></header>
-  <div class="rec">
-    <ol class="rise" style="--i:2">
-      <li><b>Wydajność</b>20 z 26 scenariuszy, średnio 1,20× najszybszego</li>
-      <li><b>Integralność w bazie</b>EXCLUDE odrzuca kolizje rezerwacji</li>
-      <li><b>Komplet w jednym SZBD</b>PostGIS dla mapy, jsonb dla historii i RODO</li>
-    </ol>
-    <div class="rise" style="--i:3">
-      <div class="others">
-        <div><span class="eng c-pg"><span class="mk"><svg style="fill:var(--c)"><use href="#m-pg"/></svg></span>PostgreSQL</span><span>wolniejszy we wsadowych: wycofanie automatów, unieważnienie kodów</span></div>
-        <div><span class="eng c-mysql"><span class="mk"><svg style="fill:var(--c)"><use href="#m-mysql"/></svg></span>MySQL</span><span>wygrywa 2: zamknięcie zamówień, unieważnienie&nbsp;kodów</span></div>
-        <div><span class="eng c-mongo"><span class="mk"><svg style="fill:var(--c)"><use href="#m-mongo"/></svg></span>MongoDB</span><span>wygrywa 4 CRUD i 3 z 6 JSON</span></div>
-        <div><span class="eng c-neo4j"><span class="mk"><svg style="fill:var(--c)"><use href="#m-neo4j"/></svg></span>Neo4j</span><span>bez wygranej, nie wykonuje serii J</span></div>
-      </div>
-      <p class="lim">Ograniczenia: jedno stanowisko, 3 przebiegi, jeden klient, dane syntetyczne.</p>
+<section class="slide" id="s-heat" data-title="Wyniki CRUD dla S, M i L" data-section="3.0 · CRUD dla S, M, L" data-builds="2">
+  <div class="req"><span>3.0 · p. 8, p. 9, p. 12</span><span>4.0 · p. 9</span></div>
+  <h2 class="rise" style="--i:0">PostgreSQL jest najszybszy w&nbsp;20–21 z&nbsp;26 scenariuszy przy każdym rozmiarze</h2>
+  <div class="main heat">
+    <div class="tabs rise" style="--i:1"><span data-b="0,1">S · 0,5 mln</span><span data-b="1,2">M · 1 mln</span><span data-b="2">L · 10 mln</span><em>rekordów, konfiguracja IDX</em></div>
+    <div class="swap hm rise" style="--i:1">
+      <img data-b="0,1" class="fig" src="img/heatmap-S-n.png" alt="Krotność czasu najszybszego SZBD, 26 scenariuszy, rozmiar S">
+      <img data-b="1,2" class="fig" src="img/heatmap-M-n.png" alt="Krotność czasu najszybszego SZBD, 26 scenariuszy, rozmiar M">
+      <img data-b="2" class="fig" src="img/heatmap-L-n.png" alt="Krotność czasu najszybszego SZBD, 26 scenariuszy, rozmiar L">
+    </div>
+    <div class="heat-b rise" style="--i:2">
+      <table class="wins">
+        <thead><tr><th>Najszybszy w&nbsp;scenariuszach</th><th><span class="eng"><i class="mk pg"></i>PostgreSQL</span></th><th><span class="eng"><i class="mk mysql"></i>MySQL</span></th><th><span class="eng"><i class="mk mongo"></i>MongoDB</span></th><th><span class="eng"><i class="mk neo4j"></i>Neo4j</span></th></tr></thead>
+        <tbody>
+          <tr data-b="0,1" class="cur-row"><th>S</th><td>21</td><td>2</td><td>3</td><td>0</td></tr>
+          <tr data-b="1,2" class="cur-row"><th>M</th><td>21</td><td>3</td><td>2</td><td>0</td></tr>
+          <tr data-b="2" class="cur-row"><th>L</th><td>20</td><td>2</td><td>4</td><td>0</td></tr>
+        </tbody>
+      </table>
+      <div class="hl"><p>Zwycięzcy przy S, M i&nbsp;L prawie ci sami: zmieniają się tylko U3 i&nbsp;U4. <b>Źle dobrana baza: przy L nawet 48× wolniej</b> (D4 w&nbsp;MongoDB).</p><p class="zref">Czasy w&nbsp;ms i&nbsp;wykresy wszystkich 32 scenariuszy: slajdy Z1–Z6</p></div>
     </div>
   </div>
-  <p class="thanks" data-b="1">Dziękujemy<small>Pytania?</small></p>
-  <div class="note"><p>Rekomendacja dla Bagażomatu: PostgreSQL, ten sam, na którym aplikacja już działa. Najszybszy w 20 z 26 scenariuszy CRUD, w tym we wszystkich zapisach C i odczytach R1–R7. Reguły rezerwacji pilnuje sama baza, mapa i historia w jednym SZBD.</p><p>Koszt: aktualizacje zbiorcze U4 i U6, czyli zadania wsadowe, nie ścieżka klienta. MySQL wygrywa U1 i U6. MongoDB wygrywa U3, U4, D5, R8 (kolekcja połączeń) oraz J1, J4 i J5; J5 to praktycznie remis z MySQL. Z analizy indeksów: przy L planista nie używa IX2 (przy S używa), więc przy dużych danych ten indeks nie pomaga.</p><p>Ograniczenia: jedno stanowisko, trzy przebiegi, jeden klient, dane syntetyczne. Za kartą „Dziękujemy” są slajdy zapasowe.</p><p>Czas: około 50 s.</p></div>
+  <div class="note"><p>Wyniki dla trzech rozmiarów, strzałką przełączam S, M, L. Liczba w komórce to krotność czasu najszybszego SZBD w danym scenariuszu, ramka oznacza najszybszy, przerywana remis w granicach rozrzutu. Średnie czasy w milisekundach są w tabeli 6.1 sprawozdania, wykresy każdego scenariusza na slajdach zapasowych Z1–Z6. PostgreSQL wygrywa 20–21 z 26 przy każdym rozmiarze, Neo4j żadnego. Czas: ok. 50 s.</p></div>
 </section>

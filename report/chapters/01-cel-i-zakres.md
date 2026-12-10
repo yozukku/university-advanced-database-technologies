@@ -32,6 +32,6 @@ Celem jest porównanie operacji CRUD w dwóch relacyjnych SZBD (PostgreSQL 17, M
 
 : Wymagania regulaminu i ich realizacja w sprawozdaniu {#tab:zakres}
 
-Szczegóły, pełne tabele wyników, wykresy pozostałych scenariuszy i teksty zapytań zawiera osobny dokument „Materiały dodatkowe” (rozdz. M1–M14). Kod źródłowy jest w repozytorium projektu.
+Szczegóły, pełne tabele wyników, wykresy pozostałych scenariuszy i teksty zapytań wybranych scenariuszy zawiera osobny dokument „Materiały dodatkowe” (rozdz. M1–M9). Kod źródłowy jest w repozytorium projektu.
 
 [^regulamin]: Politechnika Krakowska, „Zaawansowane technologie baz danych – Regulamin zajęć”, rok akademicki 2026/27, studia niestacjonarne, §3.

@@ -4,6 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Bagażomat · obrona projektu ZTB</title>
-<meta name="description" content="Bagażomat: aplikacja na PostgreSQL i porównanie PostgreSQL, MySQL, MongoDB i Neo4j na 500 tys., 1 mln i 10 mln rekordów.">
+<title>Bagażomat · wymagania regulaminu ZTB</title>
+<meta name="description" content="Bagażomat: porównanie CRUD w PostgreSQL, MySQL, MongoDB i Neo4j, punkt po punkcie według regulaminu ZTB.">
 <style>

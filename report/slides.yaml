@@ -72,7 +72,7 @@ slides:
     figure: C3
   - title: "Odczyt: najbliższe punkty z wolną skrytką (R3)"
     figure: R3
-  - title: "Aktualizacja: użycie kodu nadania (U2)"
+  - title: "Aktualizacja: nadanie paczki kodem (U2)"
     figure: U2
   - title: "Usuwanie: zamówienia w 7 tabelach (D2)"
     figure: D2
@@ -102,7 +102,7 @@ slides:
     bullets:
       - "Zdarzenie: encja, czynność, migawka aktora actor_ i lista zmian changes_"
       - "PostgreSQL jsonb, MySQL JSON, MongoDB obiekt i tablica, Neo4j tekst JSON"
-      - "J1–J6: dopisanie, RODO art. 15 i 17, istnienie kluczy, element tablicy, retencja"
+      - "J1–J6: dopisanie, RODO art. 15 i 17, klucze JSON, tablica zmian, usuwanie starych zdarzeń"
       - "PostgreSQL: indeksy wyrażeń i GIN jsonb_path_ops"
       - "MySQL: indeksy funkcyjne i wielowartościowy, MongoDB: indeksy pól i tablicy"
       - Neo4j nie indeksuje ścieżek JSON, więc nie wykonuje serii J

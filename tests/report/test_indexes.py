@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from bench.report import crud, document, indexes
-from bench.report.dataset import ENGINES
+from bench.report.dataset import ENGINES, significant
 
 RESULTS = Path("results")
 SOURCES = (Path("report/chapters"), Path("report/materialy"))
@@ -79,3 +79,17 @@ def test_clean_clone_table_sums_the_clone_steps(tmp_path):
     assert rows(crud.TABLES["clean-clone"](tmp_path)) == [
         ["Commit", "`0123456789ab`"], ["Data", "2026-11-22"], ["Polecenie", "`make full SIZES=XS`"],
         ["Kod wyjścia", "0"], ["**Razem [s]**", "**7,5**"]]
+
+
+def test_full_tables_give_mean_and_range_for_every_scenario_and_size(tmp_path):
+    tables = {name: crud.TABLES[f"full-{name}"](RESULTS) for name in ("C", "R", "U", "D", "J", "base")}
+    assert {name: len(rows(table)) for name, table in tables.items()} == {"C": 18, "R": 24, "U": 18, "D": 18, "J": 18,
+                                                                         "base": 45}
+    assert tables["J"].splitlines()[0].count("[ms]") == 3 and tables["base"].splitlines()[0].count("[ms]") == 4
+    base = rows(tables["base"])
+    assert [row[0] for row in base[:3]] == ["C2\u00a0S", "C2\u00a0M", "C2\u00a0L"] and base[-1][0] == "J5\u00a0L"
+    cell = next(cell for cell in json.loads((RESULTS / "qa.json").read_text())["L"]["cells"]
+                if (cell["scenario"], cell["engine"], cell["config"]) == ("C2", "neo4j", "base"))
+    assert next(row for row in base if row[0] == "C2\u00a0L")[4] == (
+        f"{significant(cell['mean'] * 1000)} ({significant(cell['min'] * 1000)}–{significant(cell['max'] * 1000)})")
+    assert base[-1][4] == "—" and crud.TABLES["full-base"](tmp_path) is None

@@ -1,9 +1,15 @@
-<section class="slide" id="s-idx" data-title="Indeks IX1 skraca „Do odbioru”" data-section="Indeksy" data-builds="1">
-  <header class="hd"><p class="kicker rise" style="--i:0">Indeksy przed i po · R4 „Do odbioru” · rozmiar L</p><h2 class="rise" style="--i:1">Indeks IX1 skraca „Do odbioru” od 30 do 727 razy</h2></header>
-  <div class="chart" style="left:128px;top:262px;width:1664px;height:380px" data-chart="r4"></div>
-  <table class="plans" data-b="1">
-    <thead><tr><th>EXPLAIN</th><th>BASE: plan</th><th style="text-align:right;padding-right:40px">wierszy</th><th></th><th>IDX: plan</th><th style="text-align:right;padding-right:40px">wierszy</th></tr></thead>
-    <tbody data-plans></tbody>
-  </table>
-  <div class="note"><p>R4 to zakładka „Do odbioru”: przesyłki na numer telefonu odbiorcy. Pusty znacznik to BASE, schemat bez dodatkowych indeksów. Pełny to IDX, z indeksem IX1 na numerze telefonu. Oś logarytmiczna: od 30 razy w Neo4j do ponad 700 razy w MongoDB.</p><p>Dalej: EXPLAIN. Bez indeksu SZBD przegląda wszystkie przesyłki, około 185 tysięcy, a MongoDB wszystkie zamówienia. Z indeksem: od 4 do 14 wierszy.</p><p>Czas: około 45 s.</p></div>
+<section class="slide" id="s-app" data-title="Aplikacja testowa" data-section="3.0 · aplikacja testowa">
+  <div class="req"><span>3.0 · p. 7</span><span>uwaga prowadzącego · wymagania</span></div>
+  <h2 class="rise" style="--i:0">Aplikacja testowa generuje dane, ładuje cztery SZBD, mierzy i&nbsp;rysuje wyniki</h2>
+  <div class="main app center">
+    <ol class="chain rise" style="--i:1">
+      <li>dane</li><li>kontrola</li><li>ładowanie</li><li>weryfikacja</li><li>migawki</li><li>pomiar</li><li>plany</li><li>kontrola wyników</li><li>H1</li><li>wykresy</li>
+    </ol>
+    <div class="cols3 rise" style="--i:2">
+      <section><h3>Wymagania funkcjonalne</h3><ul class="dots"><li>generowanie i&nbsp;kontrola danych</li><li>ładowanie 4 SZBD i&nbsp;kontrola równości 13 tabel</li><li>migawki BASE i&nbsp;IDX</li><li>pomiar 32 scenariuszy, plany EXPLAIN</li><li>ocena H1 i&nbsp;wykresy wyników</li></ul></section>
+      <section><h3>Wymagania niefunkcjonalne</h3><ul class="dots"><li>powtarzalność: stałe ziarno i&nbsp;data odniesienia</li><li>jedna baza naraz, jednakowe limity zasobów</li><li>wznawianie przerwanego pomiaru</li><li>na hoście tylko Docker, Compose i&nbsp;make</li></ul></section>
+      <section><h3>Technologie i&nbsp;narzędzia</h3><ul class="dots"><li>Python 3.13, zależności: uv</li><li>sterowniki: psycopg, mysql-connector-python, pymongo, neo4j</li><li>Faker, NumPy, pyarrow, DuckDB, matplotlib</li><li>Docker Compose: 4 bazy i&nbsp;kontenery aplikacji testowej</li></ul></section>
+    </div>
+  </div>
+  <div class="note"><p>Aplikacja testowa to łańcuch kroków make od danych do wykresów. Wymagania funkcjonalne i niefunkcjonalne oraz technologie są w tabelach 4.1 i 4.2 sprawozdania. Pomiar nie idzie przez aplikację kliencką: aplikacja testowa woła każdą bazę jej własnym sterownikiem. Czas: ok. 30 s.</p></div>
 </section>

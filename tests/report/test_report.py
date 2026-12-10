@@ -9,12 +9,12 @@ import yaml
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 
-from bench.report import document, slides
+from bench.report import closing, document, slides
 from bench.report.document import MISSING, ReportError
 
 FIXTURE = Path(__file__).with_name("results-S")
 MAIN_MISSING = 21
-EXTRA_MISSING = 52
+EXTRA_MISSING = 32
 
 
 def parse(markdown, label="3"):
@@ -108,6 +108,17 @@ def test_ref_marker_takes_the_number_from_the_main_report():
     assert document.resolve(text, FIXTURE, "x.md", markers) == "rys. 6.2 i tab. 6.4 sprawozdania"
 
 
+def test_catalogue_keeps_the_chosen_scenarios_and_the_idx_scripts():
+    headings = re.findall(r"^(#{2,3}) (\S+)", closing.catalogue(("J4", "C2")), re.MULTILINE)
+    assert headings == [("##", "Scenariusze"), ("###", "C2"), ("##", "Scenariusze"), ("###", "J4"), ("##", "Indeksy"),
+                        ("###", "PostgreSQL"), ("###", "MySQL"), ("###", "MongoDB"), ("###", "Neo4j")]
+    assert len(re.findall(r"^### ", closing.catalogue(), re.MULTILINE)) == 36
+    text = document.resolve('{{ insert("catalogue", ("R4",)) }}', FIXTURE, "x.md")
+    assert "### R4 — odczyt (SELECT)" in text and "### R5" not in text and "```cypher" in text
+    with pytest.raises(ReportError, match="nierozwiązany znacznik"):
+        document.resolve('{{ insert("catalogue", ("R9",)) }}', FIXTURE, "x.md")
+
+
 @pytest.mark.parametrize("main", [None, {"fig:R8": "6.3"}])
 def test_ref_marker_fails_without_its_target_in_the_main_report(main):
     with pytest.raises(ReportError, match="nierozwiązany znacznik"):
@@ -145,11 +156,12 @@ def test_report_builds_from_s_only_results(tmp_path):
     paragraphs, media = docx_text(tmp_path / "materialy-dodatkowe.docx")
     texts = [text for _, text in paragraphs]
     toc = [text for style, text in paragraphs if style.startswith("TOC") or style.startswith("Contents")]
-    assert any(text.startswith("M6. Wyniki CRUD") for text in toc)
-    assert any(text.startswith("M14. Teksty zapytań") for text in toc)
+    assert any(text.startswith("M5. Wykresy wszystkich scenariuszy") for text in toc)
+    assert any(text.startswith("M6. BASE i IDX: wykresy par i plany") for text in toc)
+    assert any(text.startswith("M9. Teksty zapytań i DDL indeksów IDX") for text in toc)
     assert any(text.startswith("Rys.\u00a0M2.2. Diagram ERD: sieć automatów") for text in texts)
-    assert any(text.startswith("Tab.\u00a0M6.2. Średnie czasy scenariuszy odczytu") for text in texts)
-    assert "R2" in texts and len(media) == 7 and texts.count(MISSING) == EXTRA_MISSING
+    assert any(text.startswith("Tab.\u00a0M7.2. Średnie czasy scenariuszy odczytu") for text in texts)
+    assert "R2" in texts and len(media) == 6 and texts.count(MISSING) == EXTRA_MISSING
     assert (tmp_path / "materialy-dodatkowe.pdf").read_bytes().startswith(b"%PDF")
 
 
@@ -157,7 +169,7 @@ def test_report_without_results_renders_brak_danych(tmp_path):
     document.build(tmp_path / "missing", tmp_path)
     counts = [[text for _, text in docx_text(tmp_path / f"{name}.docx")[0]].count(MISSING)
               for name in ("sprawozdanie", "materialy-dodatkowe")]
-    assert counts == [MAIN_MISSING + 4, EXTRA_MISSING + 4]
+    assert counts == [MAIN_MISSING + 4, EXTRA_MISSING + 1]
 
 
 def test_presentation_opens(tmp_path):

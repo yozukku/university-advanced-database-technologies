@@ -1,0 +1,31 @@
+<section class="slide" id="s-ops" data-title="Wyniki według operacji" data-section="3.0 · wyniki i analiza" data-builds="2">
+  <div class="req"><span>3.0 · p. 12</span><span>4.0 · p. 7</span></div>
+  <h2 class="rise" style="--i:0">Tworzenie wygrywa PostgreSQL, odczyt i&nbsp;usuwanie prawie w&nbsp;całości (poza R8 i&nbsp;D5), aktualizacje są podzielone</h2>
+  <div class="main ops">
+    <div class="ops-l rise" style="--i:1">
+      <table class="optab">
+        <thead><tr><th>L</th><th><span class="eng"><i class="mk pg"></i>PostgreSQL</span></th><th><span class="eng"><i class="mk mysql"></i>MySQL</span></th><th><span class="eng"><i class="mk mongo"></i>MongoDB</span></th><th><span class="eng"><i class="mk neo4j"></i>Neo4j</span></th></tr></thead>
+        <tbody>
+          <tr><th>C</th><td>C1–C6</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><th>R</th><td>R1–R7</td><td>—</td><td>R8</td><td>—</td></tr>
+          <tr><th>U</th><td>U2, U5</td><td>U1, U6</td><td>U3, U4</td><td>—</td></tr>
+          <tr><th>D</th><td>D1–D4, D6</td><td>—</td><td>D5</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <div class="swap why">
+        <p data-b="0,1"><b>C2: MongoDB 13&nbsp;400 ms wobec 1&nbsp;760 ms w&nbsp;PostgreSQL.</b> Wpis o&nbsp;otwarciu jest osadzony w&nbsp;dokumencie zamówienia, więc zamiast wstawić mały wiersz MongoDB zmienia cały dokument.</p>
+        <p data-b="1,2"><b>U6: MySQL 1&nbsp;880 ms wobec 6&nbsp;540 ms w&nbsp;PostgreSQL.</b> MySQL zmienia wiersz w&nbsp;miejscu, PostgreSQL zapisuje nową wersję wiersza z&nbsp;wpisami we wszystkich indeksach tabeli.</p>
+        <p data-b="2"><b>D5: MongoDB 2&nbsp;690 ms wobec 3&nbsp;030 ms w&nbsp;PostgreSQL.</b> Usunięcie dokumentu zamówienia usuwa od razu rezerwacje i&nbsp;płatności, a&nbsp;SZBD relacyjne usuwają wiersze z&nbsp;siedmiu tabel: sześciu z&nbsp;dokumentu zamówienia i&nbsp;incydentów.</p>
+      </div>
+    </div>
+    <div class="ops-r rise" style="--i:2">
+      <div class="swap chart">
+        <img data-b="0,1" class="fig" src="img/C2.png" alt="C2: średni czas według SZBD i rozmiaru, skala logarytmiczna">
+        <img data-b="1,2" class="fig" src="img/U6.png" alt="U6: średni czas według SZBD i rozmiaru, skala logarytmiczna">
+        <img data-b="2" class="fig" src="img/D5.png" alt="D5: średni czas według SZBD i rozmiaru, skala logarytmiczna">
+      </div>
+      <p class="cap"><span class="swap capsw"><span data-b="0,1"><b>C2</b> 100&nbsp;000 nieudanych otwarć skrytek.</span><span data-b="1,2"><b>U6</b> unieważnienie przeterminowanych kodów.</span><span data-b="2"><b>D5</b> stare anulowane zamówienia z&nbsp;zależnymi.</span></span> Średnia z&nbsp;3 przebiegów, IDX, ×n: krotność najszybszego przy L. <b>Skala logarytmiczna na obu osiach.</b></p>
+    </div>
+  </div>
+  <div class="note"><p>Najszybszy SZBD w każdym scenariuszu przy L. Trzy przypadki z mechanizmem: C2, gdzie model dokumentowy przegrywa, bo wpis jest osadzony; U6, gdzie MySQL wygrywa zmianą w miejscu, a PostgreSQL przez MVCC pisze nową wersję wiersza; D5, gdzie dokument usuwa się razem z danymi osadzonymi. Strzałką przełączam wykres. Czas: ok. 60 s.</p></div>
+</section>

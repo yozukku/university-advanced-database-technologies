@@ -1,28 +1,22 @@
-<section class="slide" id="s-setup" data-title="Stanowisko i metodyka" data-section="Metodyka" data-builds="1">
-  <header class="hd"><p class="kicker rise" style="--i:0">Metodyka · x86_64 · AMD Ryzen 7 7840HS · Ubuntu · Docker Engine</p><h2 class="rise" style="--i:1">Stanowisko: 3 rozmiary, 3 przebiegi, identyczne dane w 4 SZBD</h2></header>
-  <div class="sizes rise" style="--i:2">
-    <div class="row"><span class="k">S</span><span class="num" data-count="500000">500 000</span><div class="bar" style="--w:.05"><i style="--d:100"></i></div></div>
-    <div class="row"><span class="k">M</span><span class="num" data-count="1000000">1 000 000</span><div class="bar" style="--w:.1"><i style="--d:200"></i></div></div>
-    <div class="row"><span class="k">L</span><span class="num" data-count="10000000">10 000 000</span><div class="bar" style="--w:1"><i style="--d:300"></i></div></div>
-    <p class="cap">rekordów w 13 tabelach; długość paska proporcjonalna</p>
+<section class="slide" id="s-biznes" data-title="Obszary biznesowe i przypadek Bagażomatu" data-section="3.0 · obszary biznesowe">
+  <div class="req"><span>3.0 · p. 5</span></div>
+  <h2 class="rise" style="--i:0">Bagażomat to system transakcyjny z&nbsp;mapą: obszar PostgreSQL</h2>
+  <div class="main biz">
+    <ul class="areas rise" style="--i:1">
+      <li class="c-pg"><span class="eng"><i class="mk pg"></i>PostgreSQL</span><span>systemy transakcyjne, rezerwacje, GIS</span></li>
+      <li class="c-mysql"><span class="eng"><i class="mk mysql"></i>MySQL</span><span>serwisy WWW, SaaS, LAMP</span></li>
+      <li class="c-mongo"><span class="eng"><i class="mk mongo"></i>MongoDB</span><span>katalogi, treści, IoT, aplikacje mobilne</span></li>
+      <li class="c-neo4j"><span class="eng"><i class="mk neo4j"></i>Neo4j</span><span>oszustwa, rekomendacje, sieci, grafy wiedzy</span></li>
+    </ul>
+    <div class="need rise" style="--i:2">
+      <p class="need-h">Czego Bagażomat wymaga od bazy</p>
+      <ol>
+        <li><span>Rezerwacje jednej skrytki nie nakładają się w&nbsp;czasie</span><b>EXCLUDE</b></li>
+        <li><span>Najbliższe automaty na mapie</span><b>PostGIS</b></li>
+        <li><span>Historia zdarzeń o&nbsp;zmiennej strukturze</span><b>jsonb</b></li>
+      </ol>
+      <p class="need-f">Dlatego aplikację Kwit zbudowaliśmy na PostgreSQL, a&nbsp;pomiary sprawdzają ten wybór.</p>
+    </div>
   </div>
-  <div class="method rise" style="--i:3">
-    <div><b>Jeden SZBD naraz</b>kontener 6 CPU, 8 GB</div>
-    <div><b>Odczyt: 1 + 3</b>rozgrzewka i 3 pomiary, średnia</div>
-    <div><b>Zapis: 3 pomiary</b>każdy od tej samej migawki</div>
-    <div><b>Limit 600 s</b>żaden z 1602 przebiegów go nie przekroczył</div>
-  </div>
-  <div class="parity panel" data-b="1">
-    <h3>make verify<small>rozmiar L · tabela order_ · SHA-256</small></h3>
-    <table>
-      <tr><td>Parquet (kanon)</td><td class="h" data-type="ce3f595fc431">ce3f595fc431</td><td class="km"></td></tr>
-      <tr><td><span class="eng c-pg"><span class="mk"><svg style="fill:var(--c)"><use href="#m-pg"/></svg></span>PostgreSQL</span></td><td class="h" data-type="ce3f595fc431">ce3f595fc431</td><td class="km">251,5 km</td></tr>
-      <tr><td><span class="eng c-mysql"><span class="mk"><svg style="fill:var(--c)"><use href="#m-mysql"/></svg></span>MySQL</span></td><td class="h" data-type="ce3f595fc431">ce3f595fc431</td><td class="km">251,3 km</td></tr>
-      <tr><td><span class="eng c-mongo"><span class="mk"><svg style="fill:var(--c)"><use href="#m-mongo"/></svg></span>MongoDB</span></td><td class="h" data-type="ce3f595fc431">ce3f595fc431</td><td class="km">251,6 km</td></tr>
-      <tr><td><span class="eng c-neo4j"><span class="mk"><svg style="fill:var(--c)"><use href="#m-neo4j"/></svg></span>Neo4j</span></td><td class="h" data-type="ce3f595fc431">ce3f595fc431</td><td class="km">251,6 km</td></tr>
-    </table>
-    <p class="ok"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="oklch(0.45 0.08 155)"/><path d="M7.5 13.5l3.5 3.5 7.5-8" fill="none" stroke="oklch(0.985 0.002 264)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>13 tabel, ten sam skrót w 4 SZBD</p>
-    <p class="small" style="margin-top:6px">km: Kraków Główny – Warszawa Centralna, funkcją każdej bazy; różnice to inne modele Ziemi</p>
-  </div>
-  <div class="note"><p>Trzy rozmiary: pół miliona, milion i 10 milionów rekordów w 13 tabelach. Stanowisko: komputer z AMD Ryzen 7 7840HS, Ubuntu i Docker Engine, x86_64, w stałym trybie oszczędzania energii (bez turbo). W czasie pomiaru działa jedna baza, każda z tymi samymi limitami: 6 CPU i 8 GB. Odczyt: przebieg rozgrzewający i trzy mierzone. Zapis: każdy przebieg od tej samej migawki.</p><p>Dalej: dowód, że dane są identyczne. make verify odtwarza 13 tabel z każdej bazy, skróty SHA-256 są równe.</p><p>Czas: około 35 s.</p></div>
+  <div class="note"><p>Po lewej typowe obszary biznesowe czterech SZBD. Po prawej nasz przypadek: trzy wymagania Bagażomatu wobec bazy i mechanizmy PostgreSQL, które je spełniają bez kodu aplikacji. Na końcu wrócimy do tego wyboru z wynikami pomiarów. Czas: ok. 30 s.</p></div>
 </section>

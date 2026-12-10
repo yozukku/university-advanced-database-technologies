@@ -1,47 +1,22 @@
-<section class="slide" id="s-scen" data-title="32 scenariusze" data-section="Scenariusze">
-  <header class="hd"><p class="kicker rise" style="--i:0">Scenariusze</p><h2 class="rise" style="--i:1">32 scenariusze: 26 CRUD we wszystkich SZBD i 6 JSON</h2></header>
-  <div class="cat rise" style="--i:2">
-    <div><h3>Create · 6</h3><ul>
-      <li class="app">C3 <em>Rezerwacja skrytki</em><span class="ba"><i></i><i></i></span></li>
-      <li class="app">C4 <em>Nadanie przesyłki</em><span class="ba"><i></i><i></i></span></li>
-      <li>C1 <em>Nowi klienci</em></li>
-      <li>C2 <em>Dziennik drzwi</em><span class="ba"><i></i><i></i></span></li>
-      <li>C5 <em>Upsert klientów</em></li>
-      <li>C6 <em>Opłaty za zwłokę</em><span class="ba"><i></i><i></i></span></li></ul></div>
-    <div><h3>Read · 8</h3><ul>
-      <li class="app">R1 <em>Szczegóły zamówienia</em></li>
-      <li class="app">R2 <em>Moje rezerwacje</em></li>
-      <li class="app">R3 <em>Najbliższe automaty</em></li>
-      <li class="app">R4 <em>Do odbioru</em><span class="ba"><i></i><i></i></span></li>
-      <li>R5 <em>Ranking punktów</em><span class="ba"><i></i><i></i></span></li>
-      <li>R6 <em>Przychód punktów</em><span class="ba"><i></i><i></i></span></li>
-      <li>R7 <em>Aktywność drzwi</em><span class="ba"><i></i><i></i></span></li>
-      <li>R8 <em>Osiągalne punkty</em></li></ul></div>
-    <div><h3>Update · 6</h3><ul>
-      <li class="app">U2 <em>Otwarcie kodem</em></li>
-      <li>U1 <em>Zamknięcie zamówień</em><span class="ba"><i></i><i></i></span></li>
-      <li>U3 <em>Wygaszenie zamówień</em><span class="ba"><i></i><i></i></span></li>
-      <li>U4 <em>Wycofanie automatów</em></li>
-      <li>U5 <em>Korekta telefonu</em><span class="ba"><i></i><i></i></span></li>
-      <li>U6 <em>Unieważnienie kodów</em></li></ul></div>
-    <div><h3>Delete · 6</h3><ul>
-      <li>D1 <em>Wpisy otwarć</em></li>
-      <li>D2 <em>Zamówienie z zależnymi</em></li>
-      <li>D3 <em>Stare otwarcia</em></li>
-      <li>D4 <em>Klienci bez zamówień</em></li>
-      <li>D5 <em>Stare anulowane</em></li>
-      <li>D6 <em>Nieużywane punkty</em></li></ul></div>
-    <div><h3>JSON · 6 · bez Neo4j</h3><ul>
-      <li>J1 <em>Zapis zdarzeń</em><span class="ba"><i></i><i></i></span></li>
-      <li>J2 <em>RODO: dane osoby</em><span class="ba"><i></i><i></i></span></li>
-      <li>J3 <em>Klucze JSON</em></li>
-      <li>J4 <em>Element tablicy</em><span class="ba"><i></i><i></i></span></li>
-      <li>J5 <em>Pseudonimizacja</em><span class="ba"><i></i><i></i></span></li>
-      <li>J6 <em>Retencja</em></li></ul></div>
+<section class="slide" id="s-dane" data-title="Zbiór danych: 13 tabel, trzy rozmiary" data-section="3.0 · zbiór danych">
+  <div class="req"><span>3.0 · p. 6, p. 8</span><span>4.0 · p. 3, p. 9</span><span>uwaga prowadzącego · diagram ER</span></div>
+  <h2 class="rise" style="--i:0">13 tabel z&nbsp;deterministycznego generatora</h2>
+  <div class="main erd">
+    <figure class="erd-l rise" style="--i:1"><svg class="erd-svg" viewBox="0 0 1236 588" width="1236" height="588" role="img" aria-label="Diagram ER: 13 tabel i 15 kluczy obcych"><g class="l"><path d="M1123.0 228.0L1123.0 80.0"/><path d="M1123.0 210.0L1114.0 228.0"/><path d="M1123.0 210.0L1123.0 228.0"/><path d="M1123.0 210.0L1132.0 228.0"/><path d="M1132.0 91.0L1114.0 91.0"/><path d="M966.0 48.0L1016.0 48.0"/><path d="M984.0 48.0L966.0 39.0"/><path d="M984.0 48.0L966.0 48.0"/><path d="M984.0 48.0L966.0 57.0"/><path d="M1005.0 57.0L1005.0 39.0"/><path d="M260.0 274.0L228.0 274.0"/><path d="M242.0 274.0L260.0 283.0"/><path d="M242.0 274.0L260.0 274.0"/><path d="M242.0 274.0L260.0 265.0"/><path d="M239.0 265.0L239.0 283.0"/><path d="M307.0 242.0L181.0 80.0"/><path d="M295.9 227.8L298.0 242.0"/><path d="M295.9 227.8L307.0 242.0"/><path d="M295.9 227.8L316.0 242.0"/><path d="M198.6 91.0L180.6 91.0"/><path d="M506.0 274.0L474.0 274.0"/><path d="M488.0 274.0L506.0 283.0"/><path d="M488.0 274.0L506.0 274.0"/><path d="M488.0 274.0L506.0 265.0"/><path d="M485.0 265.0L485.0 283.0"/><path d="M673.0 242.0L799.0 80.0"/><path d="M684.1 227.8L664.0 242.0"/><path d="M684.1 227.8L673.0 242.0"/><path d="M684.1 227.8L682.0 242.0"/><path d="M799.4 91.0L781.4 91.0"/><path d="M367.0 80.0L367.0 242.0"/><path d="M376.0 91.0L358.0 91.0"/><path d="M358.0 231.0L376.0 231.0"/><path d="M613.0 468.0L613.0 306.0"/><path d="M613.0 450.0L604.0 468.0"/><path d="M613.0 450.0L613.0 468.0"/><path d="M613.0 450.0L622.0 468.0"/><path d="M622.0 317.0L604.0 317.0"/><path d="M859.0 242.0L859.0 80.0"/><path d="M859.0 224.0L850.0 242.0"/><path d="M859.0 224.0L859.0 242.0"/><path d="M859.0 224.0L868.0 242.0"/><path d="M868.0 91.0L850.0 91.0"/><path d="M752.0 274.0L720.0 274.0"/><path d="M734.0 274.0L752.0 283.0"/><path d="M734.0 274.0L752.0 274.0"/><path d="M734.0 274.0L752.0 265.0"/><path d="M731.0 265.0L731.0 283.0"/><path d="M752.0 500.0L720.0 500.0"/><path d="M734.0 500.0L752.0 509.0"/><path d="M734.0 500.0L752.0 500.0"/><path d="M734.0 500.0L752.0 491.0"/><path d="M731.0 491.0L731.0 509.0"/><path d="M859.0 468.0L859.0 306.0"/><path d="M859.0 450.0L850.0 468.0"/><path d="M859.0 450.0L859.0 468.0"/><path d="M859.0 450.0L868.0 468.0"/><path d="M868.0 317.0L850.0 317.0"/><path d="M367.0 468.0L367.0 306.0"/><path d="M367.0 450.0L358.0 468.0"/><path d="M367.0 450.0L367.0 468.0"/><path d="M367.0 450.0L376.0 468.0"/><path d="M376.0 317.0L358.0 317.0"/><path d="M282 532.0V556.0H326V532.0"/><path d="M282.0 550.0L291.0 532.0"/><path d="M282.0 550.0L282.0 532.0"/><path d="M282.0 550.0L273.0 532.0"/><path d="M335.0 543.0L317.0 543.0"/><path d="M367.0 532.0V576.0H994V274.0H966"/><path d="M367.0 550.0L376.0 532.0"/><path d="M367.0 550.0L367.0 532.0"/><path d="M367.0 550.0L358.0 532.0"/><path d="M977.0 265.0L977.0 283.0"/></g><g class="b"><rect x="1016" y="16" width="214" height="64" rx="9"/><text x="1123.0" y="55">lockermat_</text><rect x="1016" y="228" width="214" height="92" rx="9"/><text x="1123.0" y="268">lockermat_</text><text x="1123.0" y="294">opening_hours_</text><rect x="752" y="16" width="214" height="64" rx="9"/><text x="859.0" y="55">lockermat_cell_</text><rect x="14" y="16" width="214" height="64" rx="9"/><text x="121.0" y="55">tariff_</text><rect x="14" y="242" width="214" height="64" rx="9"/><text x="121.0" y="281">customer_</text><rect x="260" y="242" width="214" height="64" rx="9"/><text x="367.0" y="281">order_</text><rect x="506" y="242" width="214" height="64" rx="9"/><text x="613.0" y="281">reservation_</text><rect x="260" y="16" width="214" height="64" rx="9"/><text x="367.0" y="55">shipment_</text><rect x="506" y="468" width="214" height="64" rx="9"/><text x="613.0" y="507">access_code_</text><rect x="752" y="242" width="214" height="64" rx="9"/><text x="859.0" y="281">incident_</text><rect x="752" y="468" width="214" height="64" rx="9"/><text x="859.0" y="507">cell_opening_</text><rect x="260" y="468" width="214" height="64" rx="9"/><text x="367.0" y="507">payment_</text><rect x="14" y="468" width="214" height="64" rx="9"/><text x="121.0" y="507">audit_event_</text><text class="n" x="121.0" y="562">bez kluczy obcych, JSON</text></g></svg>
+      <figcaption class="cap"><b>Diagram ER:</b> 13 tabel, 15 kluczy obcych; rozwidlenie po stronie „wiele”, kreska po stronie „jeden”. Kolumny tabel: materiały, rozdz. M2.</figcaption>
+    </figure>
+    <div class="erd-r rise" style="--i:2">
+      <div class="sizes">
+        <div><span class="sz">S</span><span class="num">500&nbsp;000</span></div>
+        <div><span class="sz">M</span><span class="num">1&nbsp;000&nbsp;000</span></div>
+        <div><span class="sz">L</span><span class="num">10&nbsp;000&nbsp;000</span></div>
+      </div>
+      <p class="cap">rekordów, czyli wierszy wszystkich 13 tabel</p>
+      <ul class="facts">
+        <li><b>Generator w&nbsp;Pythonie</b>stałe ziarno: te same dane i&nbsp;identyfikatory w&nbsp;każdym SZBD</li>
+        <li><b>Reguły pilnuje baza</b>klucze, CHECK, UNIQUE i&nbsp;5&nbsp;ograniczeń EXCLUDE</li>
+      </ul>
+    </div>
   </div>
-  <div class="catleg rise" style="--i:3">
-    <span><i style="width:28px;height:20px;border-radius:6px;background:var(--accent);display:inline-block"></i>zapytanie aplikacji</span>
-    <span><span class="ba" style="display:inline-flex;gap:3px"><i style="width:14px;height:14px;border-radius:50%;border:2px solid var(--ink-2);display:inline-block"></i><i style="width:14px;height:14px;border-radius:50%;background:var(--ink-2);border:2px solid var(--ink-2);display:inline-block"></i></span>mierzony bez i z indeksami (BASE, IDX)</span>
-  </div>
-  <div class="note"><p>32 scenariusze: po 6 tworzenia, aktualizacji i usuwania, 8 odczytów, plus 6 na danych JSON. Neo4j trzyma JSON jako tekst bez indeksów ścieżek, więc serii J nie wykonuje. Ciemne to zapytania samej aplikacji: rezerwacja, nadanie, szczegóły zamówienia, „Moje rezerwacje”, najbliższe automaty, „Do odbioru”, otwarcie kodem.</p><p>Kropki: scenariusze mierzone bez dodatkowych indeksów i z nimi. Hipoteza H1 bierze z nich te, które mają przypisany indeks i kierunek zmiany; U3 i J5 są mierzone, ale poza H1.</p><p>Czas: około 30 s.</p></div>
+  <div class="note"><p>Schemat: 13 tabel i 15 kluczy obcych, wymóg na 4.0 to 10 tabel: 12 tabel sieci automatów i dziennik zdarzeń audit_event_ w JSON. Diagram pokazuje tabele i związki, pełne kolumny są w materiałach dodatkowych M2. Dane tworzy deterministyczny generator w Pythonie: Faker pl_PL, NumPy, stałe ziarno, więc identyfikatory są równe we wszystkich bazach. Trzy rozmiary to łączna liczba rekordów systemu relacyjnego: 0,5 mln, 1 mln, 10 mln, czyli wartości z przykładu regulaminu na 4.0. Przy L największa tabela to audit_event_, 2 927 711 wierszy. Czas: ok. 40 s.</p></div>
 </section>

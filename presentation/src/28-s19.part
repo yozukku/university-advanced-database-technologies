@@ -1,0 +1,17 @@
+<section class="slide" id="s-explain" data-title="Plany zapytań EXPLAIN" data-section="4.0 · EXPLAIN">
+  <div class="req"><span>4.0 · p. 4</span></div>
+  <h2 class="rise" style="--i:0">Plany: bez indeksu pełny skan, z&nbsp;indeksem odczyt wybranych wpisów, poza R5 w&nbsp;PostgreSQL</h2>
+  <div class="main xpl">
+    <table class="xt rise" style="--i:1">
+      <thead><tr><th>L</th><th><span class="eng"><i class="mk pg"></i>PostgreSQL</span><small>EXPLAIN ANALYZE</small></th><th><span class="eng"><i class="mk mysql"></i>MySQL</span><small>EXPLAIN ANALYZE</small></th><th><span class="eng"><i class="mk mongo"></i>MongoDB</span><small>explain("executionStats")</small></th><th><span class="eng"><i class="mk neo4j"></i>Neo4j</span><small>PROFILE</small></th></tr></thead>
+      <tbody>
+        <tr><th>R4</th><td><p>Seq Scan → Bitmap Index Scan IX1</p><span>184&nbsp;687 → 6</span></td><td><p>ALL → ref IX1</p><span>184&nbsp;695 → 14</span></td><td><p>COLLSCAN → IXSCAN IX1</p><span>923&nbsp;424 → 5</span></td><td><p>NodeByLabelScan → NodeIndexSeek IX1</p><span>184&nbsp;685 → 4</span></td></tr>
+        <tr class="ex"><th>R5</th><td class="bad"><p>Seq Scan → Seq Scan</p><span>2&nbsp;331&nbsp;534 → 2&nbsp;331&nbsp;534</span></td><td><p>ALL → range IX2</p><span>1&nbsp;103&nbsp;121 → 260&nbsp;643</span></td><td><p>COLLSCAN → IXSCAN IX2</p><span>923&nbsp;423 → 80&nbsp;945</span></td><td><p>NodeByLabelScan → NodeIndexSeek IX2</p><span>1&nbsp;108&nbsp;108 → 80&nbsp;945</span></td></tr>
+        <tr><th>J2</th><td><p>Seq Scan → Bitmap Index Scan JX1</p><span>2&nbsp;927&nbsp;712 → 21</span></td><td><p>ALL → index_merge JX1</p><span>2&nbsp;930&nbsp;000 → 21</span></td><td><p>COLLSCAN → IXSCAN JX1</p><span>2&nbsp;927&nbsp;711 → 21</span></td><td class="na">—</td></tr>
+      </tbody>
+    </table>
+    <p class="xnote rise" style="--i:2"><b>Wyjątek: R5 w&nbsp;PostgreSQL.</b> Warunek wybiera ok. 9% zamówień, więc planista ocenia równoległy Seq Scan jako tańszy od odczytu przez IX2. Wniosek dla Bagażomatu: IX2 można pominąć.</p>
+  </div>
+  <p class="cap rise" style="--i:3">Ścieżka dostępu BASE → IDX, pod nią liczba przejrzanych wierszy BASE → IDX (w&nbsp;MongoDB dokumentów), plany wykonane przy L. Pozostałe odczyty H1 (R6, R7, J4): sprawozdanie, tab. 7.2. Neo4j nie wykonuje scenariuszy JSON (—).</p>
+  <div class="note"><p>Analiza planów: trzy z sześciu odczytów hipotezy H1, pozostałe są w tabeli 7.2 sprawozdania. Dla każdego ścieżka dostępu bez dodanego indeksu i z nim oraz liczba przejrzanych wierszy. W BASE każdy SZBD przegląda całą tabelę, kolekcję albo etykietę. W IDX każdy korzysta z dodanego indeksu, np. R4 w PostgreSQL czyta 6 wierszy zamiast 184 tysięcy. Jedyny wyjątek to R5 w PostgreSQL: planista wybiera równoległy Seq Scan, a przy S ten sam odczyt używa IX2. To samo zobaczymy w hipotezie. Czas: ok. 40 s.</p></div>
+</section>

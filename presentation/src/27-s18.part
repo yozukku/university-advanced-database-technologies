@@ -1,0 +1,21 @@
+<section class="slide" id="s-idx" data-title="Indeksy: przed i po" data-section="4.0 · indeksy" data-builds="1">
+  <div class="req"><span>4.0 · p. 2, p. 5</span></div>
+  <h2 class="rise" style="--i:0">Indeks przyspiesza odczyt R4 nawet 727 razy, a&nbsp;zapis U1 spowalnia nawet o&nbsp;57,9%</h2>
+  <div class="main idx">
+    <div class="idx-l rise" style="--i:1">
+      <div class="swap chart">
+        <img data-b="0,1" class="fig" src="img/R4-ba.png" alt="R4: iloraz IDX / BASE dla S, M i L, skala logarytmiczna">
+        <img data-b="1" class="fig" src="img/U1-ba.png" alt="U1: iloraz IDX / BASE dla S, M i L, skala logarytmiczna">
+      </div>
+      <p class="cap"><span class="swap capsw"><span data-b="0,1"><b>R4</b> przesyłki do odbioru według telefonu (ekran „Do odbioru” w&nbsp;Kwicie), indeks IX1.</span><span data-b="1"><b>U1</b> zakończenie 5000 opłaconych zamówień, indeks IX2.</span></span> Iloraz IDX / BASE, <b>skala logarytmiczna</b>: słupek w&nbsp;lewo to szybciej. BASE i&nbsp;IDX zmierzone dla 15 scenariuszy; pełne porównanie: sprawozdanie, tab. 7.1 i&nbsp;8.1.</p>
+    </div>
+    <div class="idx-r">
+      <ul class="facts rise" style="--i:2">
+        <li><b>6 dodanych indeksów, ten sam zestaw w&nbsp;każdym SZBD</b>BASE bez nich, IDX z&nbsp;nimi; Neo4j bez JX1 i&nbsp;JX2<dl class="ixk"><dt>IX1</dt><dd>telefon odbiorcy przesyłki</dd><dt>IX2</dt><dd>status i&nbsp;czas utworzenia zamówienia</dd><dt>IX3</dt><dd>czas utworzenia płatności</dd><dt>IX4</dt><dd>czas żądania otwarcia skrytki</dd><dt>JX1</dt><dd>e-mail i&nbsp;telefon w&nbsp;JSON</dd><dt>JX2</dt><dd>pola i&nbsp;wartości listy zmian w&nbsp;JSON</dd></dl></li>
+        <li data-b="0,1"><b>R4 w&nbsp;MongoDB: 46&nbsp;000 → 63,3 ms</b>bez indeksu każdy SZBD przegląda wszystkie przesyłki, z&nbsp;IX1 czyta kilka wpisów</li>
+        <li data-b="1"><b>U1 w&nbsp;MySQL: 66,1 → 104 ms</b>zapis zmienia indeksowaną kolumnę w&nbsp;5000 wierszy; C3 i&nbsp;C4 dodają 2–3 wpisy i&nbsp;różnią się o&nbsp;mniej niż 10%</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note"><p>Indeksy i porównanie przed i po. BASE to schemat w zaprojektowanej postaci, IDX to BASE i sześć dodanych indeksów. R4, wyszukanie przesyłek po telefonie, czyli ekran Do odbioru w aplikacji: w MongoDB z 46 sekund do 63 milisekund. Strzałką: U1, zapis, który za indeks płaci, w MySQL z 66,1 do 104 ms. R5 do R7 zyskują mniej, bo tysiące wybranych wierszy trzeba jeszcze połączyć. Pełne porównanie w tabeli 7.1. Czas: ok. 50 s.</p></div>
+</section>

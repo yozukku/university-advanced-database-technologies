@@ -3,11 +3,10 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="m-pg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/></symbol>
-    <symbol id="m-mysql" viewBox="0 0 20 20"><rect x="3.25" y="3.25" width="13.5" height="13.5"/></symbol>
-    <symbol id="m-mongo" viewBox="0 0 20 20"><path d="M10 1.88 19.38 18.12H0.62Z"/></symbol>
-    <symbol id="m-neo4j" viewBox="0 0 20 20"><path d="M3.97 10 10 0.25 16.03 10 10 19.75Z"/></symbol>
-    <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="oklch(0.972 0.002 264)"/><line x1="0" y1="0" x2="0" y2="10" stroke="oklch(0.80 0.004 264)" stroke-width="3"/></pattern>
+    <symbol id="m-pg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="#7b61c9"/></symbol>
+    <symbol id="m-mysql" viewBox="0 0 20 20"><rect x="3.25" y="3.25" width="13.5" height="13.5" fill="#e27396"/></symbol>
+    <symbol id="m-mongo" viewBox="0 0 20 20"><path d="M10 1.88 19.38 18.12H0.62Z" fill="#3fb39a"/></symbol>
+    <symbol id="m-neo4j" viewBox="0 0 20 20"><path d="M3.97 10 10 0.25 16.03 10 10 19.75Z" fill="#f0a35e"/></symbol>
   </defs>
 </svg>
 <main class="stage" aria-live="polite">

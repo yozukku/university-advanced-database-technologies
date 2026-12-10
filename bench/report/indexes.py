@@ -88,7 +88,7 @@ def access(results, size, json_series):
 
 def label(name):
     key, _, suffix = name.removesuffix("__idx").partition("_")
-    return key.upper() + (f" ({SUFFIXES.get(suffix, suffix)})" if suffix else "")
+    return key.upper() + (f"\u00a0({SUFFIXES.get(suffix, suffix)})" if suffix else "")
 
 
 def build(results, json_series):
